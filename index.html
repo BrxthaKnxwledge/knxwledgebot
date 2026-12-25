@@ -279,7 +279,7 @@ body.full #recStrip{top:60px}
 <div class="seg" role="group" aria-label="View density"><button type="button" id="segC" class="on" aria-pressed="true">Condensed</button><button type="button" id="segF" aria-pressed="false">Full</button></div>
 <main>
 <section class="tab on" id="tab-call" aria-label="Call">
- <div class="glancehide" id="recStrip" role="status" aria-label="Lifetime record"><span id="recStripTxt">Record loading…</span><button type="button" id="btnShare" aria-label="Share KnxwledgeBot record card">Share 🧠</button></div>
+ <div class="glancehide" id="recStrip" role="status" aria-label="KnxwledgeBot record since creation"><span id="recStripTxt">🧠 Record since Dec 25, 2026 · collecting</span><button type="button" id="btnShare" aria-label="Share KnxwledgeBot record card">Share 🧠</button></div>
  <div class="card" id="heroCard">
   <div class="eyebrow" id="eyebrow">QUICK CALL · — LEFT · AUTO</div>
   <div class="heroCall serif" id="heroCall">Signaled —.</div>
@@ -327,7 +327,7 @@ body.full #recStrip{top:60px}
   </div>
   <div class="tile sessionTile glancehide"><div class="k">SESSION BASE RATE · HISTORICAL, LABELED</div><div class="v" id="sessV">—</div><div class="s" id="sessS">hourly up-rate loads with the live call</div></div>
   <div class="glancehide" id="evRows"></div><div class="plab glancehide">Chart read</div><div class="glancehide" id="chartReadRows" role="img" aria-label="Chart read breakdown"></div><p class="note glancehide">Weights (max pp): EMA 9/21/200 trend 2.5 · RSI 1.25 · MACD 1.25 · VWAP 1.75 · flow imbalance 2.0 · candle structure 1.25 · spot-vs-target distance 2.0 base. Distance is scaled by volatility + time left and weighs more late in the window; chart trend weighs more early. Total adjustment capped ±12pp, renormalized UP+DOWN=100%.</p>
-  <p class="note glancehide" id="sleepNote">This phone may sleep. A window that was not on screen is marked not called. The settlement still shows in the record.</p>
+  <p class="note glancehide" id="sleepNote">This phone may sleep. A window that was not on screen is counted not recorded in KnxwledgeBot's own record — never backfilled.</p>
   <p class="note glancehide" id="missNote"></p>
  </div>
  <div class="card glancehide" id="kdCard"><div class="eyebrow">KNXWLEDGE DESK</div>
@@ -379,27 +379,27 @@ body.full #recStrip{top:60px}
 </section>
 <section class="tab" id="tab-record" aria-label="Record">
  <div class="card"><h2 class="serif">Record</h2><div id="recHead" class="big">—</div>
-  <p class="note glancehide" id="recSub">Loading live record…</p><div class="plab glancehide">Neuron streak · last graded synapses</div><div class="dots" id="recDots" role="img" aria-label="Recent graded results"></div>
+  <p class="note glancehide" id="recSub">KnxwledgeBot own record · started Dec 25, 2026 (creation day)</p><div class="plab glancehide">Neuron streak · last graded synapses</div><div class="dots" id="recDots" role="img" aria-label="Recent graded results"></div>
   <p class="note" id="recStreak"></p>
-  <p class="note glancehide">The lifetime record above is the Prophet ledger, shown for reference.</p>
+  <p class="note glancehide">This is KnxwledgeBot's own record, restarted from its creation on Dec 25, 2026. Windows whose exact KnxwledgeBot call was not recorded are disclosed as not recorded — never backfilled from another bot.</p>
   <div class="condonly glanceextras"><div id="recMini"></div></div>
-  <p class="denshint condonly">Condensed glance: record, streak, dots, $5 book and previous window. Switch to Full for the ledger, book detail, Brier and export.</p>
+  <p class="denshint condonly">Condensed glance: record, streak, dots, $5 book and previous window. Switch to Full for book detail, Brier and export.</p>
   <div class="fullonly">
   <button type="button" class="btn" id="btnShare2" aria-label="Share KnxwledgeBot record card">Share card 🧠</button><button type="button" class="btn" id="btnExport">Export</button><button type="button" class="btn ghost" id="btnClear">Clear</button>
   <button type="button" class="btn" id="btnSettled">Settled window</button>
-  <p class="note">Clear only clears this phone's local session notes — the graded ledger is never rewritten.</p></div></div>
+  <p class="note">Clear only clears this phone's local session notes — graded KnxwledgeBot windows are never rewritten.</p></div></div>
  <div class="card glancehide"><h2 class="serif">Sat-outs &amp; record by state</h2>
   <div id="kdSatOut"><p class="note">Local disclosure loads with the live call.</p></div>
   <div class="plab">Record by call state · local, starting now</div>
   <div id="kdByState"><p class="note">No locally graded windows yet — counting starts now, nothing backfilled.</p></div>
-  <p class="note">Local to this phone only. A window is graded here from the last spot seen near its close vs target (tie = UP) — an estimate for state tracking, never official settlement and never part of the Prophet ledger. Windows not seen near the close are counted ungraded, disclosed above.</p></div>
+  <p class="note">Local to this phone only. A window is graded here from the last spot seen near its close vs target (tie = UP) — an estimate for state tracking, never official settlement. Windows not seen near the close are counted ungraded, disclosed above.</p></div>
  <div class="card fullonly"><h2 class="serif">Paper book</h2><div id="paperRows"></div></div>
  <div class="card fullonly"><h2 class="serif">Ledger detail</h2><div id="ledgerDetailRows"></div></div>
- <div class="card fullonly"><h2 class="serif">Calibration honesty</h2><div id="calRows"><p class="note">Loads with the record feed.</p></div>
-  <p class="note">Calibration asks: when the model says 60%, does it win about 60% of the time? Brier scores probability honesty (lower is better; 0.25 is a coin flip saying 50% every time). ECE is the average gap between stated confidence and actual win rate. These are Prophet ledger numbers — KnxwledgeBot has <b>no calibration of its own yet</b> and must earn its own, not borrow Prophet's.</p></div>
- <div class="card fullonly"><h2 class="serif">Ledger &amp; record honesty</h2><div id="ledgerHonestyRows"><p class="note">Loads with the record feed.</p></div>
-  <p class="note">One lifetime record, losses included, never rewritten. Accuracy, the $5-every-window book, and the disciplined book are separate scoreboards — never blended into one flattering number. Official settlement grades; estimates on this phone never do.</p></div>
- <div class="card fullonly"><h2 class="serif">Settled windows</h2><div id="ledgerRows" class="ledger"><p class="note">Previous window loads with the record feed. Full ledger governs; this phone shows the public summary, losses included.</p></div></div>
+ <div class="card fullonly"><h2 class="serif">Calibration honesty</h2><div id="calRows"><p class="note">Collecting KnxwledgeBot windows since Dec 25, 2026.</p></div>
+  <p class="note">Calibration asks: when the model says 60%, does it win about 60% of the time? Brier scores probability honesty (lower is better; 0.25 is a coin flip saying 50% every time). ECE is the average gap between stated confidence and actual win rate. These numbers are KnxwledgeBot's own, from its recorded windows since creation — small samples are labeled collecting, not dressed up.</p></div>
+ <div class="card fullonly"><h2 class="serif">Ledger &amp; record honesty</h2><div id="ledgerHonestyRows"><p class="note">Collecting since Dec 25, 2026.</p></div>
+  <p class="note">KnxwledgeBot own record since creation, losses included, never rewritten. Accuracy and the $5 book are separate scoreboards. Exact calls not recorded are disclosed, never guessed or borrowed.</p></div>
+ <div class="card fullonly"><h2 class="serif">Settled windows</h2><div id="ledgerRows" class="ledger"><p class="note">No recorded settled KnxwledgeBot windows yet on this phone. Losses will show here too — nothing is hidden.</p></div></div>
 </section>
 <section class="tab" id="tab-chart" aria-label="Chart">
  <div class="card"><h2 class="serif">Maxi charts</h2>
@@ -1639,66 +1639,86 @@ async function pollRecord(){try{
 }catch(e){/* keep last good; label stays honest in renderRecord */}
  renderRecord();}
 function rows(el,pairs){el.innerHTML=pairs.map(p=>'<div class="row"><span>'+esc(p[0])+'</span><b>'+esc(p[1]==null||p[1]===''?'—':p[1])+'</b></div>').join('');}
-function renderRecord(){const d=S.liveRecord;if(!d)return;const r=d.record,b=d.five_dollar_book||{},db=d.disciplined_book||{};
- const recent=r.recent_results||[];
+const KB_RECORD_START=Date.UTC(2026,11,25,19,58,0); // Dec 25, 2026 ~2:58 PM ET, creation build
+function kbOwnRecord(){
+ const graded=(typeof kbKdLocal!=='undefined'&&kbKdLocal.graded)?kbKdLocal.graded:{};
+ const entries=Object.entries(graded).map(([ticker,g])=>({ticker,...g}))
+  .filter(g=>g&&typeof g.right==='boolean'&&(g.t==null||g.t>=KB_RECORD_START))
+  .sort((a,b)=>(a.t||0)-(b.t||0));
+ const right=entries.filter(g=>g.right).length,wrong=entries.length-right;
+ let cur=0,best=0,run=0;
+ for(const g of entries){run=g.right?run+1:0;best=Math.max(best,run);}
+ for(let i=entries.length-1;i>=0&&entries[i].right;i--)cur++;
+ const withAsk=entries.filter(g=>g.askC>0&&g.askC<100);
+ let pnl=0;for(const g of withAsk){const pr=g.askC/100,contracts=5/pr,fee=0.07*pr*(1-pr)*contracts;
+  pnl+=g.right?(contracts-5-fee):-5;}
+ const confs=entries.filter(g=>g.conf!=null);
+ const brier=confs.length?confs.reduce((a,g)=>a+Math.pow(g.conf/100-(g.right?1:0),2),0)/confs.length:null;
+ const meanConf=confs.length?confs.reduce((a,g)=>a+g.conf,0)/confs.length:null;
+ // Settled 15m windows since creation: first full window opened 3:00 PM ET.
+ const firstClose=Date.UTC(2026,11,25,20,15,0);
+ const settled=Math.max(0,Math.floor((Date.now()-firstClose)/900000)+1);
+ const notRecorded=Math.max(0,settled-entries.length-((typeof kbKdLocal!=='undefined'&&kbKdLocal.ungraded)||0));
+ return{start:KB_RECORD_START,entries,right,wrong,n:entries.length,
+  winPct:entries.length?100*right/entries.length:null,cur,best,
+  recent:entries.slice(-50).map(g=>g.right?'W':'L'),
+  bookWins:withAsk.filter(g=>g.right).length,bookLosses:withAsk.filter(g=>!g.right).length,
+  bookN:withAsk.length,pnl:withAsk.length?pnl:null,brier,meanConf,settled,notRecorded,
+  previous:entries.length?entries[entries.length-1]:null};}
+function renderRecord(){
+ const o=kbOwnRecord();
  const money=v=>v==null||isNaN(v)?'—':(Number(v)<0?'−$':'$')+Math.abs(Number(v)).toFixed(2);
- $('recHead').textContent=(r.right??'—')+'R / '+(r.wrong??'—')+'W · '+(r.win_pct??'—')+'%';
- $('recStripTxt').textContent='🧠 '+(r.right??'—')+'R / '+(r.wrong??'—')+'W · '+(r.win_pct??'—')+'% · 🔥 '+(r.current_streak||0)+' straight';
- $('recDots').setAttribute('aria-label','Neuron streak: last '+recent.length+' graded, '
-  +recent.filter(x=>x!=='L').length+' right, '+recent.filter(x=>x==='L').length+' wrong, oldest to newest');
- $('recSub').textContent='Evidence '+r.evidence_windows+' graded windows · Brier '+(r.brier!=null?r.brier:'—')+' · live · updated '+new Date(S.liveRecordT).toLocaleTimeString();
- $('recDots').innerHTML=recent.map(x=>'<i class="'+(x==='L'?'l':'')+'" title="'+x+'"></i>').join('');
- $('recStreak').textContent='🔥 '+(r.current_streak||0)+' straight · best '+(r.best_streak||0)+' · last '+recent.length+' graded shown, oldest → newest';
- // Condensed glance: headline books + previous window only.
- rows($('recMini'),[['$5 book (paper)',(b.wins||0)+'W–'+(b.losses||0)+'L · '+money(b.pnl_usd)],
-  ['Previous window',r.previous_window||'—']]);
- // Full: paper detail incl. Brier/ECE, then settled ledger rows.
- rows($('paperRows'),[['$5 book',(b.wins||0)+'W–'+(b.losses||0)+'L'],
-  ['Settled trades',b.settled_trades!=null?b.settled_trades:'—'],
-  ['Win rate',b.win_rate_pct!=null?b.win_rate_pct+'%':'—'],
-  ['P&L (paper)',money(b.pnl_usd)],['ROI on spent',b.roi_on_spent_pct!=null?b.roi_on_spent_pct+'%':'—'],
-  ['Pending',b.pending_trades!=null?b.pending_trades:'—'],
-  ['Disciplined trades',db.trades!=null?db.trades:'—'],
-  ['Disciplined record',(db.wins||0)+'W–'+(db.losses||0)+'L'+(db.win_rate_pct!=null?' · '+db.win_rate_pct+'%':'')],
-  ['Disciplined P&L',money(db.pnl_usd)],
-  ['Disciplined ROI',db.roi_pct!=null?db.roi_pct+'%':'—']]);
- rows($('ledgerDetailRows'),[['Ledger Brier',r.brier!=null?r.brier:'—'],
-  ['ECE (calibration error)',r.ece!=null?r.ece:'—'],
-  ['Mean confidence',(r.mean_confidence_pct||'—')+'%'],
-  ['Evidence',r.evidence_windows+' graded windows'],
-  ['Current / best streak',(r.current_streak||0)+' / '+(r.best_streak||0)],
-  ['Streak graded n',r.streak_graded_n!=null?r.streak_graded_n:'—'],
-  ['Model',d.model_version||'—'],['Paper only','yes — no orders, no real money'],
-  ['Source',d.source||'ledger governs'],
-  ['Feed generated',d.generated_at?new Date(d.generated_at).toLocaleString():'—']]);
- // Settled ledger rows from the public feed: previous window in full, then
- // each recent graded result as its own row (newest first). The feed carries
- // W/L only for older rows — no window times are invented for them.
- const n=recent.length;
- $('ledgerRows').innerHTML='<div class="row"><span>Previous window</span><b>'+esc(r.previous_window||'—')+'</b></div>'
-  +recent.slice().reverse().map((x,i)=>'<div class="row"><span>Graded #'+(n-i)+' of last '+n
-    +(i===0?' (most recent)':'')+'</span><b class="'+(x==='L'?'down':'up')+'">'
-    +(x==='L'?'L — wrong':'W — right')+'</b></div>').join('')
-  +'<p class="note">Settled-window ledger is append-only and graded on official settlement. Missed / not-called windows are labeled, never hidden or backfilled. Older rows show result only — the public feed does not carry their window times, so none are guessed.</p>';
- {const brier=r.brier,ece=r.ece,mc=r.mean_confidence_pct,wp=r.win_pct;
-  const genAge=d.generated_at?Math.max(0,Math.round((Date.now()-new Date(d.generated_at))/60000)):null;
-  rows($('calRows'),[
-   ['Brier (lower = honester)',brier!=null?brier+' · coin-flip baseline 0.25 · '+(brier<0.25?'beating coin flip':'not beating coin flip'):'—'],
-   ['ECE (confidence vs reality gap)',ece!=null?ece+' · stated confidence is off by ~'+(ece*100).toFixed(1)+'pt on average':'—'],
-   ['Mean confidence vs win rate',(mc!=null?mc+'% stated':'—')+' vs '+(wp!=null?wp+'% won':'—')
-    +(mc!=null&&wp!=null?' · gap '+(mc-wp>=0?'+':'')+(mc-wp).toFixed(1)+'pt '+(Math.abs(mc-wp)<=3?'(well matched)':mc>wp?'(overconfident)':'(underconfident)'):'')],
-   ['Evidence',r.evidence_windows+' graded windows · checkpoints are not independent samples'],
-   ['Model','frozen v'+(d.model_version||'1.4.1')+' · no probability tweaks during observation'],
-   ['KnxwledgeBot','calibration: none yet — must earn its own']]);
-  rows($('ledgerHonestyRows'),[
-   ['Lifetime record',(r.right??'—')+'R / '+(r.wrong??'—')+'W · '+(wp??'—')+'% · losses included'],
-   ['Accuracy vs money','separate scoreboards: record ≠ $5 book ≠ disciplined book'],
-   ['$5 every-window book',(b.wins||0)+'W–'+(b.losses||0)+'L · '+money(b.pnl_usd)+' paper'],
-   ['Disciplined book',(db.trades??'—')+' trades · '+(db.wins||0)+'W–'+(db.losses||0)+'L · '+money(db.pnl_usd)+' paper'],
-   ['Previous window',r.previous_window||'—'],
-   ['Feed freshness',genAge==null?'—':genAge<=20?'generated '+genAge+'m ago · live':'generated '+genAge+'m ago · STALE — ledger governs, this is a snapshot'],
-   ['Source',d.source||'ledger governs'],
-   ['Paper only','no orders, no real money, no guaranteed calls']]);}
+ const pct=o.winPct==null?'—':o.winPct.toFixed(1)+'%';
+ $('recHead').textContent=o.n?o.right+'R / '+o.wrong+'W · '+pct:'0R / 0W · collecting';
+ $('recStripTxt').textContent='🧠 Since Dec 25, 2026 · '+o.right+'R / '+o.wrong+'W'+(o.n?' · '+pct:' · collecting')+' · 🔥 '+o.cur+' straight';
+ $('recDots').setAttribute('aria-label','Neuron streak: last '+o.recent.length+' recorded graded, '
+  +o.recent.filter(x=>x!=='L').length+' right, '+o.recent.filter(x=>x==='L').length+' wrong, oldest to newest');
+ $('recSub').textContent='KnxwledgeBot own record · started Dec 25, 2026 (creation day) · '
+  +o.n+' recorded graded · '+o.settled+' settled windows since creation · '
+  +o.notRecorded+' not recorded (exact call not saved — disclosed, never backfilled)';
+ $('recDots').innerHTML=o.recent.length?o.recent.map(x=>'<i class="'+(x==='L'?'l':'')+'" title="'+x+'"></i>').join('')
+  :'<span class="note">No recorded graded windows yet — first recorded call starts the dots.</span>';
+ $('recStreak').textContent='🔥 '+o.cur+' straight · best '+o.best+' · last '+o.recent.length+' recorded graded shown, oldest → newest';
+ const prevTxt=o.previous?(o.previous.side+' → '+(o.previous.outcome||'—')+' · '+(o.previous.right?'right':'wrong')
+  +(o.previous.conf!=null?' · '+Number(o.previous.conf).toFixed(1)+'%':'')+' · '+o.previous.ticker)
+  :'unavailable — no recorded settled KnxwledgeBot window yet';
+ rows($('recMini'),[['$5 book (paper)',o.bookN?o.bookWins+'W–'+o.bookLosses+'L · '+money(o.pnl):'collecting — no recorded ask yet'],
+  ['Previous recorded window',prevTxt]]);
+ rows($('paperRows'),[['Record since','Dec 25, 2026 · creation day'],
+  ['$5 book',o.bookN?o.bookWins+'W–'+o.bookLosses+'L':'0W–0L · collecting'],
+  ['Settled recorded trades',o.bookN],
+  ['Win rate',o.bookN?(100*o.bookWins/o.bookN).toFixed(1)+'%':'—'],
+  ['P&L (paper)',money(o.pnl)],
+  ['Windows without recorded ask',(o.n-o.bookN)+' · excluded from $5 book, never guessed'],
+  ['Not-recorded settled windows',o.notRecorded+' · exact call was not saved, never backfilled']]);
+ rows($('ledgerDetailRows'),[['Record start','Dec 25, 2026 · KnxwledgeBot creation'],
+  ['Recorded graded',o.n+' windows'],
+  ['Right / wrong',o.right+'R / '+o.wrong+'W · '+pct],
+  ['Brier (own)',o.brier!=null?o.brier.toFixed(3)+(o.n<30?' · collecting, small n':''):'collecting'],
+  ['Mean confidence (own)',o.meanConf!=null?o.meanConf.toFixed(1)+'%':'collecting'],
+  ['Current / best streak',o.cur+' / '+o.best],
+  ['Settled since creation',o.settled+' windows · '+o.notRecorded+' not recorded'],
+  ['Paper only','yes — no orders, no real money'],
+  ['Grading','recorded call vs last spot near close vs target (tie = UP), labeled estimate']]);
+ $('ledgerRows').innerHTML='<div class="row"><span>Previous recorded window</span><b>'+esc(prevTxt)+'</b></div>'
+  +o.entries.slice().reverse().map(g=>'<div class="row"><span>'+esc(g.ticker)+' · '+esc(g.side||'—')
+    +(g.conf!=null?' '+Number(g.conf).toFixed(1)+'%':'')+'</span><b class="'+(g.right?'up':'down')+'">'
+    +(g.right?'W — right':'L — wrong')+'</b></div>').join('')
+  +'<p class="note">KnxwledgeBot own settled windows since Dec 25, 2026, losses included. '
+  +o.notRecorded+' settled window(s) since creation had no exact recorded KnxwledgeBot call and are counted not recorded — never borrowed from another bot or backfilled.</p>';
+ rows($('calRows'),[
+  ['Brier (lower = honester)',o.brier!=null?o.brier.toFixed(3)+' · coin-flip baseline 0.25 · n='+o.n+(o.n<30?' · collecting, too small to judge':''):'collecting · n=0'],
+  ['Mean confidence vs win rate',(o.meanConf!=null?o.meanConf.toFixed(1)+'% stated':'collecting')+' vs '+(o.winPct!=null?o.winPct.toFixed(1)+'% won':'—')],
+  ['Evidence',o.n+' recorded graded windows since Dec 25, 2026'],
+  ['Not recorded',o.notRecorded+' settled windows · disclosed, excluded'],
+  ['KnxwledgeBot','calibration is its own now — earned window by window']]);
+ rows($('ledgerHonestyRows'),[
+  ['Own record since creation',o.right+'R / '+o.wrong+'W · '+pct+' · losses included'],
+  ['Accuracy vs money','separate scoreboards: record ≠ $5 book'],
+  ['$5 book',o.bookN?o.bookWins+'W–'+o.bookLosses+'L · '+money(o.pnl)+' paper':'collecting — no recorded ask yet'],
+  ['Previous recorded window',prevTxt],
+  ['Not recorded',o.notRecorded+' of '+o.settled+' settled windows since creation'],
+  ['Paper only','no orders, no real money, no guaranteed calls']]);
 }
 function oneThing(r,market,mins,stale,ctx){
  if(stale)return 'Stale feed — the call on screen may not match the market. Wait for fresh data.';
@@ -1846,7 +1866,7 @@ function updateOffline(stale,age){const bar=$('offlineBar');if(!bar)return;
  else bar.classList.remove('on');}
 addEventListener('offline',()=>updateOffline(false,null));
 addEventListener('online',()=>{updateOffline(false,null);window.__kbRefresh&&window.__kbRefresh();});
-async function shareCard(){const r=(S.liveRecord||{}).record||{},lr=S.lastResult;
+async function shareCard(){const o=kbOwnRecord(),lr=S.lastResult;
  const cv=document.createElement('canvas');cv.width=1080;cv.height=1080;const c=cv.getContext('2d');
  const g=c.createLinearGradient(0,0,1080,1080);g.addColorStop(0,'#38bdf8');g.addColorStop(.55,'#87ceeb');
  g.addColorStop(.82,'#f9a8c9');g.addColorStop(1,'#ff8a7a');c.fillStyle=g;c.fillRect(0,0,1080,1080);
@@ -1856,12 +1876,12 @@ async function shareCard(){const r=(S.liveRecord||{}).record||{},lr=S.lastResult
  c.font='600 40px sans-serif';c.fillStyle='#47657d';
  c.fillText("It thinks so you don't guess.",540,362);c.fillText('Knxwledge is power 🧠',540,416);
  c.fillStyle='#17324a';c.font='900 96px sans-serif';
- c.fillText(r.right!=null?r.right+'R / '+r.wrong+'W · '+r.win_pct+'%':'Record loading',540,580);
+ c.fillText(o.n?o.right+'R / '+o.wrong+'W · '+o.winPct.toFixed(1)+'%':'0R / 0W · collecting',540,580);
  c.font='700 44px sans-serif';c.fillStyle='#d6336c';
  c.fillText(lr&&lr.kb?'Chart signaled '+lr.kb.side+' '+lr.kb.conf.toFixed(1)+'%':lr?'Signaled '+lr.r.prediction.direction+' '+lr.r.prediction.confidence_pct.toFixed(1)+'%':'BTC 15-minute analyzer',540,680);
  c.font='600 36px sans-serif';c.fillStyle='#47657d';
  c.fillText(lr&&lr.kbState?lr.kbState.label+' · PAPER TRADE '+lr.kb.side:'Paper only',540,745);
- c.fillText('Paper only · losses included · no guaranteed calls',540,800);
+ c.fillText('Own record since Dec 25, 2026 · paper only · losses included',540,800);
  c.fillText(new Date().toLocaleString(),540,860);
  const img=new Image();
  await new Promise(res=>{img.onload=res;img.onerror=res;img.src='brain.png';});
@@ -1997,11 +2017,12 @@ function kbKdGradePrev(prev){
  const seenNear=prev.lastAt>=closeMs-120000&&prev.lastAt<=closeMs+180000;
  if(!seenNear||prev.lastSpot==null||prev.target==null){kbKdLocal.ungraded++;}
  else{const outcome=prev.lastSpot>=prev.target?'UP':'DOWN';
-  const right=outcome===prev.side;
+  const callSide=prev.firstSide||prev.side;
+  const right=outcome===callSide;
   const b=kbKdStateBucket(prev.stateKey);
   kbKdLocal.byState[b]=kbKdLocal.byState[b]||{r:0,w:0};
   if(right)kbKdLocal.byState[b].r++;else kbKdLocal.byState[b].w++;
-  kbKdLocal.graded[prev.ticker]={side:prev.side,state:b,outcome,right,conf:prev.conf!=null?prev.conf:null,t:Date.now()};}
+  kbKdLocal.graded[prev.ticker]={side:callSide,state:b,outcome,right,conf:prev.firstConf!=null?prev.firstConf:(prev.conf!=null?prev.conf:null),askC:prev.firstAskC!=null?prev.firstAskC:null,closeMs:prev.closeMs||null,t:Date.now()};renderRecord();}
  kbKdSave(kbKdLocal);}
 function kbDesk(o){
  const{m,kb,kbState,market,mins,effSpot,dist,stale,ctx,flow,r,askC,rug}=o;
@@ -2210,8 +2231,13 @@ function kbDesk(o){
  // 15) record by state: track current window, grade previous on rollover
  const prev=S.kdPrev||kbKdLocal.prev||null;
  if(prev&&prev.ticker!==ticker){kbKdGradePrev(prev);S.kdPrev=null;kbKdLocal.prev=null;}
+ const keepFirst=(S.kdPrev&&S.kdPrev.ticker===ticker)?S.kdPrev:null;
  S.kdPrev={ticker,target:market.target,closeMs:new Date(m.close_time).getTime(),
-  side,stateKey:kbState.key,conf:kb.conf,lastSpot:effSpot,lastAt:now};
+  side,stateKey:kbState.key,conf:kb.conf,lastSpot:effSpot,lastAt:now,
+  firstSide:keepFirst?(keepFirst.firstSide||keepFirst.side):side,
+  firstConf:keepFirst?(keepFirst.firstConf!=null?keepFirst.firstConf:keepFirst.conf):kb.conf,
+  firstAskC:keepFirst?(keepFirst.firstAskC!=null?keepFirst.firstAskC:null):askC,
+  firstAt:keepFirst?(keepFirst.firstAt||now):now};
  kbKdLocal.prev=S.kdPrev;
  if(!S.kdPrevSavedAt||now-S.kdPrevSavedAt>10000){S.kdPrevSavedAt=now;kbKdSave(kbKdLocal);}
  const gc=$('kdGlanceChips');
@@ -2496,12 +2522,12 @@ document.querySelectorAll('#tf button').forEach(b=>b.onclick=()=>{
   :'Panels are device-sampled from live feeds; no backfilled history is invented.';
  render();});
 $('btnExport').onclick=()=>{
- const blob=new Blob([JSON.stringify(S.liveRecord||{},null,2)],{type:'application/json'});
+ const blob=new Blob([JSON.stringify({bot:'KnxwledgeBot',record_start:'2026-12-25',own_record:kbOwnRecord()},null,2)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='knxwledgebot-record.json';a.click();};
 $('btnClear').onclick=()=>{if(confirm('Clear this phone\u2019s local session notes? The graded ledger is never touched.')){
  try{localStorage.removeItem('prophetSession');}catch(e){}S.session=[];alert('Local session notes cleared.');}};
 $('btnSettled').onclick=()=>{document.querySelector('[data-tab="record"]').click();
- const r=(S.liveRecord||{}).record||{};alert('Previous settled window: '+(r.previous_window||'loading…'));};
+ const o=kbOwnRecord();alert('Previous recorded KnxwledgeBot window: '+(o.previous?o.previous.ticker+' '+o.previous.side+' → '+(o.previous.outcome||'—')+' ('+(o.previous.right?'right':'wrong')+')':'unavailable — none recorded yet'));};
 (function(){const paint=()=>{
   $('kdEarly').classList.toggle('on',kbKdMode==='early');
   $('kdPatient').classList.toggle('on',kbKdMode==='patient');
@@ -2510,7 +2536,7 @@ $('btnSettled').onclick=()=>{document.querySelector('[data-tab="record"]').click
  paint();
  const set=mode=>{kbKdMode=mode;try{localStorage.setItem('kbKdMode',mode);}catch(e){}paint();kbTap();render();};
  $('kdEarly').onclick=()=>set('early');$('kdPatient').onclick=()=>set('patient');})();
-try{kbKdRenderRecord();}catch(e){}
+try{kbKdRenderRecord();renderRecord();}catch(e){}
 $('btnShare').onclick=shareCard;$('btnShare2').onclick=shareCard;
 (function(){const b=$('btnHaptic');const paint=()=>{b.textContent=kbHaptic?'On':'Off';
  b.setAttribute('aria-pressed',String(kbHaptic));};paint();
@@ -2863,7 +2889,7 @@ chartTab.appendChild(makeGroup('charts','charts','3','Charts',
  'White price, EMAs, VWAP, target — legend on every chart','● LIVE 1s',
  [cardOf('chPrice')]));
 recordTab.appendChild(makeGroup('record','record','4','Record',
- 'Public record — wins, losses, $5 book, streak','LOSSES IN'));
+ 'Own record since Dec 25, 2026 — wins, losses, $5 book, streak','LOSSES IN'));
 recordTab.querySelector('.fullgroup-body').appendChild(cardOf('recHead'));
 recordTab.querySelector('.fullgroup-body').appendChild(cardOf('kdSatOut'));
 recordTab.appendChild(makeGroup('evidence','evidence-record','›','Evidence / raw audit',
