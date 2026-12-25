@@ -1,0 +1,88 @@
+{
+ "generated_at": "2026-12-25T16:13:46.708813+00:00",
+ "source": "backend Prophet ledger-derived files (read-only snapshot; backend is source of truth)",
+ "model": {
+  "version": "1.4.1",
+  "pinned_effective_s": 1.0194,
+  "approved_parameter_set_hash": "e44ed4b35b6bc01232db2ae3084102ddc048398e02f8d255b29def848de606ef",
+  "frozen": true,
+  "calibration_candidate": "checkpoint_calibration REJECTED at 150 windows; closed, no rescue/modify/promote"
+ },
+ "record": {
+  "right": 314,
+  "wrong": 205,
+  "win_pct": 60.5,
+  "evidence_windows": 519,
+  "brier": 0.2328,
+  "ece": 0.032,
+  "mean_confidence_pct": 57.3,
+  "previous_window": "10:45-11:00 AM DOWN 56.6% -> UP (wrong)"
+ },
+ "five_dollar_book": {
+  "settled_trades": 519,
+  "wins": 314,
+  "losses": 205,
+  "win_rate_pct": 60.5,
+  "pnl_usd": 55.53,
+  "roi_on_spent_pct": 2.3,
+  "pending_trades": 1
+ },
+ "disciplined_book": {
+  "trades": 3,
+  "wins": 2,
+  "losses": 1,
+  "win_rate_pct": 66.7,
+  "pnl_usd": 1.62,
+  "roi_pct": 8.8
+ },
+ "shadow_looser_prospective": {
+  "note": "Prospective paper research only. Pre-start in-sample backtest is NOT evidence and is not shown.",
+  "variants": {
+   "all_no_discipline": {
+    "trades": 327,
+    "wins": 197,
+    "losses": 130,
+    "pnl": 26.53,
+    "spent": 1535.47,
+    "roi_pct": 1.7,
+    "avg_ask_c": 57.8
+   },
+   "ev_positive": {
+    "trades": 85,
+    "wins": 55,
+    "losses": 30,
+    "pnl": 80.03,
+    "spent": 403.97,
+    "roi_pct": 19.8,
+    "avg_ask_c": 52.5
+   },
+   "conf55_ev_positive": {
+    "trades": 48,
+    "wins": 33,
+    "losses": 15,
+    "pnl": 46.59,
+    "spent": 227.41,
+    "roi_pct": 20.5,
+    "avg_ask_c": 55.6
+   },
+   "ask_max_plus5_conf55": {
+    "trades": 43,
+    "wins": 29,
+    "losses": 14,
+    "pnl": 38.59,
+    "spent": 203.41,
+    "roi_pct": 19.0,
+    "avg_ask_c": 55.1
+   },
+   "current_gates_approx": {
+    "trades": 5,
+    "wins": 5,
+    "losses": 0,
+    "pnl": 15.54,
+    "spent": 23.46,
+    "roi_pct": 66.2,
+    "avg_ask_c": 58.6
+   }
+  }
+ }
+}
