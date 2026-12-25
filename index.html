@@ -147,13 +147,6 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 20px}
   <p class="note">Not promoted. A shadow must beat the ledger Brier on identical graded windows, with enough evidence, before it can move the call.</p></div>
  <div class="card"><h2 class="serif">Settled windows</h2><div id="ledgerRows"><p class="note">Previous window loads with the record feed. Full ledger governs; this phone shows the public summary, losses included.</p></div></div>
 </section>
-<section class="tab" id="tab-2">
- <div class="card"><h2 class="serif">KnxwledgeBot 2.0</h2>
-  <div class="pills"><span class="tagpill">NOT PROMOTED</span></div>
-  <p class="narr">The next-generation shadow recorder is collecting evidence silently. It makes no live call and moves no probability.</p>
-  <div id="v2Rows"></div>
-  <p class="note">Promotion rule: beat the ledger on identical windows over enough graded evidence, then owner sign-off. No lowered thresholds.</p></div>
-</section>
 <section class="tab" id="tab-chart">
  <div class="card"><h2 class="serif">Maxi charts</h2>
   <div class="tf" id="tf"><button data-tf="1s">1s</button><button data-tf="1m" class="on">1m</button><button data-tf="5m">5m</button><button data-tf="15m">15m</button></div>
@@ -173,7 +166,6 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 20px}
 <nav id="tabs">
  <button data-tab="call" class="on"><span class="ic">◆</span>Call</button>
  <button data-tab="record"><span class="ic">▤</span>Record</button>
- <button data-tab="2"><span class="ic">✨</span>2.0</button>
  <button data-tab="chart"><span class="ic">∿</span>Chart</button>
  <button data-tab="more"><span class="ic">•••</span>More</button>
 </nav>
@@ -921,7 +913,6 @@ function renderRecord(){const d=S.liveRecord;if(!d)return;const r=d.record,b=d.f
  $('recStreak').textContent='🔥 '+(r.current_streak||0)+' straight · best '+(r.best_streak||0)+' · last '+(r.recent_results||[]).length+' graded shown, oldest → newest';
  rows($('paperRows'),[['$5 book',b.wins+'W–'+b.losses+'L'],['P&L (paper)','$'+Number(b.pnl_usd).toFixed(2)],['ROI on spent',b.roi_on_spent_pct+'%'],['Pending',b.pending_trades],['Disciplined book',db.trades+' trades · '+db.wins+'W–'+db.losses+'L · $'+Number(db.pnl_usd).toFixed(2)]]);
  rows($('shadowRows'),[['Ledger Brier',r.brier!=null?r.brier:'—'],['Mean confidence',(r.mean_confidence_pct||'—')+'%'],['Status','Not promoted']]);
- rows($('v2Rows'),[['Current read','Shadow only — no live probability shown'],['Ledger Brier to beat',r.brier!=null?r.brier:'—'],['Evidence windows',r.evidence_windows],['Agreement with Call','Not promoted; agreement is not evidence']]);
  $('ledgerRows').innerHTML='<div class="row"><span>Previous window</span><b>'+esc(r.previous_window||'—')+'</b></div>'
   +'<p class="note">Settled-window ledger is append-only and graded on official settlement. Missed / not-called windows are labeled, never hidden or backfilled.</p>';
  $('shadowNote').textContent='Ledger Brier '+(r.brier!=null?r.brier:'—')+' over '+r.evidence_windows+' graded windows. Shadow: not promoted.';
