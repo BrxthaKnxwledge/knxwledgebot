@@ -78,6 +78,10 @@ canvas.chart{width:100%;height:150px;background:#f8fdff;border:1px solid #e0f2fe
 .btn{border:0;border-radius:999px;padding:11px 18px;font-weight:800;background:var(--skydeep);color:#fff;cursor:pointer;margin-right:8px}
 .btn.ghost{background:#fff;color:var(--down);border:2px solid #fecdd3}
 .fullonly{display:none}body.full .fullonly{display:block}
+.condonly{display:block}body.full .condonly{display:none}
+.ledger{max-height:420px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ledger .row{padding:8px 0;font-size:14px}
+.denshint{font-size:13px;color:var(--mut);margin:8px 0 0}
 .grey{opacity:.55}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 20px}
 @media(max-width:420px){.heroCall{font-size:46px}h1{font-size:34px}.tiles{grid-template-columns:1fr 1fr 1fr}.tile .v{font-size:16px}}
@@ -139,27 +143,42 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 20px}
  <div class="card"><h2 class="serif">Record</h2><div id="recHead" class="big">—</div>
   <p class="note" id="recSub">Loading live record…</p><div class="dots" id="recDots"></div>
   <p class="note" id="recStreak"></p>
+  <div class="condonly"><div id="recMini"></div>
+   <p class="denshint">Condensed: headline record only. Switch to Full for settled ledger rows, paper/shadow detail, Brier and export.</p></div>
+  <div class="fullonly">
   <button class="btn" id="btnExport">Export</button><button class="btn ghost" id="btnClear">Clear</button>
   <button class="btn" id="btnSettled">Settled window</button>
-  <p class="note">Clear only clears this phone's local session notes — the graded ledger is never rewritten.</p></div>
- <div class="card"><h2 class="serif">Paper book</h2><div id="paperRows"></div></div>
- <div class="card"><h2 class="serif">Shadow book</h2><div id="shadowRows"></div>
+  <p class="note">Clear only clears this phone's local session notes — the graded ledger is never rewritten.</p></div></div>
+ <div class="card fullonly"><h2 class="serif">Paper book</h2><div id="paperRows"></div></div>
+ <div class="card fullonly"><h2 class="serif">Shadow book</h2><div id="shadowRows"></div>
   <p class="note">Not promoted. A shadow must beat the ledger Brier on identical graded windows, with enough evidence, before it can move the call.</p></div>
- <div class="card"><h2 class="serif">Settled windows</h2><div id="ledgerRows"><p class="note">Previous window loads with the record feed. Full ledger governs; this phone shows the public summary, losses included.</p></div></div>
+ <div class="card fullonly"><h2 class="serif">Settled windows</h2><div id="ledgerRows" class="ledger"><p class="note">Previous window loads with the record feed. Full ledger governs; this phone shows the public summary, losses included.</p></div></div>
 </section>
 <section class="tab" id="tab-chart">
  <div class="card"><h2 class="serif">Maxi charts</h2>
   <div class="tf" id="tf"><button data-tf="1s">1s</button><button data-tf="1m" class="on">1m</button><button data-tf="5m">5m</button><button data-tf="15m">15m</button></div>
   <p class="note" id="tfNote">Panels are device-sampled from live feeds; no backfilled history is invented.</p>
   <div class="plab">Price · EMA 9/21/50/200 · VWAP · target</div><canvas class="chart" id="chPrice" width="700" height="300"></canvas>
+  <div class="condonly"><div id="chartMini"></div>
+   <p class="denshint">Condensed: price panel only. Switch to Full for RSI, MACD, volume, ticker and tape detail.</p></div>
+  <div class="fullonly">
   <div class="plab">RSI</div><canvas class="chart" id="chRsi" width="700" height="300"></canvas>
   <div class="plab">MACD</div><canvas class="chart" id="chMacd" width="700" height="300"></canvas>
+  <div class="plab">Volume</div><canvas class="chart" id="chVol" width="700" height="300"></canvas>
+  <div class="plab">Ticker detail</div><div id="tickerRows"></div>
+  <div class="plab">Tape detail</div><div id="tapeRows"></div>
+  </div>
   <div class="plab">Buyers vs sellers tape</div><div id="tape" class="note" style="font-size:15px;color:var(--ink)">Loading tape…</div>
  </div>
 </section>
 <section class="tab" id="tab-more">
- <div class="card"><h2 class="serif">Live desk</h2><p class="narr" id="desk">Waiting for the live feed…</p><div id="deskRows"></div></div>
- <div class="card"><h2 class="serif">Disagreement</h2><div id="disagree"><p class="note">Signals load with the live call.</p></div></div>
+ <div class="card"><h2 class="serif">Live desk</h2><p class="narr" id="desk">Waiting for the live feed…</p><div id="deskRows"></div>
+  <div class="fullonly"><div class="plab">Desk detail</div><div id="deskFull"></div></div>
+  <p class="denshint condonly">Condensed: desk headline only. Switch to Full for desk detail, every disagreement row and all signals.</p></div>
+ <div class="card"><h2 class="serif">Disagreement</h2>
+  <div class="condonly" id="disagreeMini"><p class="note">Signals load with the live call.</p></div>
+  <div class="fullonly" id="disagree"><p class="note">Signals load with the live call.</p></div></div>
+ <div class="card fullonly"><h2 class="serif">Signals</h2><div id="signalsFull"><p class="note">Signals load with the live call.</p></div></div>
 </section>
 </main>
 <footer>KnxwledgeBot · Paper only · v1.4.1 frozen · No guaranteed calls, losses included.</footer>
@@ -907,14 +926,43 @@ async function pollRecord(){try{
  renderRecord();}
 function rows(el,pairs){el.innerHTML=pairs.map(p=>'<div class="row"><span>'+esc(p[0])+'</span><b>'+esc(p[1])+'</b></div>').join('');}
 function renderRecord(){const d=S.liveRecord;if(!d)return;const r=d.record,b=d.five_dollar_book||{},db=d.disciplined_book||{};
+ const recent=r.recent_results||[];
+ const money=v=>v==null||isNaN(v)?'—':(Number(v)<0?'−$':'$')+Math.abs(Number(v)).toFixed(2);
  $('recHead').textContent=r.right+'R / '+r.wrong+'W · '+r.win_pct+'%';
  $('recSub').textContent='Evidence '+r.evidence_windows+' graded windows · Brier '+(r.brier!=null?r.brier:'—')+' · live · updated '+new Date(S.liveRecordT).toLocaleTimeString();
- $('recDots').innerHTML=(r.recent_results||[]).map(x=>'<i class="'+(x==='L'?'l':'')+'" title="'+x+'"></i>').join('');
- $('recStreak').textContent='🔥 '+(r.current_streak||0)+' straight · best '+(r.best_streak||0)+' · last '+(r.recent_results||[]).length+' graded shown, oldest → newest';
- rows($('paperRows'),[['$5 book',b.wins+'W–'+b.losses+'L'],['P&L (paper)','$'+Number(b.pnl_usd).toFixed(2)],['ROI on spent',b.roi_on_spent_pct+'%'],['Pending',b.pending_trades],['Disciplined book',db.trades+' trades · '+db.wins+'W–'+db.losses+'L · $'+Number(db.pnl_usd).toFixed(2)]]);
- rows($('shadowRows'),[['Ledger Brier',r.brier!=null?r.brier:'—'],['Mean confidence',(r.mean_confidence_pct||'—')+'%'],['Status','Not promoted']]);
+ $('recDots').innerHTML=recent.map(x=>'<i class="'+(x==='L'?'l':'')+'" title="'+x+'"></i>').join('');
+ $('recStreak').textContent='🔥 '+(r.current_streak||0)+' straight · best '+(r.best_streak||0)+' · last '+recent.length+' graded shown, oldest → newest';
+ // Condensed glance: headline books + previous window only.
+ rows($('recMini'),[['$5 book (paper)',(b.wins||0)+'W–'+(b.losses||0)+'L · '+money(b.pnl_usd)],
+  ['Previous window',r.previous_window||'—']]);
+ // Full: paper/shadow detail incl. Brier/ECE, then settled ledger rows.
+ rows($('paperRows'),[['$5 book',b.wins+'W–'+b.losses+'L'],
+  ['Settled trades',b.settled_trades!=null?b.settled_trades:'—'],
+  ['Win rate',b.win_rate_pct!=null?b.win_rate_pct+'%':'—'],
+  ['P&L (paper)',money(b.pnl_usd)],['ROI on spent',b.roi_on_spent_pct!=null?b.roi_on_spent_pct+'%':'—'],
+  ['Pending',b.pending_trades!=null?b.pending_trades:'—'],
+  ['Disciplined trades',db.trades!=null?db.trades:'—'],
+  ['Disciplined record',(db.wins||0)+'W–'+(db.losses||0)+'L'+(db.win_rate_pct!=null?' · '+db.win_rate_pct+'%':'')],
+  ['Disciplined P&L',money(db.pnl_usd)],
+  ['Disciplined ROI',db.roi_pct!=null?db.roi_pct+'%':'—']]);
+ rows($('shadowRows'),[['Ledger Brier',r.brier!=null?r.brier:'—'],
+  ['ECE (calibration error)',r.ece!=null?r.ece:'—'],
+  ['Mean confidence',(r.mean_confidence_pct||'—')+'%'],
+  ['Evidence',r.evidence_windows+' graded windows'],
+  ['Current / best streak',(r.current_streak||0)+' / '+(r.best_streak||0)],
+  ['Streak graded n',r.streak_graded_n!=null?r.streak_graded_n:'—'],
+  ['Model',d.model_version||'—'],['Status','Not promoted'],
+  ['Source',d.source||'ledger governs'],
+  ['Feed generated',d.generated_at?new Date(d.generated_at).toLocaleString():'—']]);
+ // Settled ledger rows from the public feed: previous window in full, then
+ // each recent graded result as its own row (newest first). The feed carries
+ // W/L only for older rows — no window times are invented for them.
+ const n=recent.length;
  $('ledgerRows').innerHTML='<div class="row"><span>Previous window</span><b>'+esc(r.previous_window||'—')+'</b></div>'
-  +'<p class="note">Settled-window ledger is append-only and graded on official settlement. Missed / not-called windows are labeled, never hidden or backfilled.</p>';
+  +recent.slice().reverse().map((x,i)=>'<div class="row"><span>Graded #'+(n-i)+' of last '+n
+    +(i===0?' (most recent)':'')+'</span><b class="'+(x==='L'?'down':'up')+'">'
+    +(x==='L'?'L — wrong':'W — right')+'</b></div>').join('')
+  +'<p class="note">Settled-window ledger is append-only and graded on official settlement. Missed / not-called windows are labeled, never hidden or backfilled. Older rows show result only — the public feed does not carry their window times, so none are guessed.</p>';
  $('shadowNote').textContent='Ledger Brier '+(r.brier!=null?r.brier:'—')+' over '+r.evidence_windows+' graded windows. Shadow: not promoted.';
 }
 function oneThing(r,market,mins,stale,ctx){
@@ -991,6 +1039,7 @@ function renderCharts(market){
  const e12=emaSeries(closes,12),e26=emaSeries(closes,26);
  const macd=closes.map((_,i)=>e12[i]-e26[i]);
  lineChart($('chMacd'),[{data:macd,color:'#17324a'},{data:emaSeries(macd,9),color:'#f59e0b'}],0);
+ lineChart($('chVol'),[{data:candles.map(c=>c.volume||0),color:'#0284c7'}],null);
 }
 function render(){
  const now=Date.now();
@@ -1097,19 +1146,72 @@ function render(){
  ].map(t=>'<div class="tile"><div class="k">'+esc(t[0].toUpperCase())+'</div><div class="v">'+esc(t[1])+'</div><div class="s">'+esc(t[2])+'</div></div>').join('');
  $('why').innerHTML=jobs.checks.map(c=>(c.passed?'✅ ':'❌ ')+esc(c.check)+' — '+esc(c.value)).join('<br>')
   +(r.data_quality.issues.length?'<br>❌ data quality — '+esc(r.data_quality.issues.join('; ')):'');
- $('disagree').innerHTML=r.disagreement.indicators.map(i=>
-  '<div class="row"><span>'+(i.relation==='supporting'?'▲':i.relation==='contradicting'?'▼':'•')+' '+esc(i.name)+'</span><b>'
+ const inds=r.disagreement.indicators;
+ const nSup=inds.filter(i=>i.relation==='supporting').length,
+  nCon=inds.filter(i=>i.relation==='contradicting').length,
+  nNeu=inds.length-nSup-nCon;
+ // Condensed More: agreement headline + who disagrees, nothing else.
+ rows($('disagreeMini'),[
+  ['Agreement',r.disagreement.agreement_score.toFixed(2)+' · '+inds.length+' signals'],
+  ['Supporting / contradicting / neutral',nSup+' / '+nCon+' / '+nNeu],
+  ['Contradicting',r.disagreement.contradicting.length?r.disagreement.contradicting.map(dispName).join(', '):'none']]);
+ // Full More: every disagreement row, then every signal with weight.
+ $('disagree').innerHTML=inds.map(i=>
+  '<div class="row"><span>'+(i.relation==='supporting'?'▲':i.relation==='contradicting'?'▼':'•')+' '+esc(dispName(i.name))+'</span><b>'
   +esc(i.signal)+' · '+esc(i.value)+'</b></div>').join('')
-  +'<p class="note">Agreement '+r.disagreement.agreement_score.toFixed(2)+' · '+r.disagreement.indicators.length+' signals, disagreements shown, not hidden.</p>';
+  +'<p class="note">Agreement '+r.disagreement.agreement_score.toFixed(2)+' · '+inds.length+' signals, disagreements shown, not hidden.</p>';
+ $('signalsFull').innerHTML=inds.map(i=>
+  '<div class="row"><span>'+esc(dispName(i.name))+' · w'+esc(i.weight)+'</span><b>'
+  +esc(i.signal)+' · '+esc(i.relation)+'</b></div>').join('')
+  +'<p class="note">Supporting: '+esc(r.disagreement.supporting.map(dispName).join(', ')||'none')
+  +'<br>Contradicting: '+esc(r.disagreement.contradicting.map(dispName).join(', ')||'none')
+  +'<br>Neutral: '+esc(r.disagreement.neutral.map(dispName).join(', ')||'none')+'</p>';
  $('desk').textContent=$('narr').textContent;
  rows($('deskRows'),[
   ['Regime',ctx.live.regime.label||'—'],
   ['Decision',jobs.final_recommendation],
   ['Watch',oneThing(r,market,mins,stale,ctx)]]);
+ // Full desk detail: feeds, blend, flow, reversal, evidence — rendered values only.
+ const revD=S.lastReversal;
+ rows($('deskFull'),[
+  ['Window',leftTxt+' left · target '+fmt$(market.target)],
+  ['Estimate vs target',fmt$(effSpot)+' ('+(dist>=0?'+':'−')+fmt$(Math.abs(dist))+', BRTI approx)'],
+  ['Index blend',S.blend?S.blend.n_inliers+' of '+S.blend.n_venues+' venues · median '+fmt$(S.blend.median_price):'Coinbase only'],
+  ['Feeds','market '+(ages.market==null?'—':ages.market.toFixed(0)+'s')+' · spot '+(ages.spot==null?'—':ages.spot.toFixed(0)+'s')+' · flow '+(ages.flow==null?'—':ages.flow.toFixed(0)+'s')+(stale?' · STALE':'')],
+  ['Buyers vs sellers',flow.label+' (score '+Number(flow.score).toFixed(2)+')'],
+  ['Grade / flip',r.signal_strength.grade+' · '+r.signal_strength.score+'/100 · flip '+r.flip.flip_risk_pct.toFixed(1)+'% '+r.flip.flip_risk_label],
+  ['Ask vs max',askC.toFixed(1)+'¢ vs '+(maxC==null?'—':maxC.toFixed(1)+'¢')],
+  ['Reversal advisory',revD&&revD.strength&&revD.strength!=='none'?revD.strength+' · '+revD.original_call+' → '+revD.reversal_side+' '+revD.reversal_prob_pct+'%':'none this window'],
+  ['Evidence',r.signal_strength.evidence_n+' graded windows'],
+  ['Data quality',r.data_quality.ok?'ok':r.data_quality.issues.join('; ')]]);
  const agg=flow.aggregated_spot;
- $('tape').textContent=agg?'Buy '+agg.buy_volume_btc.toFixed(3)+' BTC ('+agg.buy_count+') · Sell '
-  +agg.sell_volume_btc.toFixed(3)+' BTC ('+agg.sell_count+') · imbalance '+agg.imbalance.toFixed(3)
+ $('tape').textContent=agg?'Buy '+agg.buy_volume_btc.toFixed(3)+' BTC ('+agg.buy_trades+') · Sell '
+  +agg.sell_volume_btc.toFixed(3)+' BTC ('+agg.sell_trades+') · imbalance '+agg.imbalance.toFixed(3)
   +' · venues: '+(agg.exchanges||[]).join(', '):'Tape unavailable right now.';
+ // Condensed Chart glance + Full ticker/tape detail.
+ rows($('chartMini'),[
+  ['Spot / estimate',fmt$(S.spot)+' / '+fmt$(effSpot)],
+  ['Target',fmt$(market.target)+' · '+(dist>=0?'+':'−')+fmt$(Math.abs(dist))],
+  ['UP / DOWN ask',(market.yes_ask*100).toFixed(1)+'¢ / '+(market.no_ask*100).toFixed(1)+'¢']]);
+ rows($('tickerRows'),[
+  ['Spot (Coinbase print)',fmt$(S.spot)],
+  ['Estimate used',fmt$(effSpot)+(S.blend?' · blend of '+S.blend.n_inliers+' venues (BRTI approx)':' · Coinbase only')],
+  ['Target (floor strike)',fmt$(market.target)],
+  ['Distance',(dist>=0?'+':'−')+fmt$(Math.abs(dist))+' · flip needs '+fmt$(Math.abs(dist))+' '+(dist>=0?'down':'up')+' in '+mins.toFixed(1)+' min'],
+  ['UP bid / ask',(market.yes_bid*100).toFixed(1)+'¢ / '+(market.yes_ask*100).toFixed(1)+'¢'],
+  ['DOWN bid / ask',(market.no_bid*100).toFixed(1)+'¢ / '+(market.no_ask*100).toFixed(1)+'¢'],
+  ['Time left',leftTxt],
+  ['Feed ages','market '+(ages.market==null?'—':ages.market.toFixed(0)+'s')+' · spot '+(ages.spot==null?'—':ages.spot.toFixed(0)+'s')]]);
+ rows($('tapeRows'),agg?[
+  ['Buy volume (5m)',agg.buy_volume_btc.toFixed(3)+' BTC · '+agg.buy_trades+' trades'],
+  ['Sell volume (5m)',agg.sell_volume_btc.toFixed(3)+' BTC · '+agg.sell_trades+' trades'],
+  ['Delta',agg.delta_btc.toFixed(3)+' BTC'],
+  ['Imbalance 5m / 1m',agg.imbalance.toFixed(3)+' / '+agg.imbalance_1m.toFixed(3)],
+  ['Largest trade',agg.largest_trade_btc!=null?agg.largest_trade_btc.toFixed(3)+' BTC '+agg.largest_trade_side+' · '+agg.largest_trade_exchange:'—'],
+  ['Per-venue imbalance',Object.entries(agg.per_exchange_imbalance||{}).map(([k,v])=>k+' '+v).join(' · ')||'—'],
+  ['Book imbalance',S.kalshiFlow&&S.kalshiFlow.book_imbalance!=null?S.kalshiFlow.book_imbalance:'—'],
+  ['Taker imbalance',S.kalshiFlow&&S.kalshiFlow.trade_imbalance!=null?S.kalshiFlow.trade_imbalance:'—']]
+  :[['Tape','unavailable right now']]);
  recordReading(m,r,market,mins);
  renderCharts(market);
 }
@@ -1120,7 +1222,7 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
  window.scrollTo(0,0);render();});
 function setDensity(full){document.body.classList.toggle('full',full);
  $('segC').classList.toggle('on',!full);$('segF').classList.toggle('on',full);
- try{localStorage.setItem('kbDensity',full?'full':'condensed');}catch(e){}render();}
+ try{localStorage.setItem('kbDensity',full?'full':'condensed');}catch(e){}render();renderRecord();}
 $('segC').onclick=()=>setDensity(false);$('segF').onclick=()=>setDensity(true);
 try{if(localStorage.getItem('kbDensity')==='full')setDensity(true);}catch(e){}
 document.querySelectorAll('#tf button').forEach(b=>b.onclick=()=>{
