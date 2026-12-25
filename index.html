@@ -2147,4 +2147,81 @@ connectAll();restRace();
 })();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script></body></html>
+</script>
+<script>
+/* KnxwledgeBot chart color legends (owner request 2026-12-25).
+   Plain-English key under every chart/bar. Condensed shows the short
+   key, Full the full explanation. Static text, zero model weight. */
+(function(){
+'use strict';
+var style=document.createElement('style');
+style.textContent='.chartLegend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0 8px;font-size:12px;line-height:1.45;color:var(--mut,#47657d);font-weight:600}'
++'.chartLegend .lgItem{display:inline-flex;align-items:center;gap:6px}'
++'.chartLegend .lgSw{flex:none;width:18px;height:0;border-top:3px solid}'
++'.chartLegend .lgSw.dash{border-top-style:dashed}'
++'.chartLegend .lgSw.box{height:10px;border:0;border-radius:2px}'
++'.chartLegend .lgSw.dot{width:10px;height:10px;border:0;border-radius:50%}'
++'body.full .chartLegend .lgShort{display:none}'
++'body:not(.full) .chartLegend .lgFull{display:none}';
+document.head.appendChild(style);
+var LEGENDS={
+ chPrice:[
+  ['#17324a','line','Navy = BTC price','Navy thick line = live BTC price'],
+  ['#f9a8c9','line','Light pink = EMA 9','Light pink line = EMA 9, the fast trend average (last 9 candles) — hugs price closest'],
+  ['#d6336c','line','Pink = EMA 21','Pink line = EMA 21, the medium trend average (last 21 candles)'],
+  ['#f59e0b','line','Amber = EMA 50','Amber solid line = EMA 50, the slower trend average (last 50 candles)'],
+  ['#059669','line','Green = EMA 200','Green line = EMA 200, the long trend average (last 200 candles) — price above it leans up, below leans down'],
+  ['#ff8a7a','line','Coral = VWAP','Coral line = VWAP, the average price weighted by how much traded there — price above it means buyers paid up'],
+  ['#f59e0b','dash','Amber dashed = target','Amber dashed line = the target price to beat — finish above it and UP wins, below it DOWN wins']],
+ chRsi:[
+  ['#d6336c','line','Pink = RSI','Pink line = RSI, a 0-100 speedometer for how fast price has been moving — above 70 is stretched hot, below 30 stretched cold, 50 is the middle']],
+ chMacd:[
+  ['#17324a','line','Navy = MACD','Navy line = MACD, the momentum line — above the amber dashed zero line momentum leans up, below leans down'],
+  ['#f59e0b','line','Amber = signal','Amber line = the signal line, a smoothed average of MACD — navy crossing over amber means momentum is turning up'],
+  ['#f59e0b','dash','Amber dashed = zero','Amber dashed line = zero, the momentum middle']],
+ chVol:[
+  ['#0284c7','line','Blue = volume','Blue line = trading volume — higher means more BTC changing hands, so moves count for more']],
+ vbCandles:[
+  ['#059669','box','Green candle = closed up','Green candle = that minute closed higher than it opened (buyers won the minute); the thin line through it is the high-to-low range'],
+  ['#e11d48','box','Red candle = closed down','Red candle = that minute closed lower than it opened (sellers won the minute); the thin line through it is the high-to-low range'],
+  ['#f59e0b','dash','Amber dashed = target','Amber dashed line = the target price to beat'],
+  ['rgba(5,150,105,.45)','box','Faded bars = volume','Faded bars at the bottom = volume each minute, colored green or red to match its candle — taller means more trading']],
+ eeg:[
+  ['#d6336c','line','Pink wave = confidence','Pink brainwave = confidence — bigger waves mean the call is less certain'],
+  ['rgba(2,132,199,.8)','line','Blue wave = flip strain','Blue brainwave = flip strain — how hard the other side is pulling']],
+ probBar:[
+  ['#059669','box','Green = UP chance','Green part = chance of UP — wider means UP more likely'],
+  ['#e11d48','box','Red = DOWN chance','Red part = chance of DOWN — wider means DOWN more likely']],
+ thinkMeter:[
+  ['#059669','box','Green = calm','Green end = calm, low flip risk'],
+  ['#f59e0b','box','Amber = tense','Amber middle = tense, flip risk building'],
+  ['#e11d48','box','Red = flip strain','Red end = high flip strain — the call could flip']],
+ vbPressure:[
+  ['#fecdd3','box','Pink left = cheap side','Pink left end = the called side is priced cheap (below 50 cents)'],
+  ['#e0f2fe','box','Blue middle = 50c','Pale blue middle = 50 cents, the coin-flip price'],
+  ['#a7f3d0','box','Green right = expensive side','Green right end = the called side is priced expensive (above 50 cents)'],
+  ['#07304d','box','Dark needle = now','Dark needle = where the price sits right now']],
+ recDots:[
+  ['#059669','dot','Green = right','Green dot = a graded window called right'],
+  ['#e11d48','dot','Red = wrong','Red dot = a graded window called wrong — losses stay on the record']]
+};
+function build(items,extra){
+ var d=document.createElement('div');d.className='chartLegend'+(extra?' '+extra:'');
+ d.setAttribute('role','note');
+ d.setAttribute('aria-label','Chart color key: '+items.map(function(i){return i[3];}).join('. '));
+ items.forEach(function(i){
+  var s=document.createElement('span');s.className='lgItem';
+  var sw=document.createElement('span');sw.className='lgSw '+i[1];
+  if(i[1]==='box'||i[1]==='dot')sw.style.background=i[0];else sw.style.borderTopColor=i[0];
+  sw.setAttribute('aria-hidden','true');
+  var sh=document.createElement('span');sh.className='lgShort';sh.textContent=i[2];
+  var fu=document.createElement('span');fu.className='lgFull';fu.textContent=i[3];
+  s.appendChild(sw);s.appendChild(sh);s.appendChild(fu);d.appendChild(s);});
+ return d;}
+Object.keys(LEGENDS).forEach(function(id){
+ var el=document.getElementById(id);if(!el||!el.parentNode)return;
+ var extra=(el.classList&&el.classList.contains('glancehide'))?'glancehide':'';
+ el.parentNode.insertBefore(build(LEGENDS[id],extra),el.nextSibling);});
+})();
+</script>
+</body></html>
