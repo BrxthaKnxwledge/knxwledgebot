@@ -257,7 +257,64 @@ body.full #recStrip{top:60px}
  body.full section.tab.on{display:block}
  body.full .fullgroup-body>.card{margin:10px 0}}
 @media(prefers-reduced-motion:reduce){.fullgroup-chev{transition:none}}
+
+/* Video gauges + client/UI polish (KnxwledgeBot style: sky/pink/coral brain).
+   Display/client only — no probability, decision, or Prophet change. */
+.skipLink{position:fixed;left:12px;top:-60px;z-index:90;background:#07304d;color:#fff;
+ padding:12px 16px;border-radius:999px;font-weight:900;text-decoration:none;transition:top .15s}
+.skipLink:focus{top:calc(10px + env(safe-area-inset-top))}
+#kbToast{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:80;
+ display:none;background:#07304d;color:#fff;border:2px solid var(--brain);border-radius:18px;
+ padding:12px 15px;font-weight:800;line-height:1.4;box-shadow:0 14px 34px rgba(2,80,120,.35)}
+#kbToast.on{display:block}
+#rugRisk{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:46;
+ box-shadow:0 12px 28px rgba(146,64,14,.28)}
+body.full #rugRisk{top:66px}
+.kbGauges{margin:14px 0 4px;border:2px solid #bae6fd;border-radius:22px;padding:14px;
+ background:linear-gradient(145deg,rgba(135,206,235,.20),rgba(249,168,201,.20) 58%,rgba(255,138,122,.18))}
+body.full #heroCard .kbGauges{background:rgba(255,255,255,.07);border-color:rgba(186,230,253,.4)}
+.kbGaugesHead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.kbGaugesHead .t{font-family:Georgia,'Playfair Display',serif;font-size:21px;font-weight:800}
+.kbGaugeGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px}
+.kbGauge{background:rgba(255,255,255,.88);border:1px solid #bae6fd;border-radius:18px;padding:11px 12px;min-width:0}
+body.full #heroCard .kbGauge{background:rgba(7,48,77,.72);border-color:rgba(186,230,253,.35);color:#fff}
+.kbGauge.wide{grid-column:1/-1}
+.kbGauge .k{font-size:11px;letter-spacing:.1em;font-weight:950;color:var(--skydeep);text-transform:uppercase}
+body.full #heroCard .kbGauge .k{color:#7dd3fc}
+.kbGauge .v{font-size:27px;font-weight:950;line-height:1.08;margin:3px 0 2px;overflow-wrap:anywhere}
+.kbGauge .s{font-size:12.5px;line-height:1.35;color:var(--mut);font-weight:700}
+body.full #heroCard .kbGauge .s{color:#bae6fd}
+.kbMeter{height:13px;border-radius:999px;background:#e0f2fe;overflow:hidden;margin-top:8px;position:relative}
+.kbMeter i{display:block;height:100%;width:0;border-radius:999px;transition:width .6s}
+.kbMeter.conf i{background:linear-gradient(90deg,var(--sky),var(--brain),var(--deeppink))}
+.kbMeter.flip i{background:linear-gradient(90deg,var(--up),var(--amber),var(--down))}
+.kbMeter.touch i{background:linear-gradient(90deg,#38bdf8,#f59e0b,#ff8a7a)}
+.kbMeter.agree i{background:linear-gradient(90deg,var(--coral),var(--brain),var(--up))}
+.kbSplit{display:flex;height:15px;border-radius:999px;overflow:hidden;margin-top:8px;background:#fecdd3}
+.kbSplit .buy{background:linear-gradient(90deg,#059669,#34d399);width:50%;transition:width .6s}
+.kbSplit .sell{background:linear-gradient(90deg,#fb7185,#e11d48);flex:1}
+.kbGaugeLab{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:900;color:var(--mut);margin-top:4px}
+body.full #heroCard .kbGaugeLab{color:#bae6fd}
+img.mood-locked{animation:moodbounce 1.1s ease-in-out infinite;filter:drop-shadow(0 0 10px rgba(249,168,201,.95))}
+img.mood-rug{animation:moodwobble .45s ease-in-out infinite;filter:saturate(1.5)}
+img.mood-sleepy{animation:moodpulse 3.4s ease-in-out infinite;filter:grayscale(.45);opacity:.82}
+.btn,.seg button,nav button,.tf button,.kdseg button,#fullNav button{min-height:44px}
+.kbstate summary{min-height:44px;display:flex;align-items:center}
+a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+ outline:3px solid var(--deeppink);outline-offset:2px}
+body.kbLargeText{font-size:18px}
+body.kbLargeText .note,body.kbLargeText .row,body.kbLargeText .narr{font-size:16.5px;line-height:1.55}
+body.kbLargeText .kbGauge .s,body.kbLargeText .denshint{font-size:14.5px}
+body.kbReduceMotion *,body.kbReduceMotion *::before,body.kbReduceMotion *::after{
+ animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(max-width:380px){.kbGaugeGrid{grid-template-columns:1fr}.kbGauge .v{font-size:24px}}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+ transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style></head><body>
+<a class="skipLink" href="#main">Skip to KnxwledgeBot call</a>
+<div class="sr" id="kbAnnouncer" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="kbToast" role="status" aria-live="polite"></div>
 <div id="ptr" role="status" aria-label="Pull to refresh"><img src="brain.png" alt=""></div>
 <div id="offlineBar" role="alert"></div>
 <header>
@@ -277,7 +334,7 @@ body.full #recStrip{top:60px}
  <span class="pill winpill" id="winTxt">— · print —</span>
 </div>
 <div class="seg" role="group" aria-label="View density"><button type="button" id="segC" class="on" aria-pressed="true">Condensed</button><button type="button" id="segF" aria-pressed="false">Full</button></div>
-<main>
+<main id="main" tabindex="-1" aria-label="KnxwledgeBot">
 <section class="tab on" id="tab-call" aria-label="Call">
  <div class="glancehide" id="recStrip" role="status" aria-label="KnxwledgeBot record since creation"><span id="recStripTxt">🧠 Record since Dec 25, 2026 · collecting</span><button type="button" id="btnShare" aria-label="Share KnxwledgeBot record card">Share 🧠</button></div>
  <div class="card" id="heroCard">
@@ -309,6 +366,36 @@ body.full #recStrip{top:60px}
   <div class="donot glancehide" id="donot"></div>
   <canvas class="glancehide" id="eeg" width="700" height="60" role="img" aria-label="Brainwave of the live probability"></canvas>
   <div class="probbar" id="probBar" role="img" aria-label="Probability: waiting"><div class="u" id="barU" style="width:50%"><span id="labU">UP —%</span></div><div class="d" id="barD" style="width:50%"><span id="labD">DOWN —%</span></div></div>
+
+  <div class="kbGauges" id="kbGauges" aria-label="KnxwledgeBot live gauges">
+   <div class="kbGaugesHead"><span class="t">🧠 Brain gauges</span>
+    <button type="button" class="btn" id="btnShareGauges" aria-label="Share KnxwledgeBot gauges">Share gauges</button></div>
+   <div class="kbGaugeGrid">
+    <div class="kbGauge wide">
+     <div class="k">Confidence gauge</div><div class="v" id="kbConfV">—</div>
+     <div class="kbMeter conf" id="kbConfMeter" role="meter" aria-label="Confidence gauge: waiting" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="kbConfFill"></i></div>
+     <div class="kbGaugeLab"><span>50% coin flip</span><span>65% lean</span><span>80% lock zone</span></div>
+     <div class="s" id="kbConfS">Loads with the live call. Exact % stays in charge — the gauge never rounds it into certainty.</div></div>
+    <div class="kbGauge">
+     <div class="k">Flip index</div><div class="v" id="kbFlipV">—</div>
+     <div class="kbMeter flip" id="kbFlipMeter" role="meter" aria-label="Flip index: waiting" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="kbFlipFill"></i></div>
+     <div class="s" id="kbFlipS">Flip strain loads with the live call.</div></div>
+    <div class="kbGauge">
+     <div class="k">Target-touch chance</div><div class="v" id="kbTouchV">—</div>
+     <div class="kbMeter touch" id="kbTouchMeter" role="meter" aria-label="Target-touch chance: waiting" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="kbTouchFill"></i></div>
+     <div class="s" id="kbTouchS">Chance spot touches target before close loads live.</div></div>
+    <div class="kbGauge">
+     <div class="k">Indicator agreement</div><div class="v" id="kbAgreeV">—</div>
+     <div class="kbMeter agree" id="kbAgreeMeter" role="meter" aria-label="Indicator agreement: waiting" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="kbAgreeFill"></i></div>
+     <div class="s" id="kbAgreeS">Supporting vs contradicting signals load live.</div></div>
+    <div class="kbGauge">
+     <div class="k">Buyers vs sellers</div><div class="v" id="kbFlowV">—</div>
+     <div class="kbSplit" id="kbFlowSplit" role="img" aria-label="Buyers versus sellers: waiting"><div class="buy" id="kbBuyFill"></div><div class="sell"></div></div>
+     <div class="kbGaugeLab"><span>🟢 buyers</span><span>sellers 🔴</span></div>
+     <div class="s" id="kbFlowS">Tape flow loads live.</div></div>
+   </div>
+   <p class="note glancehide">How to read: confidence = KnxwledgeBot exact call %. Flip index = flip risk × 2, capped at 100 (50 = 25% flip, 100 = coin-flip strain). Target-touch is a volatility/time estimate that spot reaches target before close — touching is not settling there. Agreement is weighted supporting signals; disagreements stay visible in Full. Buyers/sellers uses traded volume when the tape is in, otherwise the labeled flow score. Display only; none of these move the call.</p>
+  </div>
   <div class="condonly glanceextras" id="callGlance">
    <div id="callGlanceRows"><div class="row"><span>Distance to target</span><b>waiting for live feed</b></div></div>
    <div class="kdchips" id="kdGlanceChips" aria-label="Desk glance"><span class="kdchip">chop —</span><span class="kdchip">typical —</span><span class="kdchip">pressure —</span></div>
@@ -439,7 +526,22 @@ body.full #recStrip{top:60px}
   <div class="row"><span>Haptic tab taps</span><b><button type="button" class="btn" id="btnHaptic" aria-pressed="false" aria-label="Toggle haptic tab taps">Off</button></b></div>
   <p class="note">Off by default. When on, switching tabs gives a short tap vibration where the phone supports it.</p>
   <div class="row"><span>Local alerts (LOCKED / flip / reversal / rug risk)</span><b><button type="button" class="btn" id="btnAlerts" aria-pressed="false" aria-label="Toggle local alerts">Off</button></b></div>
-  <p class="note" id="alertNote">Off by default. On = this phone alerts once per window for 🔒 LOCKED, a flip vs the signaled side, a confirmed reversal advisory, high/severe rug risk, or a stale feed. Honest limit: local alerts only fire while the app is open — there is no push server behind KnxwledgeBot yet, so a closed phone gets nothing and nothing is promised.</p></div>
+  <p class="note" id="alertNote">Off by default. On = this phone alerts once per window for 🔒 LOCKED, a flip vs the signaled side, a confirmed reversal advisory, high/severe rug risk, or a stale feed. Honest limit: local alerts only fire while the app is open — there is no push server behind KnxwledgeBot yet, so a closed phone gets nothing and nothing is promised.</p>
+  <div class="plab">Accessibility</div>
+  <div class="row"><span>Reduce motion</span><b><button type="button" class="btn" id="btnMotion" aria-pressed="false" aria-label="Toggle reduce motion">Off</button></b></div>
+  <div class="row"><span>Larger text</span><b><button type="button" class="btn" id="btnText" aria-pressed="false" aria-label="Toggle larger text">Off</button></b></div>
+  <p class="note">Saved on this phone. Keyboard: Tab moves through controls, arrow keys move across bottom tabs. Gauges expose their exact values to screen readers.</p>
+  <div class="plab">Offline queue · this phone only</div>
+  <div id="kbQueueRows"><p class="note">Queue loads…</p></div>
+  <button type="button" class="btn" id="btnQueueFlush" aria-label="Run queued offline actions">Run queued actions</button>
+  <button type="button" class="btn ghost" id="btnQueueClear" aria-label="Clear offline queue">Clear queue</button>
+  <p class="note">Share/export taps made offline wait here and run when you tap Run after reconnecting. Nothing is sent to a server; there is no account, ledger server, or push behind this queue.</p>
+  <div class="plab">Error log · this phone only</div>
+  <div id="kbErrRows"><p class="note">Error log loads…</p></div>
+  <button type="button" class="btn" id="btnErrCopy" aria-label="Copy error log">Copy log</button>
+  <button type="button" class="btn" id="btnErrDownload" aria-label="Download error log">Download log</button>
+  <button type="button" class="btn ghost" id="btnErrClear" aria-label="Clear error log">Clear log</button>
+  <p class="note">App errors are kept locally (latest 20, message + time only) so a glitch is visible instead of silent. Copy/download is manual — nothing is uploaded automatically.</p></div>
  <div class="card fullonly"><h2 class="serif">Signals</h2><div id="signalsFull"><p class="note">Signals load with the live call.</p></div></div>
 </section>
 </main>
@@ -984,6 +1086,202 @@ const dispName=n=>({'Kalshi book':'Market book','Kalshi taker flow':'Market take
 /* KnxwledgeBot decision layer (outside the frozen PIN->PROXY parity
    region): always PAPER TRADE the signaled direction. Prophet untouched. */
 const kbDecision=side=>'PAPER TRADE '+side+' (hypothetical only)';
+/* Video gauges + missing client/UI (KnxwledgeBot only, display/client):
+   confidence gauge, flip index, target-touch estimate, indicator
+   agreement, buyers-vs-sellers split; offline action queue, local
+   error log, accessibility toggles/announcer, richer brain moods,
+   sticky rug banner (CSS), share text/card. No server ledger,
+   sign-in, or push is claimed or faked. Frozen base untouched. */
+const kbEsc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const kbStore={
+ get(k,d){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}},
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}};
+let kbToastTimer=null;
+function kbToast(msg){const t=$('kbToast');if(!t)return;t.textContent=msg;t.classList.add('on');
+ clearTimeout(kbToastTimer);kbToastTimer=setTimeout(()=>t.classList.remove('on'),5200);}
+let kbLastAnnounce='',kbLastAnnounceAt=0;
+function kbAnnounce(msg){const now=Date.now();
+ if(msg===kbLastAnnounce||now-kbLastAnnounceAt<15000)return;
+ kbLastAnnounce=msg;kbLastAnnounceAt=now;
+ const a=$('kbAnnouncer');if(a)a.textContent=msg;}
+/* Offline queue: share/export intents tapped offline wait locally.
+   Browsers require a fresh tap for share/download, so reconnecting
+   surfaces them; Run queued actions executes with that tap. */
+const KB_QUEUE_KEY='kbOfflineQueueV1';
+const kbQueueLoad=()=>{const q=kbStore.get(KB_QUEUE_KEY,[]);return Array.isArray(q)?q:[];};
+const kbQueueSave=q=>kbStore.set(KB_QUEUE_KEY,q.slice(-20));
+function kbQueueAdd(type,label){
+ const q=kbQueueLoad();
+ if(q.some(x=>x.type===type)){kbToast('Already queued: '+label+'. It will run from Settings → Offline queue.');return;}
+ q.push({type,label,at:Date.now()});kbQueueSave(q);kbQueueRender();
+ kbToast('📴 Offline — queued: '+label+'. Nothing sent anywhere; run it from Settings when back online.');}
+function kbQueueRender(){const el=$('kbQueueRows');if(!el)return;const q=kbQueueLoad();
+ const online=('onLine' in navigator)?navigator.onLine:true;
+ el.innerHTML=q.length?q.map(x=>'<div class="row"><span>'+kbEsc(x.label)+'</span><b>'
+   +new Date(x.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})
+   +(online?' · ready':' · waiting for connection')+'</b></div>').join('')
+  :'<p class="note">Queue empty. '+(online?'You are online.':'You are offline — share/export taps will wait here.')+'</p>';
+ const b=$('btnQueueFlush');if(b){b.disabled=!q.length||!online;
+  b.setAttribute('aria-disabled',String(b.disabled));}}
+async function kbQueueFlush(){const q=kbQueueLoad();if(!q.length){kbToast('Offline queue is empty.');return;}
+ if(('onLine' in navigator)&&!navigator.onLine){kbToast('Still offline — queue kept on this phone.');return;}
+ kbQueueSave([]);kbQueueRender();
+ for(const item of q){
+  if(item.type==='share')await shareCard(true);
+  else if(item.type==='share-text')await kbShareText(true);
+  else if(item.type==='export')kbDoExport(true);}
+ kbToast('Queued action'+(q.length>1?'s':'')+' done.');}
+/* Local error log: latest 20, message/time only, manual copy/download. */
+const KB_ERR_KEY='kbErrorLogV1';
+const kbErrLoad=()=>{const q=kbStore.get(KB_ERR_KEY,[]);return Array.isArray(q)?q:[];};
+function kbErrAdd(kind,msg){const clean=String(msg||'unknown error').slice(0,240);
+ const q=kbErrLoad();const last=q[q.length-1];
+ if(last&&last.msg===clean&&Date.now()-last.at<10000)return;
+ q.push({kind,msg:clean,at:Date.now()});kbStore.set(KB_ERR_KEY,q.slice(-20));kbErrRender();}
+function kbErrRender(){const el=$('kbErrRows');if(!el)return;const q=kbErrLoad();
+ el.innerHTML=q.length?q.slice(-5).reverse().map(x=>'<div class="row"><span>'
+   +kbEsc(x.kind)+': '+kbEsc(x.msg)+'</span><b>'
+   +new Date(x.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'</b></div>').join('')
+   +'<p class="note">'+q.length+' error'+(q.length>1?'s':'')+' kept on this phone. Latest 5 shown.</p>'
+  :'<p class="note">No app errors logged on this phone.</p>';}
+addEventListener('error',e=>kbErrAdd('error',e.message||'script error'));
+addEventListener('unhandledrejection',e=>kbErrAdd('promise',
+ (e.reason&&(e.reason.message||e.reason))||'unhandled rejection'));
+function kbDownload(name,text,type){const blob=new Blob([text],{type:type||'text/plain'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+function kbDoExport(fromQueue){
+ if(!fromQueue&&('onLine' in navigator)&&!navigator.onLine){kbQueueAdd('export','Export record JSON');return;}
+ kbDownload('knxwledgebot-record.json',
+  JSON.stringify({bot:'KnxwledgeBot',record_start:'2026-12-25',own_record:kbOwnRecord()},null,2),
+  'application/json');kbToast('Record exported from this phone.');}
+function kbShareSummary(){const o=kbOwnRecord(),lr=S.lastResult,g=S.lastGauges;
+ const lines=['🧠 KnxwledgeBot — It thinks so you don\'t guess. Knxwledge is power'];
+ if(lr&&lr.kb)lines.push((lr.kbState?lr.kbState.label+' · ':'')+'Signaled '+lr.kb.side+' '
+  +lr.kb.conf.toFixed(1)+'% · flip '+lr.kb.flip.toFixed(1)+'% · PAPER TRADE '+lr.kb.side);
+ if(g)lines.push('Gauges: confidence '+g.conf.toFixed(1)+'% · flip index '+g.flipIndex.toFixed(0)
+  +'/100 · target-touch '+g.touch.toFixed(1)+'% · agreement '+g.agree.toFixed(0)
+  +'% · buyers '+g.buyPct.toFixed(0)+'% / sellers '+(100-g.buyPct).toFixed(0)+'%');
+ if(lr&&lr.rug&&lr.rug.level!=='low')lines.push('🧶 Rug risk '+lr.rug.level.toUpperCase()+' '+lr.rug.score+'/100 — NOT LOCKED');
+ lines.push('Own record since Dec 25, 2026: '+(o.n?o.right+'R / '+o.wrong+'W · '+o.winPct.toFixed(1)+'%':'0R / 0W · collecting')
+  +' · paper only · losses included · no guaranteed calls');
+ lines.push('https://brxthaknxwledge.github.io/knxwledgebot/');
+ return lines.join('\n');}
+async function kbShareText(fromQueue){
+ if(!fromQueue&&('onLine' in navigator)&&!navigator.onLine){kbQueueAdd('share-text','Share gauges text');return;}
+ const text=kbShareSummary();
+ if(navigator.share){try{await navigator.share({title:'KnxwledgeBot gauges',text});return;}
+  catch(e){if(e&&e.name==='AbortError')return;}}
+ try{await navigator.clipboard.writeText(text);kbToast('Gauges copied — paste them anywhere.');}
+ catch(e){kbToast(text);}}
+/* Gauges. Target-touch: driftless reflection estimate
+   P(touch)=2·Phi(-|distance|/(spot·sigma·sqrt(mins/15))), capped
+   0.1–99.9. It estimates reaching target, not settling beyond it. */
+function kbSetMeter(fillId,meterId,pct,label){
+ const f=$(fillId),m=$(meterId);if(f)f.style.width=clamp(pct,0,100)+'%';
+ if(m){m.setAttribute('aria-valuenow',String(Math.round(clamp(pct,0,100))));
+  m.setAttribute('aria-label',label);}}
+function kbRenderGauges(o){
+ const{kb,r,flow,effSpot,market,mins,dist,ctx,stale,rug}=o;
+ const inds=(r.disagreement&&r.disagreement.indicators)||[];
+ const sup=inds.filter(i=>i.relation==='supporting');
+ const con=inds.filter(i=>i.relation==='contradicting');
+ const supW=sup.reduce((a,i)=>a+(Number(i.weight)||1),0);
+ const conW=con.reduce((a,i)=>a+(Number(i.weight)||1),0);
+ const agree=(supW+conW)>0?100*supW/(supW+conW):50;
+ const sigma=(ctx&&ctx.sigma)||0.002;
+ const denom=effSpot*sigma*Math.sqrt(Math.max(mins,0.05)/15);
+ const z=denom?Math.abs(dist)/denom:0;
+ const touch=clamp(200*(1-normCdf(z)),0.1,99.9);
+ const flipIndex=clamp(kb.flip*2,0,100);
+ const agg=flow&&flow.aggregated_spot;
+ const buyVol=agg?Number(agg.buy_volume_btc||0):0,sellVol=agg?Number(agg.sell_volume_btc||0):0;
+ const hasTape=buyVol+sellVol>0;
+ const buyPct=hasTape?100*buyVol/(buyVol+sellVol)
+  :clamp(50+50*clamp(Number(flow&&flow.score||0),-1,1),0,100);
+ S.lastGauges={conf:kb.conf,flipIndex,touch,agree,buyPct,side:kb.side};
+ $('kbConfV').textContent=kb.side+' '+kb.conf.toFixed(1)+'%';
+ $('kbConfS').textContent=(kb.conf>=80?'Lock-zone confidence — state still needs time, distance, rug and regime to agree.'
+  :kb.conf>=65?'Lean confidence — direction favored, flip still real.'
+  :kb.conf>=55?'Weak lean — closer to a coin flip than a lock.'
+  :'Coin-flip territory — exact % shown, certainty not manufactured.')
+  +(stale?' Feed stale, labeled.':'');
+ kbSetMeter('kbConfFill','kbConfMeter',kb.conf,
+  'Confidence gauge '+kb.side+' '+kb.conf.toFixed(1)+' percent');
+ $('kbFlipV').textContent=flipIndex.toFixed(0)+'/100';
+ $('kbFlipS').textContent='Flip risk '+kb.flip.toFixed(1)+'% · '
+  +(flipIndex>=90?'max strain — coin-flip territory':flipIndex>=70?'strained — can turn'
+   :flipIndex>=50?'thinking hard':'calm for this window')+'.';
+ kbSetMeter('kbFlipFill','kbFlipMeter',flipIndex,
+  'Flip index '+flipIndex.toFixed(0)+' of 100, flip risk '+kb.flip.toFixed(1)+' percent');
+ $('kbTouchV').textContent=touch.toFixed(1)+'%';
+ $('kbTouchS').textContent=fmt$(Math.abs(dist))+' to target · '+mins.toFixed(1)
+  +'m left · touch ≠ settle '+(dist>=0?'below':'above')+' it.';
+ kbSetMeter('kbTouchFill','kbTouchMeter',touch,
+  'Target-touch chance '+touch.toFixed(1)+' percent before close, estimate');
+ $('kbAgreeV').textContent=agree.toFixed(0)+'%';
+ $('kbAgreeS').textContent=sup.length+' supporting · '+con.length+' contradicting · '
+  +(inds.length-sup.length-con.length)+' neutral'
+  +(con.length?' · against: '+con.slice(0,3).map(i=>dispName(i.name)).join(', '):' · none against')+'.';
+ kbSetMeter('kbAgreeFill','kbAgreeMeter',agree,
+  'Indicator agreement '+agree.toFixed(0)+' percent, '+sup.length+' supporting, '+con.length+' contradicting');
+ $('kbFlowV').textContent=buyPct.toFixed(0)+'% / '+(100-buyPct).toFixed(0)+'%';
+ $('kbBuyFill').style.width=clamp(buyPct,0,100)+'%';
+ $('kbFlowSplit').setAttribute('aria-label','Buyers '+buyPct.toFixed(0)
+  +' percent, sellers '+(100-buyPct).toFixed(0)+' percent');
+ $('kbFlowS').textContent=(hasTape?'Traded volume split · buy '+buyVol.toFixed(3)
+   +' BTC / sell '+sellVol.toFixed(3)+' BTC'
+  :'Flow-score split (tape volume not in yet) · '+(flow.label||'balanced buyers/sellers'))
+  +' · '+(buyPct>=55?'buyers in control':buyPct<=45?'sellers in control':'balanced')+'.';
+ if(rug&&(rug.level==='high'||rug.level==='severe'))
+  kbAnnounce('Rug risk '+rug.level+' '+rug.score+' of 100. Not locked. Confidence '+kb.conf.toFixed(1)+' percent.');
+}
+function kbMoodFor(kb,kbState,rug,stale){
+ if(stale)return['sleepy','sleepy — stale feed, last good data labeled'];
+ if(rug&&(rug.level==='high'||rug.level==='severe'))
+  return['rug','rug alert — '+rug.level+' '+rug.score+'/100, lock refused'];
+ if(kbState&&kbState.key.startsWith('locked'))
+  return['locked','locked in — '+kb.side+' '+kb.conf.toFixed(1)+'% (paper only)'];
+ if(kb.flip>=40)return['dizzy','dizzy — flip risk '+kb.flip.toFixed(1)+'%'];
+ if(kb.conf>=65)return['confident','confident — chart '+kb.side+' '+kb.conf.toFixed(1)+'%'];
+ return['thinking','thinking — chart '+kb.side+' '+kb.conf.toFixed(1)+'%'];}
+/* Accessibility prefs + queue/error controls (wired once DOM exists;
+   this script runs after the markup). */
+(function(){
+ const prefs=kbStore.get('kbA11yPrefs',{motion:false,text:false});
+ const paint=()=>{document.body.classList.toggle('kbReduceMotion',!!prefs.motion);
+  document.body.classList.toggle('kbLargeText',!!prefs.text);
+  const m=$('btnMotion'),t=$('btnText');
+  if(m){m.textContent=prefs.motion?'On':'Off';m.setAttribute('aria-pressed',String(!!prefs.motion));}
+  if(t){t.textContent=prefs.text?'On':'Off';t.setAttribute('aria-pressed',String(!!prefs.text));}};
+ paint();
+ const bm=$('btnMotion');if(bm)bm.onclick=()=>{prefs.motion=!prefs.motion;
+  kbStore.set('kbA11yPrefs',prefs);paint();kbToast('Reduce motion '+(prefs.motion?'on':'off')+'.');};
+ const bt=$('btnText');if(bt)bt.onclick=()=>{prefs.text=!prefs.text;
+  kbStore.set('kbA11yPrefs',prefs);paint();kbToast('Larger text '+(prefs.text?'on':'off')+'.');};
+ const qf=$('btnQueueFlush');if(qf)qf.onclick=()=>kbQueueFlush();
+ const qc=$('btnQueueClear');if(qc)qc.onclick=()=>{kbQueueSave([]);kbQueueRender();kbToast('Offline queue cleared.');};
+ const ec=$('btnErrCopy');if(ec)ec.onclick=async()=>{
+  const text=JSON.stringify(kbErrLoad(),null,2);
+  try{await navigator.clipboard.writeText(text);kbToast('Error log copied.');}
+  catch(e){kbDownload('knxwledgebot-errors.json',text,'application/json');}};
+ const ed=$('btnErrDownload');if(ed)ed.onclick=()=>
+  kbDownload('knxwledgebot-errors.json',JSON.stringify(kbErrLoad(),null,2),'application/json');
+ const ex=$('btnErrClear');if(ex)ex.onclick=()=>{kbStore.set(KB_ERR_KEY,[]);kbErrRender();kbToast('Error log cleared.');};
+ const sg=$('btnShareGauges');if(sg)sg.onclick=()=>kbShareText(false);
+ addEventListener('online',()=>{kbQueueRender();
+  if(kbQueueLoad().length)kbToast('Back online — queued actions are ready in Settings → Offline queue.');});
+ addEventListener('offline',()=>{kbQueueRender();kbToast('📴 Offline — showing last good data. Share/export taps will queue on this phone.');});
+ /* Arrow-key travel across bottom tabs. */
+ const tabs=[...document.querySelectorAll('#tabs button')];
+ tabs.forEach((b,i)=>b.addEventListener('keydown',e=>{
+  if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+  e.preventDefault();
+  const n=tabs[(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];
+  n.focus();n.click();}));
+ kbQueueRender();kbErrRender();
+})();
+
 /* Prophet features, display/info only (KnxwledgeBot only): price
    discipline verdict + NO TRADE reasons, reversal detail (in
    recordReading), calibration + ledger honesty (in renderRecord),
@@ -2063,7 +2361,9 @@ function updateOffline(stale,age){const bar=$('offlineBar');if(!bar)return;
  else bar.classList.remove('on');}
 addEventListener('offline',()=>updateOffline(false,null));
 addEventListener('online',()=>{updateOffline(false,null);window.__kbRefresh&&window.__kbRefresh();});
-async function shareCard(){const o=kbOwnRecord(),lr=S.lastResult;
+async function shareCard(fromQueue){
+ if(!fromQueue&&('onLine' in navigator)&&!navigator.onLine){kbQueueAdd('share','Share record card');return;}
+ const o=kbOwnRecord(),lr=S.lastResult;
  const cv=document.createElement('canvas');cv.width=1080;cv.height=1080;const c=cv.getContext('2d');
  const g=c.createLinearGradient(0,0,1080,1080);g.addColorStop(0,'#38bdf8');g.addColorStop(.55,'#87ceeb');
  g.addColorStop(.82,'#f9a8c9');g.addColorStop(1,'#ff8a7a');c.fillStyle=g;c.fillRect(0,0,1080,1080);
@@ -2078,8 +2378,14 @@ async function shareCard(){const o=kbOwnRecord(),lr=S.lastResult;
  c.fillText(lr&&lr.kb?'Chart signaled '+lr.kb.side+' '+lr.kb.conf.toFixed(1)+'%':lr?'Signaled '+lr.r.prediction.direction+' '+lr.r.prediction.confidence_pct.toFixed(1)+'%':'BTC 15-minute analyzer',540,680);
  c.font='600 36px sans-serif';c.fillStyle='#47657d';
  c.fillText(lr&&lr.kbState?lr.kbState.label+' · PAPER TRADE '+lr.kb.side:'Paper only',540,745);
- c.fillText('Own record since Dec 25, 2026 · paper only · losses included',540,800);
- c.fillText(new Date().toLocaleString(),540,860);
+ {const g=S.lastGauges;if(g){c.font='700 38px sans-serif';c.fillStyle='#17324a';
+  c.fillText('Flip index '+g.flipIndex.toFixed(0)+'/100 · target-touch '+g.touch.toFixed(1)
+   +'% · agreement '+g.agree.toFixed(0)+'%',540,800);
+  c.fillText('Buyers '+g.buyPct.toFixed(0)+'% / sellers '+(100-g.buyPct).toFixed(0)+'%'
+   +(lr&&lr.rug&&lr.rug.level!=='low'?' · 🧶 rug '+lr.rug.level+' '+lr.rug.score+'/100':''),540,845);}}
+ c.font='600 36px sans-serif';c.fillStyle='#47657d';
+ c.fillText('Own record since Dec 25, 2026 · paper only · losses included',540,895);
+ c.fillText(new Date().toLocaleString(),540,945);
  const img=new Image();
  await new Promise(res=>{img.onload=res;img.onerror=res;img.src='brain.png';});
  if(img.width)c.drawImage(img,440,90,200,200);
@@ -2087,7 +2393,8 @@ async function shareCard(){const o=kbOwnRecord(),lr=S.lastResult;
  const file=new File([blob],'knxwledgebot-card.png',{type:'image/png'});
  if(navigator.canShare&&navigator.canShare({files:[file]})){
   try{await navigator.share({files:[file],title:'KnxwledgeBot'});return;}catch(e){if(e&&e.name==='AbortError')return;}}
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='knxwledgebot-card.png';a.click();}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='knxwledgebot-card.png';a.click();
+ kbToast('Share card saved — gauges and record included.');}
 
 /* ===== Knxwledge Desk UI layer (KnxwledgeBot only, display) =====
    15 features: signal-price accountability, choppiness, quiet zone,
@@ -2477,7 +2784,7 @@ function render(){
   $('winTxt').textContent='waiting · '+missing;
   $('narr').textContent='Waiting for the live feed. Still missing: '+missing+'. No call is shown until both land — dashes mean “not in yet,” never a guess.'
    +(Object.keys(S.feedErr).length?' '+Object.values(S.feedErr).join('; ')+'.':'')+' Retrying automatically.';
-  setMood('thinking','thinking… waiting for feed');setRing(null);drawEeg(null,null);return;}
+  setMood(('onLine' in navigator)&&!navigator.onLine?'sleepy':'thinking',(('onLine' in navigator)&&!navigator.onLine?'sleepy — offline, waiting to reconnect':'thinking… waiting for feed'));setRing(null);drawEeg(null,null);return;}
  const m=S.mkt,close=new Date(m.close_time),open=new Date(m.open_time);
  const mins=Math.max(0,(close-now)/60000);
  const market={minutes_left:mins,target:parseFloat(m.floor_strike),
@@ -2558,9 +2865,9 @@ function render(){
  $('thinkTxt').textContent='Flip strain '+flipPct.toFixed(1)+'% · '+strain+' · grade '+r.signal_strength.grade;
  $('thinkMeter').setAttribute('aria-label','Thinking meter, flip strain '+flipPct.toFixed(1)+'%, '+strain);
  drawEeg(kb.conf,flipPct);setRing(mins);
- if(flipPct>=40)setMood('dizzy','dizzy — flip risk '+flipPct.toFixed(1)+'%');
- else if(kb.conf>=65)setMood('confident','confident — chart '+side+' '+kb.conf.toFixed(1)+'%');
- else setMood('thinking','thinking — chart '+side+' '+kb.conf.toFixed(1)+'%');
+ try{kbRenderGauges({kb,r,flow,effSpot,market,mins,dist,ctx,stale,rug});}catch(e){kbErrAdd('gauges',e.message);}
+ {const mood=kbMoodFor(kb,kbState,rug,stale);setMood(mood[0],mood[1]);
+  kbAnnounce(kbState.label+', '+side+' '+kb.conf.toFixed(1)+' percent, flip risk '+kb.flip.toFixed(1)+' percent.');}
  const hr=session.hour_up_rate!=null?(session.hour_up_rate*100).toFixed(1):null;
  $('sessV').textContent=hr!=null?hr+'% up this hour':'—';
  $('sessS').textContent=(session.weekday_name||'—')+' '+(session.session||'—')+' ('+(session.day_type||'—')+') · session up '
@@ -2756,9 +3063,7 @@ document.querySelectorAll('#tf button').forEach(b=>b.onclick=()=>{
  $('tfNote').textContent=S.tf==='1s'?'1s view is device-sampled live; no backfilled 1s history exists to show.'
   :'Panels are device-sampled from live feeds; no backfilled history is invented.';
  render();});
-$('btnExport').onclick=()=>{
- const blob=new Blob([JSON.stringify({bot:'KnxwledgeBot',record_start:'2026-12-25',own_record:kbOwnRecord()},null,2)],{type:'application/json'});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='knxwledgebot-record.json';a.click();};
+$('btnExport').onclick=()=>kbDoExport(false);
 $('btnClear').onclick=()=>{if(confirm('Clear this phone\u2019s local session notes? The graded ledger is never touched.')){
  try{localStorage.removeItem('prophetSession');}catch(e){}S.session=[];alert('Local session notes cleared.');}};
 $('btnSettled').onclick=()=>{document.querySelector('[data-tab="record"]').click();
