@@ -350,6 +350,47 @@ body.kbReduceMotion *,body.kbReduceMotion *::before,body.kbReduceMotion *::after
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
  transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Orb-style forecast/divergence/dual cards (KnxwledgeBot brain style).
+   Display only — never moves probability or paper decision. */
+.kbForecast{margin:14px 0 4px;border:2px solid #f9a8c9;border-radius:22px;padding:16px;color:#fff;
+ background:linear-gradient(160deg,#07304d,#123a6b 52%,#7a2b4d);box-shadow:0 14px 34px rgba(7,48,77,.35)}
+.kbForecastHead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.kbForecastHead .t{font-size:15px;letter-spacing:.14em;font-weight:950}
+.kbFcSide{font-size:13px;font-weight:950;color:#f9a8c9;letter-spacing:.08em}
+.kbFcBig{font-size:38px;font-weight:950;line-height:1.05;margin:8px 0 2px;color:#fff}
+.kbFcSub{font-size:14px;line-height:1.45;color:#bae6fd;font-weight:750;margin:4px 0}
+.kbCone{position:relative;height:34px;margin:16px 2px 6px;border-radius:999px;
+ background:rgba(255,255,255,.12);border:1px solid rgba(186,230,253,.45)}
+.kbCone80,.kbCone50{position:absolute;top:50%;transform:translateY(-50%);border-radius:999px;transition:left .6s,width .6s}
+.kbCone80{height:22px;background:linear-gradient(90deg,rgba(56,189,248,.45),rgba(249,168,201,.55),rgba(255,138,122,.45))}
+.kbCone50{height:12px;background:linear-gradient(90deg,#38bdf8,#f9a8c9,#ff8a7a)}
+.kbConeMark{position:absolute;top:-5px;bottom:-5px;width:4px;border-radius:3px;transform:translateX(-50%);transition:left .6s}
+.kbConeTarget{background:#facc15;box-shadow:0 0 0 2px #07304d}
+.kbConeSpot{background:#fff;box-shadow:0 0 0 2px #07304d}
+.kbConeFc{width:7px;background:#f9a8c9;box-shadow:0 0 0 2px #fff,0 0 12px rgba(249,168,201,.95)}
+.kbConeLab{display:flex;justify-content:space-between;gap:6px;font-size:11px;font-weight:900;color:#bae6fd;flex-wrap:wrap}
+.kbFcRows{margin-top:10px}
+.kbDiv{margin-top:14px;border-top:1px solid rgba(186,230,253,.35);padding-top:12px}
+.kbDivHead{display:flex;justify-content:space-between;gap:10px;font-size:12px;letter-spacing:.12em;font-weight:950;flex-wrap:wrap}
+.kbDivHead b{color:#7dd3fc;letter-spacing:.02em}
+.kbDivBar{position:relative;height:14px;border-radius:999px;margin-top:9px;
+ background:linear-gradient(90deg,#fb7185,#e0f2fe 50%,#34d399)}
+.kbDivZero{position:absolute;left:50%;top:-3px;bottom:-3px;width:3px;background:#fff;border-radius:2px;transform:translateX(-50%)}
+.kbDivMarker{position:absolute;left:50%;top:-4px;width:6px;height:22px;background:#07304d;border:2px solid #fff;
+ border-radius:3px;transform:translateX(-50%);transition:left .6s}
+.kbDual{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.kbDualCard{border:2px solid rgba(125,211,252,.55);border-radius:18px;padding:12px;background:rgba(255,255,255,.08);min-width:0}
+.kbDualCard.on{border-color:#f9a8c9;background:rgba(249,168,201,.16);box-shadow:0 0 0 2px rgba(249,168,201,.35)}
+.kbDualCard .h{font-size:13px;letter-spacing:.12em;font-weight:950;color:#bae6fd}
+.kbDualCard.on .h{color:#f9a8c9}
+.kbDualGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.kbDualGrid .k{font-size:10.5px;letter-spacing:.1em;font-weight:950;color:#bae6fd}
+.kbDualGrid .v{font-size:20px;font-weight:950;color:#fff;line-height:1.15;overflow-wrap:anywhere}
+.kbDualVerdict{font-size:13px;font-weight:850;color:#e0f2fe;line-height:1.4;margin-top:10px}
+body.kbLargeText .kbFcSub,body.kbLargeText .kbDualVerdict{font-size:16px}
+@media(max-width:380px){.kbFcBig{font-size:31px}.kbDualGrid .v{font-size:17px}.kbDual{gap:8px}.kbDualCard{padding:10px}}
+@media(forced-colors:active){.kbForecast,.kbDualCard{border:2px solid ButtonText}}
 </style></head><body>
 <a class="skipLink" href="#main">Skip to KnxwledgeBot call</a>
 <div class="sr" id="kbAnnouncer" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -458,6 +499,55 @@ body.kbReduceMotion *,body.kbReduceMotion *::before,body.kbReduceMotion *::after
    <div class="kbGaugeLab"><span>🟢 buyers</span><span id="kbFlowLab">tape loads live</span><span>sellers 🔴</span></div>
    <p class="kbGaugeNote" id="kbFlowS">Tape flow loads live.</p>
    <p class="note glancehide">How to read: confidence = KnxwledgeBot exact call %. Flip index = flip risk × 2, capped at 100 (50 = 25% flip, 100 = coin-flip strain); bar marker is flip risk on a 0–60% scale. Target-touch is a volatility/time estimate. Agreement is weighted supporting signals; disagreements stay visible in Full. Buyers/sellers uses traded volume when the tape is in, otherwise the labeled flow score. Display only; none of these move the call.</p>
+  </div>
+
+  <div class="kbForecast" id="kbForecast" aria-label="KnxwledgeBot end-price forecast, divergence and dual price cards">
+   <div class="kbForecastHead"><span class="t">🧠 END-PRICE FORECAST · LIVE</span>
+    <span class="kbLiveDot" id="kbFcLive">● LIVE</span></div>
+   <div class="kbFcSide" id="kbFcSide">Forecast loads with the live call</div>
+   <div class="kbFcBig" id="kbFcPrice">—</div>
+   <p class="kbFcSub" id="kbFcSub">Median end estimate, not a guarantee. Nothing is guessed before the feed lands.</p>
+   <div class="kbCone" id="kbCone" role="img" aria-label="Forecast cone: waiting">
+    <div class="kbCone80" id="kbCone80"></div><div class="kbCone50" id="kbCone50"></div>
+    <i class="kbConeMark kbConeTarget" id="kbConeTarget" aria-hidden="true"></i>
+    <i class="kbConeMark kbConeSpot" id="kbConeSpot" aria-hidden="true"></i>
+    <i class="kbConeMark kbConeFc" id="kbConeFc" aria-hidden="true"></i>
+   </div>
+   <div class="kbConeLab"><span id="kbConeLo">80% cone —</span><span>🟡 target · ⚪ spot now · 🩷 forecast</span><span id="kbConeHi">—</span></div>
+   <div class="kbGaugeRows kbFcRows">
+    <div class="kbGaugeRow"><span>50% cone (likely range)</span><b id="kbFc50">—</b></div>
+    <div class="kbGaugeRow"><span>80% cone (wider range)</span><b id="kbFc80">—</b></div>
+    <div class="kbGaugeRow"><span>Forecast vs target</span><b id="kbFcVsTarget">—</b></div>
+    <div class="kbGaugeRow"><span>Forecast vs spot now</span><b id="kbFcVsSpot">—</b></div>
+   </div>
+   <div class="kbDiv">
+    <div class="kbDivHead"><span>BRAIN VS MARKET · DIVERGENCE</span><b id="kbDivV">—</b></div>
+    <div class="kbDivBar" id="kbDivMeter" role="meter" aria-label="Brain versus market divergence: waiting" aria-valuemin="-50" aria-valuemax="50" aria-valuenow="0">
+     <i class="kbDivZero" aria-hidden="true"></i><i class="kbDivMarker" id="kbDivMarker" aria-hidden="true"></i></div>
+    <div class="kbGaugeLab"><span>market higher</span><span>aligned</span><span>brain higher</span></div>
+    <p class="kbGaugeNote" id="kbDivS">Brain P(UP) vs market-implied P(UP) loads live. Divergence is information — it does not move the call.</p>
+   </div>
+   <div class="kbDual" aria-label="Dual Ask Fair Max EV cards">
+    <div class="kbDualCard" id="kbDualUp">
+     <div class="h" id="kbDualUpH">▲ UP CARD</div>
+     <div class="kbDualGrid">
+      <div><div class="k">ASK</div><div class="v" id="kbUpAsk">—</div></div>
+      <div><div class="k">FAIR · BRAIN</div><div class="v" id="kbUpFair">—</div></div>
+      <div><div class="k">MAX PAY</div><div class="v" id="kbUpMax">—</div></div>
+      <div><div class="k">EV AT ASK</div><div class="v" id="kbUpEv">—</div></div>
+     </div><p class="kbDualVerdict" id="kbUpVerdict">Price card loads live.</p>
+    </div>
+    <div class="kbDualCard" id="kbDualDown">
+     <div class="h" id="kbDualDownH">▼ DOWN CARD</div>
+     <div class="kbDualGrid">
+      <div><div class="k">ASK</div><div class="v" id="kbDownAsk">—</div></div>
+      <div><div class="k">FAIR · BRAIN</div><div class="v" id="kbDownFair">—</div></div>
+      <div><div class="k">MAX PAY</div><div class="v" id="kbDownMax">—</div></div>
+      <div><div class="k">EV AT ASK</div><div class="v" id="kbDownEv">—</div></div>
+     </div><p class="kbDualVerdict" id="kbDownVerdict">Price card loads live.</p>
+    </div>
+   </div>
+   <p class="note glancehide">How to read: forecast median is set so the normal end-price spread (spot × volatility × √(minutes left/15)) gives the same P(UP) as the Knxwledge call — forecast and % cannot disagree. 50% cone = median ±0.67×spread; 80% cone = median ±1.28×spread. Divergence = brain P(UP) minus market-implied P(UP) from the UP bid/ask midpoint (ask fallback). Fair = brain % in cents; Max = fair minus taker fee at the ask minus safety margin; EV = expected cents per contract at the ask after fees. Display only: forecast, divergence and price cards never move the probability, state, or PAPER TRADE decision, and official settlement still grades the window.</p>
   </div>
   <div class="plab glancehide" style="margin-top:12px">Thinking meter · flip strain</div>
   <div class="meter glancehide" role="img" id="thinkMeter" aria-label="Thinking meter: waiting"><i id="thinkFill"></i></div>
@@ -1227,6 +1317,9 @@ function kbShareSummary(){const o=kbOwnRecord(),lr=S.lastResult,g=S.lastGauges;
  if(g)lines.push('Gauges: confidence '+g.conf.toFixed(1)+'% · flip index '+g.flipIndex.toFixed(0)
   +'/100 · target-touch '+g.touch.toFixed(1)+'% · agreement '+g.agree.toFixed(0)
   +'% · buyers '+g.buyPct.toFixed(0)+'% / sellers '+(100-g.buyPct).toFixed(0)+'%');
+ const fc=S.lastForecast;
+ if(fc)lines.push('Forecast end '+fmt$(fc.median)+' · 50% cone '+fmt$(fc.lo50)+'–'+fmt$(fc.hi50)
+  +(fc.div==null?'':' · brain vs market '+(fc.div>=0?'+':'')+fc.div.toFixed(1)+'pp'));
  if(lr&&lr.rug&&lr.rug.level!=='low')lines.push('🧶 Rug risk '+lr.rug.level.toUpperCase()+' '+lr.rug.score+'/100 — NOT LOCKED');
  lines.push('Own record since Dec 25, 2026: '+(o.n?o.right+'R / '+o.wrong+'W · '+o.winPct.toFixed(1)+'%':'0R / 0W · collecting')
   +' · paper only · losses included · no guaranteed calls');
@@ -1307,6 +1400,130 @@ function kbRenderGauges(o){
   :'Flow-score split (tape volume not in yet) · '+(flow.label||'balanced buyers/sellers'))
   +' · '+(buyPct>=55?'buyers in control':buyPct<=45?'sellers in control':'balanced')+'.';
 }
+
+/* Orb-style additions (KnxwledgeBot only, display only): end-price
+   forecast + 50/80% cones, brain-vs-market divergence, dual
+   Ask/Fair/Max/EV cards. Forecast median is coherent with the
+   Knxwledge P(UP): median = target + spread * Phi^-1(P(UP)), where
+   spread = spot*sigma*sqrt(mins/15). Ask/divergence never move the
+   probability, state, or paper decision. Prophet untouched. */
+function kbNormInv(p){
+ p=clamp(p,0.001,0.999);
+ const a=[-3.969683028665376e+01,2.209460984245205e+02,-2.759285104469687e+02,
+  1.383577518672690e+02,-3.066479806614716e+01,2.506628277459239e+00];
+ const b=[-5.447609879822406e+01,1.615858368580409e+02,-1.556989798598866e+02,
+  6.680131188771972e+01,-1.328068155288572e+01];
+ const c=[-7.784894002430293e-03,-3.223964580411365e-01,-2.400758277161838e+00,
+  -2.549732539343734e+00,4.374664141464968e+00,2.938163982698783e+00];
+ const d=[7.784695709041462e-03,3.224671290700398e-01,2.445134137142996e+00,
+  3.754408661907416e+00];
+ const plow=0.02425,phigh=1-plow;let q,r;
+ if(p<plow){q=Math.sqrt(-2*Math.log(p));
+  return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/
+   ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+ if(p>phigh){q=Math.sqrt(-2*Math.log(1-p));
+  return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/
+   ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+ q=p-0.5;r=q*q;
+ return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/
+  (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);}
+function kbRenderForecast(o){
+ const{kb,market,mins,effSpot,ctx,stale,jobs}=o;
+ if(!kb||!market||!market.target||!effSpot)return;
+ const sigma=(ctx&&ctx.sigma)||0.002;
+ const spread=Math.max(effSpot*sigma*Math.sqrt(Math.max(mins,0.05)/15),1);
+ const pUp=clamp(kb.up/100,0.01,0.99);
+ const median=market.target+spread*kbNormInv(pUp);
+ const lo50=median-0.67448975*spread,hi50=median+0.67448975*spread;
+ const lo80=median-1.28155157*spread,hi80=median+1.28155157*spread;
+ const marketUp=(market.yes_bid>0&&market.yes_ask>0)
+  ?(market.yes_bid+market.yes_ask)/2*100
+  :(market.yes_ask>0?market.yes_ask*100:null);
+ const div=marketUp==null?null:kb.up-marketUp;
+ const margin=((jobs&&jobs.safety_margin_cents)!=null?jobs.safety_margin_cents:5)/100;
+ const card=(fairPct,bid,ask)=>{
+  const fair=fairPct/100;
+  const guide=ask>0?makerGuidance(fair,bid||0,ask,mins,margin):null;
+  const maxC=guide?guide.max_taker_price_cents
+   :breakEvenPrice(Math.max(0,fair-margin))*100;
+  const evC=ask>0?evPerContract(fair,ask)*100:null;
+  return{askC:ask>0?ask*100:null,fairC:fairPct,maxC,evC};};
+ const upCard=card(kb.up,market.yes_bid,market.yes_ask);
+ const downCard=card(kb.down,market.no_bid,market.no_ask);
+ S.lastForecast={median,lo50,hi50,lo80,hi80,spread,div,marketUp,
+  upCard,downCard,side:kb.side,conf:kb.conf};
+ const signed$=v=>(v>=0?'+':'−')+fmt$(Math.abs(v));
+ $('kbFcLive').textContent=stale?'● DELAYED':'● LIVE';
+ $('kbFcSide').textContent='🧠 BRAIN FORECAST · '+kb.side+' '+kb.conf.toFixed(1)
+  +'% · '+mins.toFixed(1)+'m left'+(stale?' · stale feed, labeled':'');
+ $('kbFcPrice').textContent=fmt$(median);
+ $('kbFcSub').textContent='Median end estimate — brain expects settlement near here, '
+  +(median>=market.target?'above':'below')+' target '+fmt$(market.target)
+  +'. Spot now '+fmt$(effSpot)+'. Estimate only, never guaranteed.';
+ $('kbFc50').textContent=fmt$(lo50)+' – '+fmt$(hi50);
+ $('kbFc80').textContent=fmt$(lo80)+' – '+fmt$(hi80);
+ $('kbFcVsTarget').textContent=signed$(median-market.target);
+ $('kbFcVsSpot').textContent=signed$(median-effSpot);
+ $('kbConeLo').textContent='80% '+fmt$(lo80);
+ $('kbConeHi').textContent=fmt$(hi80);
+ const pad=spread*0.35,lo=lo80-pad,hi=hi80+pad,span=Math.max(hi-lo,1);
+ const pos=v=>clamp((v-lo)/span*100,0,100);
+ const band=(id,a,b)=>{const el=$(id);if(el){el.style.left=pos(a)+'%';
+  el.style.width=Math.max(pos(b)-pos(a),1)+'%';}};
+ band('kbCone80',lo80,hi80);band('kbCone50',lo50,hi50);
+ $('kbConeTarget').style.left=pos(market.target)+'%';
+ $('kbConeSpot').style.left=pos(effSpot)+'%';
+ $('kbConeFc').style.left=pos(median)+'%';
+ $('kbCone').setAttribute('aria-label','Forecast cone: median end '+fmt$(median)
+  +', 50 percent range '+fmt$(lo50)+' to '+fmt$(hi50)
+  +', 80 percent range '+fmt$(lo80)+' to '+fmt$(hi80)
+  +', target '+fmt$(market.target)+', spot now '+fmt$(effSpot));
+ if(div==null){
+  $('kbDivV').textContent='market —';
+  $('kbDivS').textContent='Market-implied P(UP) unavailable right now — divergence not guessed.';
+  $('kbDivMarker').style.left='50%';
+  $('kbDivMeter').setAttribute('aria-valuenow','0');
+  $('kbDivMeter').setAttribute('aria-label','Brain versus market divergence unavailable');
+ }else{
+  const label=Math.abs(div)<3?'ALIGNED':Math.abs(div)<8?'MILD GAP'
+   :Math.abs(div)<15?'NOTABLE GAP':'BIG GAP';
+  $('kbDivV').textContent=label+' · '+(div>=0?'+':'')+div.toFixed(1)+'pp';
+  $('kbDivMarker').style.left=clamp(50+div,2,98)+'%';
+  $('kbDivMeter').setAttribute('aria-valuenow',String(Math.round(clamp(div,-50,50))));
+  $('kbDivMeter').setAttribute('aria-label','Brain versus market divergence '
+   +div.toFixed(1)+' percentage points, '+label.toLowerCase());
+  $('kbDivS').textContent='Brain P(UP) '+kb.up.toFixed(1)+'% vs market-implied '
+   +marketUp.toFixed(1)+'% — brain is '+Math.abs(div).toFixed(1)+'pp '
+   +(div>=0?'higher':'lower')+'. '+(Math.abs(div)<3
+    ?'Brain and market mostly agree.'
+    :div>0?'Brain sees more UP than the market price implies.'
+    :'Market prices more UP than the brain sees.')
+   +' Information only; call unchanged.';}
+ const paintCard=(prefix,cardObj,sideName)=>{
+  $(prefix+'Ask').textContent=cardObj.askC==null?'—':cardObj.askC.toFixed(1)+'¢';
+  $(prefix+'Fair').textContent=cardObj.fairC.toFixed(1)+'¢';
+  $(prefix+'Max').textContent=cardObj.maxC.toFixed(1)+'¢';
+  $(prefix+'Ev').textContent=cardObj.evC==null?'—'
+   :(cardObj.evC>=0?'+':'')+cardObj.evC.toFixed(1)+'¢';
+  $(prefix+'Verdict').textContent=cardObj.askC==null
+   ?sideName+' ask unavailable — fair/max shown, EV not guessed.'
+   :cardObj.askC<=cardObj.maxC
+    ?'Ask within max — price passes on brain fair value. Paper only.'
+    :'Ask above max by '+(cardObj.askC-cardObj.maxC).toFixed(1)
+     +'¢ — expensive vs brain fair value. Paper lean unchanged.';};
+ paintCard('kbUp',upCard,'UP');paintCard('kbDown',downCard,'DOWN');
+ $('kbDualUp').classList.toggle('on',kb.side==='UP');
+ $('kbDualDown').classList.toggle('on',kb.side==='DOWN');
+ $('kbDualUpH').textContent='▲ UP CARD'+(kb.side==='UP'?' · BRAIN LEAN':'');
+ $('kbDualDownH').textContent='▼ DOWN CARD'+(kb.side==='DOWN'?' · BRAIN LEAN':'');
+ $('kbDualUp').setAttribute('aria-label','UP card ask '
+  +(upCard.askC==null?'unavailable':upCard.askC.toFixed(1)+' cents')
+  +', fair '+upCard.fairC.toFixed(1)+' cents, max '+upCard.maxC.toFixed(1)
+  +' cents, EV '+(upCard.evC==null?'unavailable':upCard.evC.toFixed(1)+' cents'));
+ $('kbDualDown').setAttribute('aria-label','DOWN card ask '
+  +(downCard.askC==null?'unavailable':downCard.askC.toFixed(1)+' cents')
+  +', fair '+downCard.fairC.toFixed(1)+' cents, max '+downCard.maxC.toFixed(1)
+  +' cents, EV '+(downCard.evC==null?'unavailable':downCard.evC.toFixed(1)+' cents'));}
 function kbMoodFor(kb,kbState,rug,stale){
  if(stale)return['sleepy','sleepy — stale feed, last good data labeled'];
  if(rug&&(rug.level==='high'||rug.level==='severe'))
@@ -2988,6 +3205,7 @@ function render(){
  $('thinkMeter').setAttribute('aria-label','Thinking meter, flip strain '+flipPct.toFixed(1)+'%, '+strain);
  drawEeg(kb.conf,flipPct);setRing(mins);
  try{kbRenderGauges({kb,r,flow,effSpot,market,mins,dist,ctx,stale,rug});}catch(e){kbErrAdd('gauges',e.message);}
+ try{kbRenderForecast({kb,market,mins,effSpot,ctx,stale,jobs});}catch(e){kbErrAdd('forecast',e.message);}
  {const mood=kbMoodFor(kb,kbState,rug,stale);setMood(mood[0],mood[1]);
   kbAnnounce(kbState.label+', '+side+' '+kb.conf.toFixed(1)+' percent, flip risk '+kb.flip.toFixed(1)+' percent.');}
  const hr=session.hour_up_rate!=null?(session.hour_up_rate*100).toFixed(1):null;
