@@ -151,6 +151,21 @@ nav button{min-width:0}.livebar .pill{max-width:100%;overflow-wrap:anywhere}
  .grid2{gap:8px}.big{font-size:29px}}
 @media(max-width:350px){h1{font-size:26px}.heroCall{font-size:46px}.tiles{gap:6px}.tile .v{font-size:14px}#tDec{font-size:12px}}
 @media(orientation:landscape) and (min-width:700px){header{padding-top:16px;padding-bottom:72px}.card{min-width:0}}
+
+/* Vanderbrink-style call states (KnxwledgeBot display layer only) */
+.kbstate{margin:12px 0 4px;border-radius:18px;padding:13px 16px;border:2px solid #bae6fd;background:#f0f9ff}
+.kbstate .st{font-size:30px;font-weight:950;letter-spacing:.02em;line-height:1.05}
+.kbstate .why{font-size:14px;font-weight:700;margin-top:5px;line-height:1.4}
+.kbstate.locked-up{background:#ecfdf5;border-color:var(--up);color:#065f46}
+.kbstate.locked-down{background:#fff1f2;border-color:var(--down);color:#9f1239}
+.kbstate.lean-up{background:#ecfdf5;border-color:#6ee7b7;color:#065f46}
+.kbstate.lean-down{background:#fff1f2;border-color:#fda4af;color:#9f1239}
+.kbstate.wait{background:#fffbeb;border-color:var(--amber);color:var(--amberink)}
+.kbstate.notlocked{background:#fff7ed;border-color:#fb923c;color:#9a3412}
+.kbstate details{margin-top:8px;font-size:13px;font-weight:600}
+.kbstate summary{cursor:pointer;font-weight:900;min-height:32px}
+.kbstate details div{padding:3px 0}
+@media(max-width:420px){.kbstate .st{font-size:25px}}
 @media(prefers-reduced-motion:reduce){.dot,#ptr.refreshing img,.eq,img.mood-confident,img.mood-dizzy,img.mood-thinking{animation:none}.probbar .u,.probbar .d,.meter i,.brainwrap .ringfg{transition:none}}
 </style></head><body>
 <div id="ptr" role="status" aria-label="Pull to refresh"><img src="brain.png" alt="">Pull to refresh</div>
@@ -178,6 +193,17 @@ nav button{min-width:0}.livebar .pill{max-width:100%;overflow-wrap:anywhere}
  <div class="card" id="heroCard">
   <div class="eyebrow" id="eyebrow">QUICK CALL · — LEFT · AUTO</div>
   <div class="heroCall serif" id="heroCall">Signaled —.</div>
+  <div class="kbstate wait" id="kbState" role="status" aria-label="Call state: waiting for live feed">
+   <div class="st" id="kbStateTxt">⏳ WAIT</div>
+   <div class="why" id="kbStateWhy">Waiting for the live feed — no state is guessed.</div>
+   <details><summary>Call-state thresholds</summary>
+    <div>🔒 <b>LOCKED UP/DOWN</b> — ≤5m left, chart confidence ≥80%, flip ≤20%, and spot-vs-target distance confirms (aligned z ≥1.0); or ≥88% / flip ≤12% / aligned z ≥1.25 with ≤7m left.</div>
+    <div>▲▼ <b>UP / DOWN</b> — confidence ≥65% and flip ≤35%, distance not against the call, but lock conditions not met yet.</div>
+    <div>⏳ <b>WAIT</b> — early window (&gt;10m left) and confidence &lt;60%: too weak to call a state yet.</div>
+    <div>🔓 <b>NOT LOCKED UP/DOWN</b> — flip &gt;35%, or distance against the call (aligned z &lt;−0.5 under 75%), or late (≤3m) under 75%, or stale feed. Direction shown, lock not earned.</div>
+    <div>State is a display label from chart-weighted probability + flip + time + distance only. It does not change the probability or the price-blind paper decision.</div>
+   </details>
+  </div>
   <p class="narr" id="narr">Waiting for the live feed. No call is shown until market + spot land — nothing is guessed.</p>
   <div class="pills"><span class="tagpill" id="decPill">WAITING</span><span class="tagpill edge" id="edgePill">price ignored for decision</span></div>
   <div class="donot" id="donot"></div>
@@ -890,6 +916,36 @@ function kbChartRead(r,ctx,flow,effSpot,market,mins){
   parts:parts.map(x=>({...x,effWeight:round(x.weight*chartScale,2),effPp:round(x.pp*chartScale,2)})),
   distPart:distPart?{...distPart,effWeight:round(distPart.weight,2),effPp:round(distPart.pp,2)}:null};}
 
+/* Vanderbrink-style call states (KnxwledgeBot display layer only, outside
+   frozen parity): label from chart-weighted confidence + flip risk +
+   minutes left + spot-vs-target distance (aligned z: + means distance
+   confirms the side, - means it fights it). Thresholds are documented
+   in the UI under the state banner. Display only: never moves the
+   probability, never changes the price-blind paper decision. */
+function kbCallState(kb,mins,alignedZ,stale){
+ const side=kb.side,conf=kb.conf,flip=kb.flip;
+ const z=alignedZ==null||isNaN(alignedZ)?0:alignedZ;
+ const base=side+' '+conf.toFixed(1)+'% · flip '+flip.toFixed(1)+'% · '
+  +mins.toFixed(1)+'m left · distance z '+(z>=0?'+':'')+z.toFixed(2);
+ if(stale)return{key:'notlocked',label:'🔓 NOT LOCKED '+side,
+  why:base+' — stale feed, lock cannot be claimed on old data.'};
+ const locked=(mins<=5&&conf>=80&&flip<=20&&z>=1.0)
+  ||(mins<=7&&conf>=88&&flip<=12&&z>=1.25);
+ if(locked)return{key:'locked-'+side.toLowerCase(),label:'🔒 LOCKED '+side,
+  why:base+' — strong, late, low flip, distance confirms. Still paper only, never guaranteed.'};
+ if(mins>10&&conf<60)return{key:'wait',label:'⏳ WAIT',
+  why:base+' — early and weak (under 60% with over 10m left). Lean is '+side+', state not called yet.'};
+ if(flip>35)return{key:'notlocked',label:'🔓 NOT LOCKED '+side,
+  why:base+' — flip risk over 35%, this can still turn.'};
+ if(z<-0.5&&conf<75)return{key:'notlocked',label:'🔓 NOT LOCKED '+side,
+  why:base+' — spot-vs-target distance fights the chart call.'};
+ if(mins<=3&&conf<75)return{key:'notlocked',label:'🔓 NOT LOCKED '+side,
+  why:base+' — late window but under 75%, lock not earned.'};
+ if(conf>=65&&flip<=35)return{key:'lean-'+side.toLowerCase(),label:(side==='UP'?'▲ UP':'▼ DOWN'),
+  why:base+' — clear lean, lock conditions not met yet.'};
+ return{key:'notlocked',label:'🔓 NOT LOCKED '+side,
+  why:base+' — lean only, lock not earned.'};}
+
 const kbNum=(v,d)=>v==null||isNaN(v)?'—':Number(v).toFixed(d==null?1:d);
 async function jget(url,opts){
  // Native shell only: WebView origin differs from Pages origin; native HTTP
@@ -1328,8 +1384,17 @@ function render(){
  $('eyebrow').textContent='QUICK CALL · '+leftTxt+' LEFT · AUTO';
  $('heroCall').innerHTML='Signaled <span class="'+side.toLowerCase()+'">'+side+'.</span>';
  const dist=effSpot-market.target;
+ const kbZden=effSpot*((ctx&&ctx.sigma)||0.002)*Math.sqrt(Math.max(mins,0.5)/15);
+ const kbAlignedZ=(side==='UP'?1:-1)*(kbZden?dist/kbZden:0);
+ const kbState=kbCallState(kb,mins,kbAlignedZ,stale);
+ S.lastResult.kbState=kbState;
+ $('kbState').className='kbstate '+kbState.key;
+ $('kbStateTxt').textContent=kbState.label;
+ $('kbStateWhy').textContent=kbState.why;
+ $('kbState').setAttribute('aria-label','Call state '+kbState.label+'. '+kbState.why);
  $('narr').textContent='BTC is '+fmt$(Math.abs(dist))+' '+(dist>=0?'above':'below')+' the target with '+mins.toFixed(1)
   +' minutes left. Chart-weighted read leans '+side+' '+kb.conf.toFixed(1)+'% (frozen base '+kb.frozenSide+' '+Math.max(kb.frozenUp,100-kb.frozenUp).toFixed(1)+'%, chart adjustment '+(kb.adj>=0?'+':'')+kb.adj.toFixed(1)+'pp, flip risk '+kb.flip.toFixed(1)+'%). '
+  +'State: '+kbState.label+'. '
   +'Chart-weighted + price-blind shadow variant: always PAPER TRADE '+side+' on paper — contract price ignored for the decision.';
  const decision=kbDecision(side);
  $('decPill').textContent=decision;
@@ -1365,6 +1430,7 @@ function render(){
  const chartInd=r.disagreement.indicators.filter(i=>/EMA|VWAP|MACD|RSI/.test(i.name));
  rows($('evRows'),[
   ['Grade',r.signal_strength.grade+' · '+r.signal_strength.label+' · '+r.signal_strength.score+'/100'],
+  ['Call state',kbState.label],
   ['Flip risk (chart-weighted)',kb.flip.toFixed(1)+'%'],
   ['Buyers vs sellers',(flow.label||'balanced buyers/sellers')+' ('+((flow.score||0)>=0?'+':'')+Number(flow.score||0).toFixed(2)+') · in the call'],
   ['Charts',chartInd.length?chartInd.map(i=>i.name.split(' ')[0]+' '+i.signal).join(', '):'loading'],
@@ -1442,6 +1508,7 @@ function render(){
  $('desk').textContent=$('narr').textContent;
  rows($('deskRows'),[
   ['Regime',(ctx.live&&ctx.live.regime&&ctx.live.regime.label)||'—'],
+  ['Call state',kbState.label],
   ['Decision (chart + price-blind)',decision+' · ask/max info only'],
   ['Watch',oneThing(rD,market,mins,stale,ctx)]]);
  // Full desk detail: feeds, blend, flow, reversal, evidence — rendered values only.
