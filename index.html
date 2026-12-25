@@ -292,7 +292,8 @@ body.full #recStrip{top:60px}
     <div>⏳ <b>WAIT</b> — early window (&gt;10m left) and confidence &lt;60%: too weak to call a state yet.</div>
     <div>🔓 <b>NOT LOCKED UP/DOWN</b> — flip &gt;35%, or distance against the call (aligned z &lt;−0.5 under 75%), or late (≤3m) under 75%, or stale feed. Direction shown, lock not earned.</div>
     <div>🧶 <b>RUG RISK</b> — 10-factor check (sudden dump/seller flow, whale/spoof-like, funding/OI/liquidations, vol regime, distance vs typical, time decay, depth/spread/ask collapse, cross-exchange disagreement, wicks/fakeouts, news/macro context). Watch ≥30, High ≥45, Severe ≥65 downgrades confidence (−2/−5/−9pp toward 50%) and forces 🔓 NOT LOCKED. Paper decision unchanged.</div>
-    <div>State is a display label from probability + flip + time + distance + rug risk. Rug risk downgrades KnxwledgeBot confidence/state only; it never touches the frozen base.</div>
+    <div>🧭 <b>REGIME / DECAY / DISAGREEMENT</b> — chop or volatile regime, a stale unconfirmed signal, or high signal disagreement downgrades confidence toward 50% (combined cap −6pp, on top of rug) and can refuse 🔒 LOCKED. Session base rates are context only.</div>
+    <div>State is a display label from probability + flip + time + distance + rug risk + regime/decay/disagreement. These downgrade KnxwledgeBot confidence/state only; they never touch the frozen base.</div>
    </details>
   </div>
   <div id="rugRisk" role="alert" aria-label="Rug risk: waiting"></div>
@@ -333,6 +334,10 @@ body.full #recStrip{top:60px}
  <div class="card glancehide" id="kdCard"><div class="eyebrow">KNXWLEDGE DESK</div>
   <h2 class="serif">State, pressure &amp; patience.</h2>
   <div class="plab">Rug-pull check · 10 factors</div><div id="kdRugRows"><p class="note">Loads with the live call.</p></div>
+  <div class="plab">Regime · decay · disagreement · session</div>
+  <div class="kdmeter" id="kdDisagreeMeter" role="img" aria-label="Disagreement meter: waiting"><i style="width:0%"></i></div>
+  <div id="kdZeroRows"><p class="note">Loads with the live call.</p></div>
+  <div class="plab">Why not trade / not locked · ranked</div><div id="kdNoTradeRows"><p class="note">Loads with the live call.</p></div>
   <div class="plab">Signal-price accountability</div><div id="kdSignal"><p class="note">Loads with the live call.</p></div>
   <div class="plab">Choppiness · lead changes</div><div id="kdChop"><p class="note">Loads with the live call.</p></div>
   <div class="plab">Typical move vs distance</div><div id="kdTypical"><p class="note">Loads with the live call.</p></div>
@@ -992,7 +997,7 @@ function kbAlert(key,title,body){
   new Notification(title,{body,icon:'brain.png'});}catch(e){}
  try{navigator.vibrate&&navigator.vibrate([60,40,60]);}catch(e){}}
 function kbProphetInfo(o){
- const{r,kb,kbState,market,mins,askC,maxC,kbGuide,stale,rug}=o,jobs=r.three_jobs;
+ const{r,kb,kbState,market,mins,askC,maxC,kbGuide,stale,rug,zero}=o,jobs=r.three_jobs;
  const fSide=r.prediction.direction,fConf=r.prediction.confidence_pct;
  const fAsk=(fSide==='UP'?market.yes_ask:market.no_ask)*100;
  const verdict=jobs.final_recommendation;
@@ -1031,6 +1036,10 @@ function kbProphetInfo(o){
  if(rug&&(rug.level==='high'||rug.level==='severe'))
   kbAlert(tk+':rug:'+rug.level,'🧶 RUG RISK '+rug.level.toUpperCase()+' '+rug.score+'/100',
    rug.reasons.slice(0,2).join('; ')+' · confidence downgraded, NOT LOCKED · paper only');
+ if(zero&&zero.disagree.label==='SEVERE')
+  kbAlert(tk+':disagree','⚖️ Disagreement SEVERE '+zero.disagree.score+'/100',
+   'Against: '+(zero.disagree.conNames.slice(0,3).join(', ')||'chart parts')
+   +' · lock refused · paper only');
  if(stale)kbAlert(tk+':stale:'+Math.floor(Date.now()/300000),'⚠️ Stale feed',
   'Showing last good data, labeled stale. Nothing guessed.');}
 
@@ -1118,7 +1127,7 @@ function kbChartRead(r,ctx,flow,effSpot,market,mins){
    confirms the side, - means it fights it). Thresholds are documented
    in the UI under the state banner. Display only: never moves the
    probability, never changes the paper decision. */
-function kbCallState(kb,mins,alignedZ,stale,rug){
+function kbCallState(kb,mins,alignedZ,stale,rug,zero){
  const side=kb.side,conf=kb.conf,flip=kb.flip;
  const z=alignedZ==null||isNaN(alignedZ)?0:alignedZ;
  const base=side+' '+conf.toFixed(1)+'% · flip '+flip.toFixed(1)+'% · '
@@ -1134,6 +1143,8 @@ function kbCallState(kb,mins,alignedZ,stale,rug){
   why:base+' — strong, late, low flip, distance confirms. Still paper only, never guaranteed.'};
  if(mins>10&&conf<60)return{key:'wait',label:'⏳ WAIT',
   why:base+' — early and weak (under 60% with over 10m left). Lean is '+side+', state not called yet.'};
+ if(zero&&zero.lockBlock)return{key:'notlocked',label:'🔓 NOT LOCKED '+side,
+  why:base+' — 🧭 '+zero.lockReasons.join('; ')+'. Confidence downgraded, lock refused.'};
  if(flip>35)return{key:'notlocked',label:'🔓 NOT LOCKED '+side,
   why:base+' — flip risk over 35%, this can still turn.'};
  if(z<-0.5&&conf<75)return{key:'notlocked',label:'🔓 NOT LOCKED '+side,
@@ -1424,6 +1435,192 @@ function kbRenderRug(rug,kb){
    +'High ≥45 (−5pp), Severe ≥65 (−9pp), all force NOT LOCKED. '
    +'Spoof-like and macro are labeled patterns/context, never proof or direction.']]));}
 
+/* ===== ZERO 5 layer (KnxwledgeBot only, outside frozen parity) =====
+   Owner-approved 2026-12-25, all five:
+   1) Regime filter (chop/trend): Kaufman efficiency ratio on 30x1m closes
+      + EMA9/21 direction + frozen vol-regime label. Chop/volatile/trend-
+      against downgrades confidence and refuses LOCKED; aligned trend
+      passes the filter with no boost (no manufactured confidence).
+   2) Signal decay: first-seen signal on this phone ages; if spot has not
+      confirmed it (move with the side vs typical move for the age),
+      confidence decays toward 50%, max -4pp. Confirmed = little/no decay.
+   3) Disagreement meter: weighted supporting vs contradicting signals
+      re-scored against the KnxwledgeBot side + chart-part opposition.
+      High/severe downgrades and refuses LOCKED.
+   4) Session base rates: historical hour/session/weekday up-rates with n
+      (context only, capped nudge already in frozen base — never double
+      counted) + KnxwledgeBot own record in this session, collecting.
+   5) Ranked no-trade reasons: every reason Patient/Prophet would refuse
+      or the lock is not earned, ranked by severity. KnxwledgeBot still
+      PAPER TRADEs the lean; reasons are shown, never hidden.
+   Combined ZERO penalty capped -6pp (on top of rug), floor 50.5% so this
+   layer alone never flips the side. Frozen base + Prophet untouched. */
+function kbRegimeFilter(ctx,side){
+ const c=(S.candles1m||[]).slice(-30).map(x=>x.close).filter(v=>v>0);
+ let er=null,dir=null,gap=null;
+ if(c.length>=10){let path=0;for(let i=1;i<c.length;i++)path+=Math.abs(c[i]-c[i-1]);
+  er=path?Math.abs(c[c.length-1]-c[0])/path:0;
+  const e9=emaSeries(c,9).pop(),e21=emaSeries(c,21).pop();
+  if(e9!=null&&e21!=null&&c[c.length-1]){gap=(e9-e21)/c[c.length-1]*100;
+   dir=Math.abs(gap)<0.02?'FLAT':e9>e21?'UP':'DOWN';}}
+ const vol=(ctx&&ctx.live&&ctx.live.regime)||{};
+ const volLabel=vol.label||'unknown',volRatio=vol.vol_ratio_recent_vs_hist;
+ let kind,penalty=0,lockBlock=false;
+ if(volLabel==='spike'||volLabel==='volatile'){kind='VOLATILE';penalty=3;lockBlock=true;}
+ else if(er!=null&&er<0.18){kind='CHOP';penalty=2.5;lockBlock=true;}
+ else if(er!=null&&er>=0.35&&dir&&dir!=='FLAT'){kind='TREND '+dir;
+  if(dir!==side){penalty=2;lockBlock=true;}}
+ else if(volLabel==='quiet'){kind='QUIET';penalty=1;}
+ else{kind='RANGE';penalty=0.5;}
+ const aligned=kind==='TREND '+side;
+ return{kind,er,dir,gap,volLabel,volRatio,penalty,lockBlock,aligned,
+  detail:kind+(er!=null?' · efficiency '+er.toFixed(2)+' (30×1m, 1=clean trend, 0=pure chop)':' · efficiency collecting')
+   +(dir?' · EMA9/21 '+dir+(gap!=null?' '+(gap>=0?'+':'')+gap.toFixed(3)+'%':''):'')
+   +' · vol regime '+volLabel+(volRatio!=null?' ×'+volRatio:'')
+   +(aligned?' · trend agrees with '+side+' — filter passes, no boost'
+     :lockBlock?' · filter refuses LOCKED, −'+penalty+'pp':' · −'+penalty+'pp')};}
+function kbSignalDecay(m,kb,effSpot,mins,sigma){
+ const now=Date.now(),ticker=m.ticker;
+ if(!S.kbZeroSignal||S.kbZeroSignal.ticker!==ticker||S.kbZeroSignal.side!==kb.side)
+  S.kbZeroSignal={ticker,side:kb.side,conf:kb.conf,spot:effSpot,t:now,mins};
+ const sg=S.kbZeroSignal,ageMin=Math.max(0,(now-sg.t)/60000);
+ const alignedMove=kb.side==='UP'?effSpot-sg.spot:sg.spot-effSpot;
+ const typAge=effSpot*(sigma||0.002)*Math.sqrt(Math.max(ageMin,0.01)/15);
+ const confirm=typAge?alignedMove/typAge:0;
+ let penalty=0;
+ if(ageMin>1.5){penalty=4*(1-Math.exp(-(ageMin-1.5)/5))
+   *clamp(1-Math.max(0,confirm),0,1);
+  if(alignedMove<0)penalty=Math.min(4,penalty*1.25);}
+ penalty=round(penalty,2);
+ const label=confirm>=0.5?'CONFIRMED':ageMin<2?'FRESH':ageMin<6?'AGING':'STALE SIGNAL';
+ return{ageMin,alignedMove,confirm,penalty,label,lockBlock:penalty>=2.5,
+  detail:label+' · signal '+ageMin.toFixed(1)+'m old on this phone · spot '
+   +(alignedMove>=0?'+':'−')+fmt$(Math.abs(alignedMove))+' with the '+kb.side
+   +' signal ('+confirm.toFixed(2)+'× typical for its age)'
+   +(penalty?' · decay −'+penalty.toFixed(1)+'pp toward 50%':' · no decay')};}
+function kbDisagreementMeter(r,kb){
+ const inds=(r.disagreement&&r.disagreement.indicators)||[];
+ let sup=0,con=0,neu=0;const conNames=[];
+ for(const i of inds){const w=i.weight||1;
+  if(i.signal==='NEUTRAL'||!i.signal)neu+=w;
+  else if(i.signal===kb.side)sup+=w;
+  else{con+=w;conNames.push(i.name);}}
+ const sigScore=(sup+con)>0?100*con/(sup+con):50;
+ const parts=(kb.parts||[]).concat(kb.distPart?[kb.distPart]:[]);
+ let posPp=0,negPp=0;
+ for(const x of parts){const v=(kb.side==='UP'?1:-1)*(x.effPp!=null?x.effPp:x.pp||0);
+  if(v>=0)posPp+=v;else negPp+=-v;}
+ const chartScore=(posPp+negPp)>0?100*negPp/(posPp+negPp):50;
+ const score=Math.round(clamp(0.6*sigScore+0.4*chartScore,0,100));
+ const label=score>=65?'SEVERE':score>=45?'HIGH':score>=25?'MODERATE':'LOW';
+ const penalty=label==='SEVERE'?3.5:label==='HIGH'?2:0;
+ return{score,label,penalty,lockBlock:label==='HIGH'||label==='SEVERE',
+  sup,con,neu,conNames,sigScore:Math.round(sigScore),chartScore:Math.round(chartScore),
+  detail:label+' '+score+'/100 · weighted signals '+sup.toFixed(1)+' for / '
+   +con.toFixed(1)+' against / '+neu.toFixed(1)+' neutral'
+   +(conNames.length?' · against: '+conNames.slice(0,4).join(', '):' · nothing against')
+   +' · chart parts '+Math.round(chartScore)+'% opposed'
+   +(penalty?' · −'+penalty+'pp, lock refused':' · no downgrade')};}
+function kbSessionBaseRates(session,side){
+ const st=(typeof SESSION_STATS!=='undefined')?SESSION_STATS:null;
+ const cell=(o,k)=>o&&o[k]?o[k]:null;
+ const hourC=st?cell(st.by_hour,String(session.hour)):null;
+ const sessC=st?cell(st.by_session,session.session):null;
+ const wdC=st?cell(st.by_weekday,String(session.weekday)):null;
+ const sdC=st?cell(st.by_session_day_type,session.session+'|'+session.day_type):null;
+ const fmtC=(c)=>c?(100*c.up_rate).toFixed(1)+'% up · n='+Number(c.n).toLocaleString()
+   +' · median move '+c.median_abs_move_pct.toFixed(3)+'%':'unavailable';
+ const sideRate=sessC?(side==='UP'?100*sessC.up_rate:100*(1-sessC.up_rate)):null;
+ let own='collecting';
+ try{const o=kbOwnRecord();
+  const inSess=o.entries.filter(g=>{if(!g.t)return false;
+   const h=Number(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',
+    hour:'numeric',hour12:false}).format(new Date(g.t)))%24;
+   return HOUR_SESSION[h]===session.session;});
+  const rw=inSess.filter(g=>g.right).length;
+  own=inSess.length?rw+'R / '+(inSess.length-rw)+'W in '+session.session
+    +' · n='+inSess.length+(inSess.length<20?' · collecting, too small to judge':'')
+   :'no graded '+session.session+' windows yet · collecting';}catch(e){}
+ return{sideRate,own,
+  rows:[['This hour ('+session.hour+':00 ET)',fmtC(hourC)],
+   ['Session: '+session.session,fmtC(sessC)],
+   ['Session + '+session.day_type,fmtC(sdC)],
+   [session.weekday_name,fmtC(wdC)],
+   ['Base rate for '+side+' side',sideRate!=null?sideRate.toFixed(1)
+     +'% historical ('+session.session+') · context only, capped nudge already in frozen base — not double counted':'unavailable'],
+   ['KnxwledgeBot own, this session',own+' · since Dec 25, 2026']]};}
+function kbZeroLayer(o){
+ const{m,kb,ctx,effSpot,mins,session,r}=o;
+ const regime=kbRegimeFilter(ctx,kb.side);
+ const decay=kbSignalDecay(m,kb,effSpot,mins,ctx&&ctx.sigma);
+ const disagree=kbDisagreementMeter(r,kb);
+ const sess=kbSessionBaseRates(session,kb.side);
+ const rawPenalty=regime.penalty+decay.penalty+disagree.penalty;
+ const penalty=round(Math.min(6,rawPenalty),2);
+ const lockReasons=[];
+ if(regime.lockBlock)lockReasons.push('regime '+regime.kind+' filter');
+ if(decay.lockBlock)lockReasons.push('stale unconfirmed signal (decay −'+decay.penalty.toFixed(1)+'pp)');
+ if(disagree.lockBlock)lockReasons.push('disagreement '+disagree.label+' '+disagree.score+'/100');
+ const zero={regime,decay,disagree,sess,penalty,rawPenalty:round(rawPenalty,2),
+  lockBlock:lockReasons.length>0,lockReasons,preConf:kb.conf};
+ if(!penalty)return{kb:{...kb,zero,preZeroConf:kb.conf},zero};
+ const conf=Math.max(50.5,kb.conf-penalty);
+ const up=kb.side==='UP'?conf:100-conf;
+ return{kb:{...kb,up:round(up,1),down:round(100-up,1),conf:round(conf,1),
+  flip:round(100-conf,1),zero,preZeroConf:kb.conf},zero};}
+function kbRankedNoTrade(o){
+ const{kb,kbState,rug,zero,askC,maxC,jobs,stale,mins,dist,alignedZ,spreadC,depth1c,r}=o;
+ const out=[];const add=(sev,label,detail)=>out.push({sev:Math.round(clamp(sev,0,100)),label,detail});
+ if(stale)add(100,'Stale feed','never lock or trade on old data');
+ if(rug&&rug.level!=='low')add(rug.level==='severe'?95:rug.level==='high'?85:65,
+  'Rug risk '+rug.level.toUpperCase()+' '+rug.score+'/100',rug.reasons.slice(0,2).join('; '));
+ if(zero&&zero.disagree.lockBlock)add(zero.disagree.label==='SEVERE'?80:70,
+  'Signal disagreement '+zero.disagree.label+' '+zero.disagree.score+'/100',
+  'against: '+(zero.disagree.conNames.slice(0,3).join(', ')||'chart parts'));
+ if(zero&&zero.regime.lockBlock)add(68,'Regime filter: '+zero.regime.kind,zero.regime.detail);
+ if(kb.flip>35)add(40+kb.flip*0.6,'Flip risk '+kb.flip.toFixed(1)+'%','over the 35% lock line — can still turn');
+ if(kb.conf<65)add(75-kb.conf*0.5,'Confidence under 65%','lean only at '+kb.conf.toFixed(1)+'%');
+ if(maxC!=null&&askC>maxC)add(60+Math.min(25,(askC-maxC)*1.5),
+  'Ask above max worth paying',askC.toFixed(1)+'¢ vs max '+maxC.toFixed(1)+'¢ — Prophet refuses this price');
+ if(jobs&&jobs.ev_at_ask_cents!=null&&jobs.ev_at_ask_cents<0)
+  add(55+Math.min(20,-jobs.ev_at_ask_cents*2),'Negative EV at ask',
+   jobs.ev_at_ask_cents.toFixed(1)+'¢/contract after fees');
+ if(zero&&zero.decay.penalty>=1)add(45+zero.decay.penalty*5,
+  'Signal decay −'+zero.decay.penalty.toFixed(1)+'pp',zero.decay.detail);
+ if(alignedZ!=null&&alignedZ<-0.5)add(58,'Distance fights the call',
+  'aligned z '+alignedZ.toFixed(2)+' — spot is on the wrong side of target');
+ if(spreadC!=null&&spreadC>6)add(50,'Wide spread '+spreadC.toFixed(1)+'¢','over 6¢ — entry/exit cost eats edge');
+ if(depth1c!=null&&depth1c<50)add(48,'Thin depth within 1¢',
+  Number(depth1c).toLocaleString()+' contracts — liquidity can vanish');
+ if(mins<=3&&kb.conf<75)add(52,'Late window under 75%',mins.toFixed(1)+'m left at '+kb.conf.toFixed(1)+'%');
+ if(mins>10&&kb.conf<60)add(44,'Early and weak','over 10m left under 60% — WAIT territory');
+ const failed=(jobs&&jobs.no_trade_conditions)||[];
+ if(jobs&&jobs.final_recommendation==='NO TRADE'&&failed.length)
+  add(62,'Prophet gates failed',failed.join('; '));
+ const issues=(r&&r.data_quality&&r.data_quality.issues)||[];
+ if(issues.length)add(72,'Data quality',issues.join('; '));
+ out.sort((a,b)=>b.sev-a.sev);
+ return out;}
+function kbRenderZero(zero,kb,ranked){
+ const el=$('kdZeroRows');if(!el||!zero)return;
+ rows(el,[['🧭 Regime filter',zero.regime.detail],
+  ['⏳ Signal decay',zero.decay.detail],
+  ['⚖️ Disagreement meter',zero.disagree.detail],
+  ['Combined ZERO penalty',zero.penalty?'−'+zero.penalty.toFixed(1)+'pp ('
+    +kb.preZeroConf.toFixed(1)+'% → '+kb.conf.toFixed(1)+'%, cap −6pp'
+    +(zero.rawPenalty>6?', raw −'+zero.rawPenalty.toFixed(1)+'pp capped':'')+')'
+    +(zero.lockBlock?' · lock refused: '+zero.lockReasons.join('; '):'')
+   :'none — regime, freshness and agreement all pass'],
+  ['🕐 Session base rates','historical context only — see rows below']]
+  .concat(zero.sess.rows));
+ const meter=$('kdDisagreeMeter');
+ if(meter){meter.innerHTML='<i style="width:'+zero.disagree.score+'%"></i>';
+  meter.setAttribute('aria-label','Disagreement meter '+zero.disagree.label+' '
+   +zero.disagree.score+' of 100. '+zero.disagree.detail);}
+ const nt=$('kdNoTradeRows');
+ if(nt)rows(nt,ranked&&ranked.length?ranked.map((x,i)=>['#'+(i+1)+' · severity '+x.sev
+   +' · '+x.label,x.detail])
+  :[['No refusal reasons','every gate passes right now — still paper only, never guaranteed']]);}
 
 const kbNum=(v,d)=>v==null||isNaN(v)?'—':Number(v).toFixed(d==null?1:d);
 async function jget(url,opts){
@@ -2025,7 +2222,7 @@ function kbKdGradePrev(prev){
   kbKdLocal.graded[prev.ticker]={side:callSide,state:b,outcome,right,conf:prev.firstConf!=null?prev.firstConf:(prev.conf!=null?prev.conf:null),askC:prev.firstAskC!=null?prev.firstAskC:null,closeMs:prev.closeMs||null,t:Date.now()};renderRecord();}
  kbKdSave(kbKdLocal);}
 function kbDesk(o){
- const{m,kb,kbState,market,mins,effSpot,dist,stale,ctx,flow,r,askC,rug}=o;
+ const{m,kb,kbState,market,mins,effSpot,dist,stale,ctx,flow,r,askC,rug,zero,ranked}=o;
  const side=kb.side,now=Date.now(),ticker=m.ticker;
  const ind=(ctx&&ctx.live&&ctx.live.indicators)||{};
  const sigma=(ctx&&ctx.sigma)||0.002;
@@ -2154,6 +2351,12 @@ function kbDesk(o){
   ['Wide spread over 6¢',spreadC>6,spreadC.toFixed(1)+'¢'],
   ['🧶 Rug risk watch+',!!rug&&rug.level!=='low',
    rug?rug.level+' '+rug.score+'/100 · −'+rug.penalty+'pp':'unavailable'],
+  ['🧭 Regime chop/volatile',!!zero&&zero.regime.lockBlock,
+   zero?zero.regime.kind+' · efficiency '+(zero.regime.er!=null?zero.regime.er.toFixed(2):'—'):'unavailable'],
+  ['⚖️ Disagreement high+',!!zero&&zero.disagree.lockBlock,
+   zero?zero.disagree.label+' '+zero.disagree.score+'/100':'unavailable'],
+  ['⏳ Stale signal decay',!!zero&&zero.decay.penalty>=1,
+   zero?zero.decay.label+' · −'+zero.decay.penalty.toFixed(1)+'pp':'unavailable'],
   ['Stale feed',!!stale,stale?'stale — never lock on old data':'fresh']];
  S.kdWarn=S.kdWarn||{};
  const warnHtml=warns.map(w=>{
@@ -2161,12 +2364,15 @@ function kbDesk(o){
   if(w[1]){if(!S.kdWarn[key])S.kdWarn[key]=now;}
   else delete S.kdWarn[key];
   const held=w[1]?(now-S.kdWarn[key])/1000:0;
-  const confirmed=w[1]&&(held>=30||key==='Stale feed'||key.indexOf('Rug risk')>=0);
+  const confirmed=w[1]&&(held>=30||key==='Stale feed'||key.indexOf('Rug risk')>=0
+   ||key.indexOf('Disagreement')>=0||key.indexOf('Regime')>=0);
   const cls=!w[1]?'ok':confirmed?'bad':'pend';
   const tag=!w[1]?'clear':confirmed?'⚠ confirmed '+Math.round(held)+'s':'watching '+Math.round(held)+'s/30s';
   return '<div class="kdwarn"><span>'+esc(key)+'</span><b class="'+cls+'">'
    +esc(w[2])+' · '+tag+'</b></div>';});
- const nConf=warns.filter(w=>w[1]&&(w[0]==='Stale feed'||w[0].indexOf('Rug risk')>=0||(S.kdWarn[w[0]]&&now-S.kdWarn[w[0]]>=30000))).length;
+ const nConf=warns.filter(w=>w[1]&&(w[0]==='Stale feed'||w[0].indexOf('Rug risk')>=0
+  ||w[0].indexOf('Disagreement')>=0||w[0].indexOf('Regime')>=0
+  ||(S.kdWarn[w[0]]&&now-S.kdWarn[w[0]]>=30000))).length;
  const nWatch=warns.filter(w=>w[1]).length-nConf;
  $('kdWarnings').innerHTML='<div class="kdwarn"><span><b>Summary</b></span><b class="'
   +(nConf?'bad':nWatch?'pend':'ok')+'">'+nConf+' confirmed · '+nWatch+' watching · '
@@ -2180,6 +2386,11 @@ function kbDesk(o){
    +'. Confidence downgraded, NOT LOCKED.'};
  else if(rev&&rev.strength==='confirmed')watch={k:'reversal',src:'reversal advisory',
   txt:'Confirmed reversal advisory against the original — original not rewritten, risk is real.'};
+ else if(zero&&zero.disagree.label==='SEVERE')watch={k:'disagree',src:'disagreement meter',
+  txt:'⚖️ Signal disagreement SEVERE '+zero.disagree.score+'/100 — against: '
+   +(zero.disagree.conNames.slice(0,3).join(', ')||'chart parts')+'. Lock refused.'};
+ else if(zero&&zero.regime.lockBlock)watch={k:'regime',src:'regime filter',
+  txt:'🧭 Regime '+zero.regime.kind+' — '+zero.regime.detail+'. Lock refused until it clears.'};
  else if(kb.flip>=45)watch={k:'flip',src:'flip risk',
   txt:'Flip risk '+kb.flip.toFixed(1)+'% — near coin flip; distance can vanish in one candle.'};
  else if(quiet)watch={k:'quiet',src:'quiet zone (distance vs typical move)',
@@ -2194,7 +2405,9 @@ function kbDesk(o){
  if(!S.kdWatch||S.kdWatch.k!==watch.k)S.kdWatch={k:watch.k,since:now};
  const watchHeld=Math.max(0,Math.round((now-S.kdWatch.since)/1000));
  $('oneThing').textContent=watch.txt;{const om=$('oneThingMore');if(om)om.textContent=watch.txt;}
- const watchClears=watch.k==='rug'?'rug score under 30 — dump/liquidity pressure clears'
+ const watchClears=watch.k==='disagree'?'disagreement under 45 — signals stop fighting the call'
+  :watch.k==='regime'?'regime leaves chop/volatile — efficiency rises or vol calms'
+  :watch.k==='rug'?'rug score under 30 — dump/liquidity pressure clears'
   :watch.k==='stale'?'fresh print under 10s old'
   :watch.k==='quiet'?fmt$(quietExit)+' more distance from target'
   :watch.k==='chop'?'a lead held clean for several minutes'
@@ -2244,7 +2457,9 @@ function kbDesk(o){
  if(gc)gc.innerHTML='<span class="kdchip '+(ld.changes>=3?'warn':'')+'">chop '+ld.changes+' flip'+(ld.changes===1?'':'s')+'</span>'
   +'<span class="kdchip '+(quiet?'warn':'')+'">'+(quiet?'🤫 quiet zone':distMult.toFixed(2)+'× typical')+'</span>'
   +'<span class="kdchip">'+side+' pressure '+(pressureC>=0?'+':'')+pressureC.toFixed(0)+'¢</span>'
-  +(rug?'<span class="kdchip '+(rug.level==='low'?'':'warn')+'">🧶 rug '+rug.level+' '+rug.score+'/100</span>':'');
+  +(rug?'<span class="kdchip '+(rug.level==='low'?'':'warn')+'">🧶 rug '+rug.level+' '+rug.score+'/100</span>':'')
+  +(zero?'<span class="kdchip '+(zero.regime.lockBlock?'warn':'')+'">🧭 '+esc(zero.regime.kind)+'</span>'
+   +'<span class="kdchip '+(zero.disagree.lockBlock?'warn':'')+'">⚖️ disagree '+zero.disagree.score+'/100</span>':'');
  kbKdRenderRecord();
 }
 
@@ -2288,8 +2503,10 @@ function render(){
  const kbRaw=kbChartRead(r,ctx,flow,effSpot,market,mins);
  const rug=kbRugRisk({m,kb:kbRaw,market,mins,effSpot,
   dist:effSpot-market.target,ctx,flow,stale});
- const kb=kbApplyRug(kbRaw,rug);S.lastRug=rug;
- S.lastResult={r,kb,market,ctx,flow,session};
+ const kbRugApplied=kbApplyRug(kbRaw,rug);S.lastRug=rug;
+ const zeroOut=kbZeroLayer({m,kb:kbRugApplied,ctx,effSpot,mins,session,r});
+ const kb=zeroOut.kb,zero=zeroOut.zero;S.lastZero=zero;
+ S.lastResult={r,kb,market,ctx,flow,session,zero};
  const p=r.prediction,jobs=r.three_jobs,side=kb.side;
  const rD={...r,prediction:{...p,direction:side,up_pct:kb.up,down_pct:kb.down,confidence_pct:kb.conf},flip:{...r.flip,flip_risk_pct:kb.flip}};
  const ask=side==='UP'?market.yes_ask:market.no_ask,askC=ask*100;
@@ -2304,18 +2521,26 @@ function render(){
  const dist=effSpot-market.target;
  const kbZden=effSpot*((ctx&&ctx.sigma)||0.002)*Math.sqrt(Math.max(mins,0.5)/15);
  const kbAlignedZ=(side==='UP'?1:-1)*(kbZden?dist/kbZden:0);
- const kbState=kbCallState(kb,mins,kbAlignedZ,stale,rug);
+ const kbState=kbCallState(kb,mins,kbAlignedZ,stale,rug,zero);
  S.lastResult.kbState=kbState;
  $('kbState').className='kbstate '+kbState.key;
  $('kbStateTxt').textContent=kbState.label;
  $('kbStateWhy').textContent=kbState.why;
  $('kbState').setAttribute('aria-label','Call state '+kbState.label+'. '+kbState.why);
  kbRenderRug(rug,kb);
+ const rankedNoTrade=kbRankedNoTrade({kb,kbState,rug,zero,askC,maxC,jobs,stale,mins,dist,
+  alignedZ:kbAlignedZ,
+  spreadC:Math.abs(((side==='UP'?market.yes_ask-market.yes_bid:market.no_ask-market.no_bid))*100),
+  depth1c:S.kalshiFlow?(side==='UP'?S.kalshiFlow.yes_depth_1c:S.kalshiFlow.no_depth_1c):null,r});
+ S.lastRanked=rankedNoTrade;kbRenderZero(zero,kb,rankedNoTrade);
  $('narr').textContent='BTC is '+fmt$(Math.abs(dist))+' '+(dist>=0?'above':'below')+' the target with '+mins.toFixed(1)
   +' minutes left. Knxwledge read leans '+side+' '+kb.conf.toFixed(1)+'% (frozen base '+kb.frozenSide+' '+Math.max(kb.frozenUp,100-kb.frozenUp).toFixed(1)+'%, chart adjustment '+(kb.adj>=0?'+':'')+kb.adj.toFixed(1)+'pp, flip risk '+kb.flip.toFixed(1)+'%). '
   +'State: '+kbState.label+'. '
   +(rug.level!=='low'?' 🧶 Rug risk '+rug.level+' '+rug.score+'/100 downgraded confidence from '
    +kb.preRugConf.toFixed(1)+'% — '+rug.reasons.slice(0,2).join('; ')+'.':'')
+  +(zero.penalty?' 🧭 Regime/decay/disagreement −'+zero.penalty.toFixed(1)+'pp ('
+    +zero.regime.kind+', disagreement '+zero.disagree.score+'/100, signal '
+    +zero.decay.label.toLowerCase()+').':'')
   +' Always PAPER TRADE '+side+' on paper.';
  const decision=kbDecision(side);
  $('decPill').textContent=decision;
@@ -2355,6 +2580,13 @@ function render(){
   ['Rug risk',rug.level.toUpperCase()+' '+rug.score+'/100'
    +(rug.penalty?' · −'+rug.penalty+'pp ('+kb.preRugConf.toFixed(1)+'% → '
     +kb.conf.toFixed(1)+'%) · NOT LOCKED':' · no downgrade')],
+  ['Regime filter',zero.regime.kind+' · efficiency '
+   +(zero.regime.er!=null?zero.regime.er.toFixed(2):'—')+' · vol '+zero.regime.volLabel],
+  ['Disagreement',zero.disagree.label+' '+zero.disagree.score+'/100'],
+  ['Signal decay',zero.decay.label+' · '+zero.decay.ageMin.toFixed(1)+'m old · −'
+   +zero.decay.penalty.toFixed(1)+'pp'],
+  ['Top refusal reason',rankedNoTrade.length?rankedNoTrade[0].label
+   +' (severity '+rankedNoTrade[0].sev+')':'none — gates pass'],
   ['Buyers vs sellers',(flow.label||'balanced buyers/sellers')+' ('+((flow.score||0)>=0?'+':'')+Number(flow.score||0).toFixed(2)+') · in the call'],
   ['Charts',chartInd.length?chartInd.map(i=>i.name.split(' ')[0]+' '+i.signal).join(', '):'loading'],
   ['Index used',fmt$(effSpot)+(S.blend?' · blend of '+S.blend.n_inliers+' venues (BRTI approx)':' · Coinbase only')+' · print '+fmt$(S.spot)],
@@ -2372,6 +2604,9 @@ function render(){
   .concat([['Chart adjustment (capped ±12pp)',(kb.adj>=0?'+':'')+kb.adj.toFixed(2)+'pp · chart scale ×'+kb.chartScale+' (early trend / late distance)'],
    ['Rug risk adjustment',rug.penalty?'−'+rug.penalty+'pp · '+rug.level+' '+rug.score
      +'/100 · '+rug.reasons.slice(0,2).join('; '):'none · low '+rug.score+'/100'],
+   ['Regime/decay/disagreement',zero.penalty?'−'+zero.penalty.toFixed(1)+'pp · '
+     +zero.regime.kind+' · disagreement '+zero.disagree.score+'/100 · decay −'
+     +zero.decay.penalty.toFixed(1)+'pp':'none · all pass'],
    ['Knxwledge call','UP '+kb.up.toFixed(1)+'% / DOWN '+kb.down.toFixed(1)+'% → '+side+' '+kb.conf.toFixed(1)+'%']]));
  $('chartReadRows').setAttribute('aria-label','Chart read: frozen UP '+kb.frozenUp.toFixed(1)+'%, adjustment '+(kb.adj>=0?'+':'')+kb.adj.toFixed(1)+' points, Knxwledge '+side+' '+kb.conf.toFixed(1)+'%');
  $('cpa').innerHTML='UP '+(market.yes_ask*100).toFixed(0)+'¢ <span class="down" style="font-size:20px">DOWN '+(market.no_ask*100).toFixed(0)+'¢</span>';
@@ -2498,8 +2733,8 @@ function render(){
   ['Taker imbalance',S.kalshiFlow&&S.kalshiFlow.trade_imbalance!=null?S.kalshiFlow.trade_imbalance:'—']]
   :[['Tape','unavailable right now']]);
  recordReading(m,rD,market,mins);
- try{kbDesk({m,kb,kbState,market,mins,effSpot,dist,stale,ctx,flow,r,askC,rug});}catch(e){}
- try{kbProphetInfo({m,r,kb,kbState,market,mins,askC,maxC,kbGuide,stale,rug});}catch(e){}
+ try{kbDesk({m,kb,kbState,market,mins,effSpot,dist,stale,ctx,flow,r,askC,rug,zero,ranked:rankedNoTrade});}catch(e){}
+ try{kbProphetInfo({m,r,kb,kbState,market,mins,askC,maxC,kbGuide,stale,rug,zero});}catch(e){}
  $('oneThingCall').textContent=$('oneThing').textContent;
  renderCharts(market);
 }
