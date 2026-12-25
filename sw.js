@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'knxwledgebot-rebuild-v11';
+const CACHE = 'knxwledgebot-rebuild-v12';
 const SHELL = ['./', 'index.html', 'brain.png', 'manifest.webmanifest'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -11,8 +11,12 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  // Live feeds are network-only: never serve a stale call as current.
+  // Anti-stale #6: live feeds network-only, NEVER cached — cross-origin,
+  // market/record hosts+paths, and anything outside the shell list.
   if (url.origin !== location.origin) return;
+  if (/workers\.dev|coinbase\.com|kraken\.com|kalshi/.test(url.hostname) ||
+      /\/(markets|orderbook|trades|record|ticker|candles)/.test(url.pathname)) return;
+  if (!SHELL.some(u => url.pathname.endsWith(u.replace('./','/')) || url.pathname.endsWith('/'))) return;
   e.respondWith(
     fetch(e.request).then(r => {
       const copy = r.clone();
