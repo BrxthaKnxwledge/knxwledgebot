@@ -180,10 +180,33 @@ nav button{min-width:0}.livebar .pill{max-width:100%;overflow-wrap:anywhere}
 .kdchip.warn{border-color:var(--amber);background:#fffbeb;color:var(--amberink)}
 #kdQuiet{display:none;margin:10px 0;border:2px dashed var(--amber);background:#fffbeb;color:var(--amberink);border-radius:16px;padding:10px 13px;font-weight:800}
 #kdQuiet.on{display:block}
-#rugRisk{display:none;margin:10px 0;border:2px solid var(--amber);background:#fffbeb;color:var(--amberink);border-radius:16px;padding:10px 13px;font-weight:800;line-height:1.4}
+/* Rug alert: slim pill, tap to expand. Plain words, dark-on-light
+   contrast (8.3:1+), 44px targets, no flashing/pulsing. Level is in
+   text, never colour alone. */
+#rugRisk{display:none;margin:8px 0}
 #rugRisk.on{display:block}
-#rugRisk.high{border-color:#fb923c;background:#fff7ed;color:#9a3412}
-#rugRisk.severe{border-color:var(--down);background:#fff1f2;color:#9f1239}
+.rugPillRow{display:flex;gap:8px;align-items:stretch}
+#rugPill{flex:1 1 auto;min-width:0;min-height:44px;border:2px solid #b45309;
+ background:#fffbeb;color:#713f12;border-radius:999px;padding:8px 14px;
+ font:inherit;font-size:14px;font-weight:850;line-height:1.25;text-align:left;
+ cursor:pointer;display:flex;align-items:center;gap:8px;
+ box-shadow:0 6px 16px rgba(146,64,14,.18)}
+#rugPillTxt{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+#rugChev{flex:0 0 auto;font-size:16px}
+#rugDismiss{flex:0 0 auto;min-height:44px;min-width:44px;border:2px solid #b45309;
+ background:#fff;color:#713f12;border-radius:999px;padding:8px 13px;
+ font:inherit;font-size:14px;font-weight:850;cursor:pointer;
+ box-shadow:0 6px 16px rgba(146,64,14,.18)}
+#rugDetail{margin-top:6px;border:2px solid #b45309;background:#fffbeb;color:#713f12;
+ border-radius:16px;padding:10px 13px;font-size:14px;font-weight:650;line-height:1.45;
+ max-height:38vh;overflow:auto}
+#rugDetail[hidden]{display:none}
+#rugRisk.high #rugPill,#rugRisk.high #rugDetail{border-color:#c2410c;background:#fff7ed;color:#7c2d12}
+#rugRisk.high #rugDismiss{border-color:#c2410c;color:#7c2d12}
+#rugRisk.severe #rugPill,#rugRisk.severe #rugDetail{border-color:#be123c;background:#fff1f2;color:#881337}
+#rugRisk.severe #rugDismiss{border-color:#be123c;color:#881337}
+body.kbLargeText #rugPill,body.kbLargeText #rugDismiss,body.kbLargeText #rugDetail{font-size:16px}
+@media(forced-colors:active){#rugPill,#rugDismiss,#rugDetail{border:2px solid ButtonText}}
 .kdgauge{height:16px;border-radius:999px;background:linear-gradient(90deg,#fecdd3,#e0f2fe 50%,#a7f3d0);position:relative;margin:8px 0 4px}
 .kdgauge i{position:absolute;top:-4px;width:6px;height:24px;border-radius:3px;background:#07304d;transition:left .6s}
 .kdwarn{font-size:14px;padding:6px 0;border-top:1px solid #e0f2fe;display:flex;justify-content:space-between;gap:12px}
@@ -271,8 +294,7 @@ body.full #recStrip{top:60px}
  display:none;background:#07304d;color:#fff;border:2px solid var(--brain);border-radius:18px;
  padding:12px 15px;font-weight:800;line-height:1.4;box-shadow:0 14px 34px rgba(2,80,120,.35)}
 #kbToast.on{display:block}
-#rugRisk{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:46;
- box-shadow:0 12px 28px rgba(146,64,14,.28)}
+#rugRisk{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:46}
 body.full #rugRisk{top:66px}
 .kbGauges{margin:14px 0 4px;border:2px solid #38bdf8;border-radius:22px;padding:16px 16px 13px;color:#fff;
  background:linear-gradient(160deg,#07304d,#0b4a73 55%,#7a2b4d);box-shadow:0 14px 34px rgba(7,48,77,.35)}
@@ -313,7 +335,7 @@ body.full #rugRisk{top:66px}
 .kbGaugeLab{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:900;color:#bae6fd;margin-top:4px}
 .kbGauges .note{color:#bae6fd}
 img.mood-locked{animation:moodbounce 1.1s ease-in-out infinite;filter:drop-shadow(0 0 10px rgba(249,168,201,.95))}
-img.mood-rug{animation:moodwobble .45s ease-in-out infinite;filter:saturate(1.5)}
+img.mood-rug{filter:saturate(1.5) drop-shadow(0 0 8px rgba(245,158,11,.8))} /* rug: steady glow, no wobble/flashing */
 img.mood-sleepy{animation:moodpulse 3.4s ease-in-out infinite;filter:grayscale(.45);opacity:.82}
 .btn,.seg button,nav button,.tf button,.kdseg button,#fullNav button{min-height:44px}
 .kbstate summary{min-height:44px;display:flex;align-items:center}
@@ -363,7 +385,7 @@ body.kbReduceMotion *,body.kbReduceMotion *::before,body.kbReduceMotion *::after
  <div class="card" id="heroCard">
   <div class="eyebrow" id="eyebrow">QUICK CALL · — LEFT · AUTO</div>
   <div class="heroCall serif" id="heroCall">Signaled —.</div>
-  <div class="kbstate wait" id="kbState" role="status" aria-label="Call state: waiting for live feed">
+  <div class="kbstate wait" id="kbState" role="status" tabindex="-1" aria-label="Call state: waiting for live feed">
    <div class="st" id="kbStateTxt">⏳ WAIT</div>
    <div class="why" id="kbStateWhy">Waiting for the live feed — no state is guessed.</div>
    <details class="glancehide"><summary>Call-state thresholds</summary>
@@ -376,7 +398,13 @@ body.kbReduceMotion *,body.kbReduceMotion *::before,body.kbReduceMotion *::after
     <div>State is a display label from probability + flip + time + distance + rug risk + regime/decay/disagreement. These downgrade KnxwledgeBot confidence/state only; they never touch the frozen base.</div>
    </details>
   </div>
-  <div id="rugRisk" role="alert" aria-label="Rug risk: waiting"></div>
+  <div id="rugRisk" role="region" aria-label="Rug risk alert">
+   <div class="rugPillRow">
+    <button type="button" id="rugPill" aria-expanded="false" aria-controls="rugDetail" aria-label="Rug risk: waiting"><span aria-hidden="true">🧶</span><span id="rugPillTxt">Rug risk: waiting</span><span id="rugChev" aria-hidden="true">▾</span></button>
+    <button type="button" id="rugDismiss" aria-label="Hide rug risk alert for this window">Hide</button>
+   </div>
+   <div id="rugDetail" hidden></div>
+  </div>
   <div class="kdchips glancehide"><span class="kdchip" id="kdRsi" role="img" aria-label="RSI reading: waiting">RSI — reading, not a signal</span>
   <span class="kdchip" id="kdMtfMini">1m — · 5m — · 15m —</span></div>
   <div class="glancehide" id="kdQuiet" role="status"></div>
@@ -1119,7 +1147,7 @@ const kbDecision=side=>'PAPER TRADE '+side+' (hypothetical only)';
    confidence gauge, flip index, target-touch estimate, indicator
    agreement, buyers-vs-sellers split; offline action queue, local
    error log, accessibility toggles/announcer, richer brain moods,
-   sticky rug banner (CSS), share text/card. No server ledger,
+   slim rug pill (CSS), share text/card. No server ledger,
    sign-in, or push is claimed or faked. Frozen base untouched. */
 const kbEsc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const kbStore={
@@ -1129,10 +1157,18 @@ let kbToastTimer=null;
 function kbToast(msg){const t=$('kbToast');if(!t)return;t.textContent=msg;t.classList.add('on');
  clearTimeout(kbToastTimer);kbToastTimer=setTimeout(()=>t.classList.remove('on'),5200);}
 let kbLastAnnounce='',kbLastAnnounceAt=0;
-function kbAnnounce(msg){const now=Date.now();
- if(msg===kbLastAnnounce||now-kbLastAnnounceAt<15000)return;
+function kbAnnounce(msg,force){const now=Date.now();
+ if(!force&&(msg===kbLastAnnounce||now-kbLastAnnounceAt<15000))return false;
  kbLastAnnounce=msg;kbLastAnnounceAt=now;
- const a=$('kbAnnouncer');if(a)a.textContent=msg;}
+ const a=$('kbAnnouncer');if(a)a.textContent=msg;return true;}
+/* Rug pill UI state: expanded/dismissed are per window. Hiding stores
+   the level hidden at, so a worse level in the same window re-shows;
+   the next window always starts fresh. Display only. */
+const KB_RUG_RANK={low:0,watch:1,high:2,severe:3};
+const kbRugUi={ticker:null,level:'low',expandedFor:null,announced:''};
+function kbRugDismissed(ticker,level){
+ const d=kbStore.get('kbRugDismissV1',null);
+ return !!(d&&ticker&&d.ticker===ticker&&(d.rank||0)>=(KB_RUG_RANK[level]||0));}
 /* Offline queue: share/export intents tapped offline wait locally.
    Browsers require a fresh tap for share/download, so reconnecting
    surfaces them; Run queued actions executes with that tap. */
@@ -1270,8 +1306,6 @@ function kbRenderGauges(o){
    +' BTC / sell '+sellVol.toFixed(3)+' BTC'
   :'Flow-score split (tape volume not in yet) · '+(flow.label||'balanced buyers/sellers'))
   +' · '+(buyPct>=55?'buyers in control':buyPct<=45?'sellers in control':'balanced')+'.';
- if(rug&&(rug.level==='high'||rug.level==='severe'))
-  kbAnnounce('Rug risk '+rug.level+' '+rug.score+' of 100. Not locked. Confidence '+kb.conf.toFixed(1)+' percent.');
 }
 function kbMoodFor(kb,kbState,rug,stale){
  if(stale)return['sleepy','sleepy — stale feed, last good data labeled'];
@@ -1306,6 +1340,19 @@ function kbMoodFor(kb,kbState,rug,stale){
   kbDownload('knxwledgebot-errors.json',JSON.stringify(kbErrLoad(),null,2),'application/json');
  const ex=$('btnErrClear');if(ex)ex.onclick=()=>{kbStore.set(KB_ERR_KEY,[]);kbErrRender();kbToast('Error log cleared.');};
  const sg=$('btnShareGauges');if(sg)sg.onclick=()=>kbShareText(false);
+ const rp=$('rugPill');if(rp)rp.onclick=()=>{
+  const open=rp.getAttribute('aria-expanded')!=='true';
+  kbRugUi.expandedFor=open?kbRugUi.ticker:null;
+  rp.setAttribute('aria-expanded',String(open));
+  const d=$('rugDetail');if(d)d.hidden=!open;
+  const ch=$('rugChev');if(ch)ch.textContent=open?'▴':'▾';};
+ const rd=$('rugDismiss');if(rd)rd.onclick=()=>{
+  if(kbRugUi.ticker)kbStore.set('kbRugDismissV1',
+   {ticker:kbRugUi.ticker,rank:KB_RUG_RANK[kbRugUi.level]||0});
+  kbRugUi.expandedFor=null;
+  const el=$('rugRisk');if(el){el.className='';el.dataset.dismissed='1';}
+  kbAnnounce('Rug risk alert hidden for this window. It returns next window, or sooner if risk gets worse.',true);
+  const st=$('kbState');if(st&&st.focus)st.focus({preventScroll:true});};
  addEventListener('online',()=>{kbQueueRender();
   if(kbQueueLoad().length)kbToast('Back online — queued actions are ready in Settings → Offline queue.');});
  addEventListener('offline',()=>{kbQueueRender();kbToast('📴 Offline — showing last good data. Share/export taps will queue on this phone.');});
@@ -1368,9 +1415,9 @@ function kbProphetInfo(o){
  const rev=S.lastReversal;
  if(rev&&rev.strength==='confirmed')kbAlert(tk+':rev','⚠️ Confirmed reversal advisory',
   rev.original_call+' → '+rev.reversal_side+' '+rev.reversal_prob_pct+'% · advisory only');
- if(rug&&(rug.level==='high'||rug.level==='severe'))
-  kbAlert(tk+':rug:'+rug.level,'🧶 RUG RISK '+rug.level.toUpperCase()+' '+rug.score+'/100',
-   rug.reasons.slice(0,2).join('; ')+' · confidence downgraded, NOT LOCKED · paper only');
+ if(rug&&(rug.level==='high'||rug.level==='severe')&&!kbRugDismissed(tk,rug.level))
+  kbAlert(tk+':rug:'+rug.level,'Rug risk '+rug.level+' '+rug.score+'/100',
+   rug.reasons.slice(0,2).join('; ')+'. Confidence lowered, call not locked. Paper only.');
  if(zero&&zero.disagree.label==='SEVERE')
   kbAlert(tk+':disagree','⚖️ Disagreement SEVERE '+zero.disagree.score+'/100',
    'Against: '+(zero.disagree.conNames.slice(0,3).join(', ')||'chart parts')
@@ -1470,8 +1517,7 @@ function kbCallState(kb,mins,alignedZ,stale,rug,zero){
  if(stale)return{key:'notlocked',label:'🔓 NOT LOCKED '+side,
   why:base+' — stale feed, lock cannot be claimed on old data.'};
  if(rug&&rug.level!=='low')return{key:'notlocked',label:'🔓 NOT LOCKED '+side,
-  why:base+' — 🧶 RUG RISK '+rug.level.toUpperCase()+' '+rug.score+'/100: '
-   +rug.reasons.slice(0,3).join('; ')+'. Confidence downgraded, lock refused.'};
+  why:base+' — Rug risk '+rug.level+' '+rug.score+'/100. Confidence lowered, lock refused. Tap the rug pill for why.'};
  const locked=(mins<=5&&conf>=80&&flip<=20&&z>=1.0)
   ||(mins<=7&&conf>=88&&flip<=12&&z>=1.25);
  if(locked)return{key:'locked-'+side.toLowerCase(),label:'🔒 LOCKED '+side,
@@ -1749,17 +1795,42 @@ function kbApplyRug(kb,rug){
  const up=kb.side==='UP'?conf:100-conf;
  return{...kb,up:round(up,1),down:round(100-up,1),conf:round(conf,1),
   flip:round(100-conf,1),rug,preRugConf:kb.conf};}
-function kbRenderRug(rug,kb){
+function kbRenderRug(rug,kb,ticker){
  const el=$('rugRisk');if(!el||!rug)return;
- if(rug.level==='low'){el.className='';el.textContent='';
-  el.setAttribute('aria-label','Rug risk low '+rug.score+' of 100');}
- else{el.className='on '+(rug.level==='watch'?'':rug.level);
-  el.textContent='🧶⚠️ RUG RISK '+rug.level.toUpperCase()+' '+rug.score+'/100 — '
-   +rug.reasons.slice(0,3).join('; ')
-   +'. Confidence downgraded '+kb.preRugConf.toFixed(1)+'% → '
-   +kb.conf.toFixed(1)+'% (−'+rug.penalty+'pp), state NOT LOCKED. '
-   +'Paper lean stays '+kb.side+'; lock refused until rug risk clears.';
-  el.setAttribute('aria-label',el.textContent);}
+ if(ticker)kbRugUi.ticker=ticker;
+ kbRugUi.level=rug.level;
+ const dismissed=kbRugDismissed(kbRugUi.ticker,rug.level);
+ el.dataset.dismissed=dismissed?'1':'0';el.dataset.level=rug.level;
+ const pill=$('rugPill'),pillTxt=$('rugPillTxt'),chev=$('rugChev'),detail=$('rugDetail');
+ if(rug.level==='low'||dismissed){
+  el.className='';
+  if(rug.level==='low')kbRugUi.announced='';
+  if(pill)pill.setAttribute('aria-expanded','false');
+  if(detail)detail.hidden=true;
+ }else{
+  el.className='on '+(rug.level==='watch'?'watch':rug.level);
+  const levelTxt=rug.level.charAt(0).toUpperCase()+rug.level.slice(1);
+  const label='Rug risk: '+levelTxt+' · '+rug.score+'/100 · Not locked';
+  if(pillTxt&&pillTxt.textContent!==label)pillTxt.textContent=label;
+  const expanded=kbRugUi.expandedFor!=null&&kbRugUi.expandedFor===kbRugUi.ticker;
+  if(pill){pill.setAttribute('aria-expanded',String(expanded));
+   pill.setAttribute('aria-label','Rug risk '+rug.level+', '+rug.score
+    +' out of 100. Call not locked. '+(expanded?'Tap to hide details.':'Tap for details.'));}
+  if(chev)chev.textContent=expanded?'▴':'▾';
+  if(detail){detail.hidden=!expanded;
+   const txt='Why: '+rug.reasons.slice(0,3).join('; ')
+    +'. Confidence lowered from '+kb.preRugConf.toFixed(1)+'% to '
+    +kb.conf.toFixed(1)+'% (−'+rug.penalty+' points). Paper lean stays '
+    +kb.side+', but the call is not locked until rug risk clears. '
+    +'Warning only — not proof of a rug pull. Hide hides this alert for '
+    +'this window; it returns next window, or sooner if risk gets worse.';
+   if(detail.textContent!==txt)detail.textContent=txt;}
+  /* Polite, once per window+level — never role=alert spam on 1s renders. */
+  const key=(kbRugUi.ticker||'')+':'+rug.level;
+  if(kbRugUi.announced!==key&&kbAnnounce('Rug risk '+rug.level+', '
+   +rug.score+' out of 100. Call not locked. Confidence '
+   +kb.conf.toFixed(1)+' percent.'))kbRugUi.announced=key;
+ }
  const desk=$('kdRugRows');
  if(desk)rows(desk,[['Rug risk',rug.level.toUpperCase()+' · '+rug.score
    +'/100 · penalty −'+rug.penalty+'pp · '
@@ -2727,8 +2798,7 @@ function kbDesk(o){
  let watch=null;
  if(stale)watch={k:'stale',src:'feed freshness',txt:'Stale feed — the call on screen may not match the market.'};
  else if(rug&&(rug.level==='high'||rug.level==='severe'))watch={k:'rug',src:'rug-pull check (10 factors)',
-  txt:'🧶 RUG RISK '+rug.level.toUpperCase()+' '+rug.score+'/100 — '+rug.reasons.slice(0,2).join('; ')
-   +'. Confidence downgraded, NOT LOCKED.'};
+  txt:'🧶 Rug risk '+rug.level+' '+rug.score+'/100 — tap the rug pill for why. Call not locked.'};
  else if(rev&&rev.strength==='confirmed')watch={k:'reversal',src:'reversal advisory',
   txt:'Confirmed reversal advisory against the original — original not rewritten, risk is real.'};
  else if(zero&&zero.disagree.label==='SEVERE')watch={k:'disagree',src:'disagreement meter',
@@ -2886,7 +2956,7 @@ function render(){
  $('kbStateTxt').textContent=kbState.label;
  $('kbStateWhy').textContent=kbState.why;
  $('kbState').setAttribute('aria-label','Call state '+kbState.label+'. '+kbState.why);
- kbRenderRug(rug,kb);
+ kbRenderRug(rug,kb,m.ticker);
  const rankedNoTrade=kbRankedNoTrade({kb,kbState,rug,zero,askC,maxC,jobs,stale,mins,dist,
   alignedZ:kbAlignedZ,
   spreadC:Math.abs(((side==='UP'?market.yes_ask-market.yes_bid:market.no_ask-market.no_bid))*100),
