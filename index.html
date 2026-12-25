@@ -27,7 +27,7 @@ h1{margin:0;font-size:40px;line-height:1;text-shadow:0 2px 14px rgba(0,60,100,.3
 display:inline-block;padding:6px 12px;border-radius:999px}
 .livebar{position:relative;z-index:3;margin:-52px 16px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .pill{display:inline-flex;align-items:center;gap:6px;background:#07304d;color:#fff;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:800}
-.dot{width:9px;height:9px;border-radius:50%;background:#35d07f;animation:pulse 1.4s infinite}
+.dot{width:11px;height:11px;border-radius:50%;background:#35d07f;box-shadow:0 0 0 3px rgba(53,208,127,.25),0 0 14px 4px rgba(53,208,127,.85);animation:pulse 1.2s infinite}
 .dot.wait{background:var(--amber)}.dot.delayed{background:var(--coral)}
 @keyframes pulse{50%{opacity:.35}}
 .winpill{background:#fff;color:var(--ink);box-shadow:0 6px 18px rgba(2,80,120,.18)}
@@ -533,7 +533,7 @@ body.kbReduceMotion #ptr.refreshing img{animation:none}
 </header>
 <div class="livebar">
  <span class="pill" role="status" aria-label="Feed status"><span class="dot wait" id="liveDot"></span><span id="liveTxt">WAITING</span></span>
- <span class="pill winpill" id="winTxt">— · print —</span>
+ <span class="pill winpill" id="winTxt">—</span>
 </div>
 <div class="seg" role="group" aria-label="View density"><button type="button" id="segC" class="on" aria-pressed="true">Condensed</button><button type="button" id="segF" aria-pressed="false">Full</button></div>
 <main id="main" tabindex="-1" aria-label="KnxwledgeBot">
@@ -2054,14 +2054,14 @@ function kbRugRisk(o){
   +' · live candle volume '+(volRatio==null?'unavailable':volRatio.toFixed(2)
    +'× average'+(adverseBody?' on an adverse candle':'')));
  /* 2) whale / spoof-like (labeled, never proof of intent) */
- let whalePts=0,whaleDetail='no whale print in 5m tape';
+ let whalePts=0,whaleDetail='no whale trade in 5m tape';
  const totVol=(agg.buy_volume_btc||0)+(agg.sell_volume_btc||0);
  const whaleShare=agg.largest_trade_btc&&totVol?agg.largest_trade_btc/totVol:null;
  const whaleAgainst=agg.largest_trade_side
   &&((side==='UP'&&agg.largest_trade_side==='sell')
    ||(side==='DOWN'&&agg.largest_trade_side==='buy'));
  if(agg.largest_trade_btc!=null){
-  whaleDetail='largest 5m print '+agg.largest_trade_btc.toFixed(3)+' BTC '
+  whaleDetail='largest 5m trade '+agg.largest_trade_btc.toFixed(3)+' BTC '
    +agg.largest_trade_side+' on '+(agg.largest_trade_exchange||'—')
    +(whaleShare!=null?' · '+(whaleShare*100).toFixed(0)+'% of 5m volume':'')
    +(whaleAgainst?' · against '+side:'');
@@ -2475,7 +2475,7 @@ const S={mkt:null,mktT:0,spot:null,spotT:0,candles15:[],candles1m:[],flow:null,f
 // Last-good market/spot cache: a feed outage shows the last real window
 // stale-labeled (greyed >10s) instead of dashes; expired windows dropped.
 try{const cm=JSON.parse(localStorage.getItem('prophet.lastMarket')||'null');
- if(cm&&cm.mkt&&new Date(cm.mkt.close_time)>Date.now()){S.mkt=cm.mkt;S.mktT=cm.t;S.mktStale=true;}
+ if(cm&&cm.mkt&&parseFloat(cm.mkt.floor_strike)>0&&new Date(cm.mkt.open_time)<=Date.now()&&new Date(cm.mkt.close_time)>Date.now()){S.mkt=cm.mkt;S.mktT=cm.t;S.mktStale=true;}
  const cs=JSON.parse(localStorage.getItem('prophet.lastSpot')||'null');
  if(cs&&cs.spot&&Date.now()-cs.t<900000){S.spot=cs.spot;S.spotT=cs.t;}}catch(e){}
 function etNow(){const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'numeric',weekday:'short',hour12:false}).formatToParts(new Date());
@@ -2487,8 +2487,8 @@ function scheduleMarket(ms){if(mktTimer)clearTimeout(mktTimer);S.nextRetryAt=Dat
 async function pollMarket(force){if(mktInFlight&&!force)return;mktInFlight=true;
  try{
  const d=await jget(PROXY+'/markets');const now=Date.now();
- const ms=(d.markets||[]).filter(m=>new Date(m.close_time)>now).sort((a,b)=>new Date(a.close_time)-new Date(b.close_time));
- if(!ms.length)throw new Error('no open window');
+ const ms=(d.markets||[]).filter(m=>{const fs=parseFloat(m.floor_strike),o=new Date(m.open_time).getTime(),cl=new Date(m.close_time).getTime();return isFinite(fs)&&fs>0&&o<=now&&cl>now&&Math.abs(cl-o-900000)<120000}).sort((a,b)=>new Date(a.close_time)-new Date(b.close_time));
+ if(!ms.length){if(S.mkt&&new Date(S.mkt.close_time)<=now)S.mkt=null;throw new Error('exact Kalshi floor_strike unavailable — no estimated target');}
  S.mkt=ms[0];S.mktT=Date.now();S.mktStale=false;mktFails=0;delete S.feedErr.kalshi;
  try{localStorage.setItem('prophet.lastMarket',JSON.stringify({mkt:S.mkt,t:S.mktT}));}catch(e){}
  try{const[book,trades]=await Promise.all([jget(PROXY+'/orderbook?ticker='+encodeURIComponent(S.mkt.ticker)),
@@ -2884,7 +2884,7 @@ function recordReading(m,r,market,mins){
  $('quiet').textContent=r.flip.flip_risk_pct>=45?'Not quiet — flip risk is high.':'Quiet-zone check: flip risk '+r.flip.flip_risk_pct.toFixed(1)+'%, grade '+r.signal_strength.grade+'.';
 }
 /* Live chart tickers (display only): charts redraw ~1s while visible
-   with the in-progress candle updated from the live spot print. This
+   with the in-progress candle updated from the live spot tick. This
    works on a COPY — S.candles1m/15 fed to the frozen model are never
    mutated, so probabilities/gates/decisions are untouched. */
 const kbSpotHist=[]; // 1s device samples {t,p} while open, no backfill
@@ -3371,7 +3371,7 @@ function kbDesk(o){
  const watchClears=watch.k==='disagree'?'disagreement under 45 — signals stop fighting the call'
   :watch.k==='regime'?'regime leaves chop/volatile — efficiency rises or vol calms'
   :watch.k==='rug'?'rug score under 30 — dump/liquidity pressure clears'
-  :watch.k==='stale'?'fresh print under 10s old'
+  :watch.k==='stale'?'fresh feed under 10s old'
   :watch.k==='quiet'?fmt$(quietExit)+' more distance from target'
   :watch.k==='chop'?'a lead held clean for several minutes'
   :watch.k==='reversal'?'advisory drops below confirmed'
@@ -3443,14 +3443,15 @@ function render(){
  kbLiveTick();
  const now=Date.now();
  const ages={market:S.mktT?(now-S.mktT)/1000:null,spot:S.spotT?(now-S.spotT)/1000:null,flow:S.flowT?(now-S.flowT)/1000:null};
- const printAges=[ages.market,ages.spot].filter(v=>v!=null);
- const age=printAges.length?Math.min(...printAges):null;
+ const feedAges=[ages.market,ages.spot].filter(v=>v!=null);
+ const age=feedAges.length?Math.min(...feedAges):null;
  const stale=(ages.spot!=null&&ages.spot>10)||(ages.market!=null&&ages.market>10);
  $('liveDot').className='dot '+(age==null?'wait':stale?'delayed':'');
  $('liveTxt').textContent=age==null?'WAITING':stale?'DELAYED':'LIVE';
  $('heroCard').classList.toggle('grey',!!stale);updateOffline(stale,age);
+ if(S.mkt&&(!(parseFloat(S.mkt.floor_strike)>0)||new Date(S.mkt.close_time)<=now||new Date(S.mkt.open_time)>now))S.mkt=null;
  if(!S.mkt||!S.spot){
-  const missing=[!S.mkt?'BTC 15-min window':null,!S.spot?'BTC spot':null].filter(Boolean).join(' + ');
+  const missing=[!S.mkt?'exact Kalshi floor_strike':null,!S.spot?'BTC spot':null].filter(Boolean).join(' + ');
   $('winTxt').textContent='waiting · '+missing;
   $('narr').textContent='Waiting for the live feed. Still missing: '+missing+'. No call is shown until both land — dashes mean “not in yet,” never a guess.'
    +(Object.keys(S.feedErr).length?' '+Object.values(S.feedErr).join('; ')+'.':'')+' Retrying automatically.';
@@ -3494,7 +3495,7 @@ function render(){
  const maxC=kbGuide?kbGuide.max_taker_price_cents:null; // max for THIS side
  const leftTxt=Math.floor(mins)+':'+String(Math.floor((mins%1)*60)).padStart(2,'0');
  $('winTxt').textContent=open.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' – '
-  +close.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' ET · print '+(age==null?'—':age.toFixed(0)+'s ago');
+  +close.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' ET';
  $('eyebrow').textContent='QUICK CALL · '+leftTxt+' LEFT · AUTO';
  $('heroCall').innerHTML='Signaled <span class="'+side.toLowerCase()+'">'+side+'.</span>';
  const dist=effSpot-market.target;
@@ -3570,7 +3571,7 @@ function render(){
    +' (severity '+rankedNoTrade[0].sev+')':'none — gates pass'],
   ['Buyers vs sellers',(flow.label||'balanced buyers/sellers')+' ('+((flow.score||0)>=0?'+':'')+Number(flow.score||0).toFixed(2)+') · in the call'],
   ['Charts',chartInd.length?chartInd.map(i=>i.name.split(' ')[0]+' '+i.signal).join(', '):'loading'],
-  ['Index used',fmt$(effSpot)+(S.blend?' · blend of '+S.blend.n_inliers+' venues (BRTI approx)':' · Coinbase only')+' · print '+fmt$(S.spot)],
+  ['Index used',fmt$(effSpot)+(S.blend?' · blend of '+S.blend.n_inliers+' venues (BRTI approx)':' · Coinbase only')+' · spot '+fmt$(S.spot)],
   ['Ask vs max',askC.toFixed(1)+'¢ vs '+(maxC==null?'—':maxC.toFixed(1)+'¢')],
   ['EV after fees',jobs.ev_at_ask_cents==null?'—':(jobs.ev_at_ask_cents>=0?'+':'')+jobs.ev_at_ask_cents.toFixed(1)+'¢ · margin '+jobs.safety_margin_cents.toFixed(1)+'¢'],
   ['Feeds','market '+(ages.market==null?'—':ages.market.toFixed(0)+'s')+' · spot '+(ages.spot==null?'—':ages.spot.toFixed(0)+'s')+' · flow '+(ages.flow==null?'—':ages.flow.toFixed(0)+'s')]]
@@ -3607,7 +3608,7 @@ function render(){
   ['Distance to target',(dist>=0?'+':'−')+fmt$(Math.abs(dist)),'estimate '+fmt$(effSpot)+' vs target '+fmt$(market.target)],
   ['UP yes ask',(market.yes_ask*100).toFixed(1)+'¢','bid '+(market.yes_bid*100).toFixed(1)+'¢'],
   ['DOWN no ask',(market.no_ask*100).toFixed(1)+'¢','bid '+(market.no_bid*100).toFixed(1)+'¢'],
-  ['Target (floor strike)',fmt$(market.target),'official settlement grades'],
+  ['Target (Kalshi floor_strike)',fmt$(market.target),'official settlement grades'],
   ['Estimate vs target',fmt$(effSpot),'('+(dist>=0?'+':'−')+fmt$(Math.abs(dist))+') BRTI approx'],
   ['Flip needs',fmt$(Math.abs(dist))+' '+(dist>=0?'down':'up'),'in '+mins.toFixed(1)+' min']
  ].map(t=>'<div class="tile"><div class="k">'+esc(t[0].toUpperCase())+'</div><div class="v">'+esc(t[1])+'</div><div class="s">'+esc(t[2])+'</div></div>').join('');
@@ -3695,9 +3696,9 @@ function render(){
   ['Spot / estimate',fmt$(S.spot)+' / '+fmt$(effSpot)],
   ['Target',fmt$(market.target)+' · '+(dist>=0?'+':'−')+fmt$(Math.abs(dist))]]);
  rows($('tickerRows'),[
-  ['Spot (Coinbase print)',fmt$(S.spot)],
+  ['Spot (Coinbase)',fmt$(S.spot)],
   ['Estimate used',fmt$(effSpot)+(S.blend?' · blend of '+S.blend.n_inliers+' venues (BRTI approx)':' · Coinbase only')],
-  ['Target (floor strike)',fmt$(market.target)],
+  ['Target (Kalshi floor_strike)',fmt$(market.target)],
   ['Distance',(dist>=0?'+':'−')+fmt$(Math.abs(dist))+' · flip needs '+fmt$(Math.abs(dist))+' '+(dist>=0?'down':'up')+' in '+mins.toFixed(1)+' min'],
   ['UP bid / ask',(market.yes_bid*100).toFixed(1)+'¢ / '+(market.yes_ask*100).toFixed(1)+'¢'],
   ['DOWN bid / ask',(market.no_bid*100).toFixed(1)+'¢ / '+(market.no_ask*100).toFixed(1)+'¢'],
@@ -3769,8 +3770,8 @@ $('btnShare').onclick=shareCard;$('btnShare2').onclick=shareCard;
 pollMarket();pollSpot();pollCandles();pollTape();pollExtras();pollRecord();pollMacro();
 const kbVis=f=>()=>{if(!document.hidden)f();};
 setInterval(kbVis(pollSpot),3000);setInterval(kbVis(pollTape),5000);
-setInterval(kbVis(pollCandles),30000);setInterval(kbVis(pollExtras),30000);
-setInterval(kbVis(pollRecord),15000);setInterval(kbVis(render),250);
+setInterval(kbVis(pollCandles),15000);setInterval(kbVis(pollExtras),15000);
+setInterval(kbVis(pollRecord),5000);setInterval(kbVis(render),250);
 /* Spot-tick repaint: coalesced to at most every 250ms, trailing edge
    kept so the last tick always paints. No transition lag on gauges. */
 let kbFastLast=0,kbFastTimer=null;
@@ -3783,7 +3784,7 @@ setInterval(kbVis(pollMacro),1800000);
 window.__kbRefresh=function(){mktFails=0;pollMarket(true);pollSpot();pollTape();pollCandles();pollExtras();pollRecord();render();};
 
 /* Live ticker labels + 1s chart redraw (display only): every chart
-   panel gets a price/clock/print-age ticker, redraws ~1s while the
+   panel gets a price/clock ticker, redraws ~1s while the
    tab is visible, pauses hidden, resumes instantly on return.
    Tape data still polls at its model cadence; its age ticks honestly. */
 (function(){
@@ -3823,8 +3824,7 @@ window.__kbRefresh=function(){mktFails=0;pollMarket(true);pollSpot();pollTape();
   panels.forEach(([id])=>{const L=labs[id];if(!L)return;
    const a=id==='tape'?(S.flowT?(now-S.flowT)/1000:null):age;
    L.d.textContent='● '+state+' '+L.name+' · '+panelVal(id)+' · '+clock()
-    +' · '+(id==='tape'?'tape ':'print ')+(a==null?'—':a.toFixed(0)+'s ago')
-    +' · ~1s while visible';});
+    +' · ';});
   const lr=S.lastResult;
   if(lr&&lr.market){try{renderCharts(lr.market);}catch(e){}
    try{kbDrawCandles(lr.market);}catch(e){}
@@ -3876,10 +3876,10 @@ window.__kbRefresh=function(){mktFails=0;pollMarket(true);pollSpot();pollTape();
  addEventListener('touchcancel',()=>{if(!refreshing)reset();},{passive:true});})();
 /* Anti-stale feed layer (owner approved 2026-12-25, all 6):
    1 WebSocket streaming (Coinbase + Kraken public) w/ REST polling fallback
-   2 Dual feeds, freshest print wins, automatic failover
+   2 Dual feeds, freshest tick wins, automatic failover
    3 Edge cache: see feed-edge-worker.js (prepared, NOT deployed)
    4 Exponential-backoff reconnect + instant visibility/online resume
-   5 Health watchdog: print/market >10s -> fastest-venue REST race,
+   5 Health watchdog: spot/market >10s -> fastest-venue REST race,
      market re-poll, WS reconnect, honest banner
    6 Service worker never caches market data (sw.js)
    Feed/display only: frozen v1.4.1 parity region untouched, zero
@@ -3936,7 +3936,7 @@ function connectAll(){
     function(m){if(m&&m.channel==='ticker'&&m.data&&m.data[0])
       accept('kraken',m.data[0].last);});
 }
-/* Dual REST race: first valid venue print wins (watchdog/fallback). */
+/* Dual REST race: first valid venue tick wins (watchdog/fallback). */
 function restRace(){
   var done=false;
   function one(url,parse){fetch(url,{cache:'no-store'}).then(function(r){
@@ -3964,7 +3964,7 @@ function watchdog(){
       mktAge=S.mktT?(t-S.mktT)/1000:null;
   var stale=(spotAge!=null&&spotAge>10)||(mktAge!=null&&mktAge>10);
   if(!stale){banner(null);return;}
-  banner('⚠️ Feed watchdog — '+(spotAge!=null&&spotAge>10?'print '+Math.round(spotAge)+'s old':'market '+Math.round(mktAge)+'s old')+
+  banner('⚠️ Feed watchdog — '+(spotAge!=null&&spotAge>10?'spot '+Math.round(spotAge)+'s old':'market '+Math.round(mktAge)+'s old')+
     '; switched to fastest venue, reconnecting streams. Last good data labeled stale.');
   if(t-H.lastWatchdog<5000)return;H.lastWatchdog=t;
   restRace();connectAll();
@@ -4315,7 +4315,7 @@ function build(){
     more.appendChild(help);
   }
   render();
-  setInterval(function(){if(mode==="delayed"||mode==="replay"||mode==="backtest")render();},15000);
+  setInterval(function(){if(!document.hidden&&(mode==="delayed"||mode==="replay"||mode==="backtest"))render();},1000);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build);else build();
 })();
