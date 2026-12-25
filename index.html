@@ -137,6 +137,20 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--deeppink);
  #recStrip{grid-column:1/-1}
  .heroCall{font-size:52px}
 }
+/* price-blind variant + UI audit fixes (display only) */
+.hrow>div:last-child{min-width:0}.disc{max-width:100%;overflow-wrap:anywhere;line-height:1.35}
+#variantNote{font-weight:800;color:var(--deeppink);background:#fdf2f8;border:1px solid #f9a8c9;border-radius:14px;padding:9px 12px}
+#recStripTxt{min-width:0;overflow-wrap:anywhere}#recStrip button{flex:0 0 auto;min-height:36px}
+#tDec{font-size:15px;line-height:1.18}.row span{min-width:0;overflow-wrap:anywhere}.row b{min-width:0;flex:0 1 auto}
+.btn{margin-bottom:8px;min-height:42px}.seg button,nav button,.tf button{min-height:44px}
+nav button{min-width:0}.livebar .pill{max-width:100%;overflow-wrap:anywhere}
+.card,.tile,.probbar{min-width:0}img{max-width:100%}
+@media(max-width:420px){.brainwrap{width:72px;height:72px}.brainwrap img{width:60px;height:60px;left:6px;top:6px}
+ h1{font-size:30px}.tag{font-size:14px}.disc{border-radius:16px}.eq{opacity:.45}
+ #recStrip{font-size:13px;padding:8px 10px 8px 14px}#tDec{font-size:13px}.tile{padding:9px}.tile .s{font-size:12px}
+ .grid2{gap:8px}.big{font-size:29px}}
+@media(max-width:350px){h1{font-size:26px}.heroCall{font-size:46px}.tiles{gap:6px}.tile .v{font-size:14px}#tDec{font-size:12px}}
+@media(orientation:landscape) and (min-width:700px){header{padding-top:16px;padding-bottom:72px}.card{min-width:0}}
 @media(prefers-reduced-motion:reduce){.dot,#ptr.refreshing img,.eq,img.mood-confident,img.mood-dizzy,img.mood-thinking{animation:none}.probbar .u,.probbar .d,.meter i,.brainwrap .ringfg{transition:none}}
 </style></head><body>
 <div id="ptr" role="status" aria-label="Pull to refresh"><img src="brain.png" alt="">Pull to refresh</div>
@@ -150,23 +164,24 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--deeppink);
   <svg viewBox="0 0 88 88" aria-hidden="true"><circle class="ringbg" cx="44" cy="44" r="40"></circle><circle class="ringfg" id="brainRing" cx="44" cy="44" r="40" stroke-dasharray="251.3" stroke-dashoffset="0"></circle></svg>
   <img id="brainImg" class="mood-thinking" src="brain.png" alt="KnxwledgeBot brain mascot"></div>
   <div><h1 class="serif">KnxwledgeBot</h1><div class="tag">It thinks so you don't guess. Knxwledge is power 🧠</div></div></div>
- <div class="disc">Paper only. Right side, right price, or no trade. Pull down to refresh.</div><br>
+ <div class="disc">Paper only · shadow variant: direction decides, price ignored for the decision. Pull down to refresh.</div><br>
  <span class="mood" id="moodTxt">Brain mood: thinking…</span>
 </header>
 <div class="livebar">
  <span class="pill" role="status" aria-label="Feed status"><span class="dot wait" id="liveDot"></span><span id="liveTxt">WAITING</span></span>
  <span class="pill winpill" id="winTxt">— · print —</span>
 </div>
-<div class="seg" role="group" aria-label="View density"><button id="segC" class="on" aria-pressed="true">Condensed</button><button id="segF" aria-pressed="false">Full</button></div>
+<div class="seg" role="group" aria-label="View density"><button type="button" id="segC" class="on" aria-pressed="true">Condensed</button><button type="button" id="segF" aria-pressed="false">Full</button></div>
 <main>
 <section class="tab on" id="tab-call" aria-label="Call">
- <div id="recStrip" role="status" aria-label="Lifetime record"><span id="recStripTxt">Record loading…</span><button id="btnShare" aria-label="Share KnxwledgeBot record card">Share 🧠</button></div>
+ <div id="recStrip" role="status" aria-label="Lifetime record"><span id="recStripTxt">Record loading…</span><button type="button" id="btnShare" aria-label="Share KnxwledgeBot record card">Share 🧠</button></div>
  <div class="card" id="heroCard">
   <div class="eyebrow" id="eyebrow">QUICK CALL · — LEFT · AUTO</div>
   <div class="heroCall serif" id="heroCall">Signaled —.</div>
   <p class="narr" id="narr">Waiting for the live feed. No call is shown until market + spot land — nothing is guessed.</p>
-  <div class="pills"><span class="tagpill" id="decPill">WAITING</span><span class="tagpill edge" id="edgePill">no clean edge yet</span></div>
+  <div class="pills"><span class="tagpill" id="decPill">WAITING</span><span class="tagpill edge" id="edgePill">price ignored for decision</span></div>
   <div class="donot" id="donot"></div>
+  <p class="note" id="variantNote">Shadow variant — price-blind decision: always PAPER TRADE the signaled direction. Ask/max are shown for information only. Evidence count restarts for this variant; the Prophet record and books are unchanged.</p>
   <canvas id="eeg" width="700" height="60" role="img" aria-label="Brainwave of the live probability"></canvas>
   <div class="probbar" id="probBar" role="img" aria-label="Probability: waiting"><div class="u" id="barU" style="width:50%"><span id="labU">UP —%</span></div><div class="d" id="barD" style="width:50%"><span id="labD">DOWN —%</span></div></div>
   <div class="plab" style="margin-top:12px">Thinking meter · flip strain</div>
@@ -178,16 +193,16 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--deeppink);
   <div class="tiles">
    <div class="tile"><div class="k">SIGNALED</div><div class="v" id="tSig">pending</div><div class="s">minute-1 original</div></div>
    <div class="tile"><div class="k">NOW</div><div class="v" id="tNow">—</div><div class="s" id="tNowS">grade — · flip —</div></div>
-   <div class="tile"><div class="k">DECISION</div><div class="v amber" id="tDec">—</div><div class="s" id="tDecS">— vs —</div></div>
+   <div class="tile"><div class="k">DECISION · PRICE-BLIND</div><div class="v up" id="tDec">—</div><div class="s" id="tDecS">ask/max info only</div></div>
   </div>
   <div class="tile sessionTile"><div class="k">SESSION BASE RATE · HISTORICAL, LABELED</div><div class="v" id="sessV">—</div><div class="s" id="sessS">hourly up-rate loads with the live call</div></div>
   <div id="evRows"></div>
   <p class="note" id="sleepNote">This phone may sleep. A window that was not on screen is marked not called. The settlement still shows in the record.</p>
   <p class="note" id="missNote"></p>
-  <p class="note" id="shadowNote">Shadow book: not promoted. It must beat the ledger on identical windows before it can move the call.</p>
+  <p class="note" id="shadowNote">Price-blind shadow variant: evidence restarts for this variant. Not promoted; it must earn its own record on identical windows.</p>
  </div>
  <div class="card fullonly"><h2 class="serif">Engines</h2><div class="grid2" id="engines"></div>
-  <div class="plab">Why no trade — failed gates, ranked</div><div id="why" class="note" style="font-size:15px;color:var(--ink)"></div>
+  <div class="plab">Original gates — information only (price ignored for decision)</div><div id="why" class="note" style="font-size:15px;color:var(--ink)"></div>
   <div class="plab">Checkpoints</div><div id="cps" class="note" style="font-size:15px;color:var(--ink)"></div>
   <div class="plab">Reversal advisory</div><div id="rev" class="note" style="font-size:15px;color:var(--ink)">—</div>
   <div class="plab">Quiet zone</div><div id="quiet" class="note" style="font-size:15px;color:var(--ink)">—</div></div>
@@ -204,18 +219,19 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--deeppink);
   <div id="riskRows"></div>
   <h2 class="serif" style="margin-top:16px">One thing to watch.</h2>
   <p class="narr" id="oneThing">Waiting for the live feed.</p>
-  <p class="note">Ask above max means do not pay. The max is never lowered to force a trade.</p>
+  <p class="note">Ask/max and EV are information only in this shadow variant — price is ignored for the decision, so the call is always PAPER TRADE the signaled direction (paper only).</p>
  </div>
 </section>
 <section class="tab" id="tab-record" aria-label="Record">
  <div class="card"><h2 class="serif">Record</h2><div id="recHead" class="big">—</div>
   <p class="note" id="recSub">Loading live record…</p><div class="plab">Neuron streak · last graded synapses</div><div class="dots" id="recDots" role="img" aria-label="Recent graded results"></div>
   <p class="note" id="recStreak"></p>
+  <p class="note"><b>Price-blind shadow variant:</b> its evidence count restarts from this change. The lifetime record above is the unchanged Prophet ledger, shown for reference — it is not this variant’s evidence.</p>
   <div class="condonly"><div id="recMini"></div>
    <p class="denshint">Condensed: headline record only. Switch to Full for settled ledger rows, paper/shadow detail, Brier and export.</p></div>
   <div class="fullonly">
-  <button class="btn" id="btnShare2" aria-label="Share KnxwledgeBot record card">Share card 🧠</button><button class="btn" id="btnExport">Export</button><button class="btn ghost" id="btnClear">Clear</button>
-  <button class="btn" id="btnSettled">Settled window</button>
+  <button type="button" class="btn" id="btnShare2" aria-label="Share KnxwledgeBot record card">Share card 🧠</button><button type="button" class="btn" id="btnExport">Export</button><button type="button" class="btn ghost" id="btnClear">Clear</button>
+  <button type="button" class="btn" id="btnSettled">Settled window</button>
   <p class="note">Clear only clears this phone's local session notes — the graded ledger is never rewritten.</p></div></div>
  <div class="card fullonly"><h2 class="serif">Paper book</h2><div id="paperRows"></div></div>
  <div class="card fullonly"><h2 class="serif">Shadow book</h2><div id="shadowRows"></div>
@@ -224,7 +240,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--deeppink);
 </section>
 <section class="tab" id="tab-chart" aria-label="Chart">
  <div class="card"><h2 class="serif">Maxi charts</h2>
-  <div class="tf" id="tf"><button data-tf="1s">1s</button><button data-tf="1m" class="on">1m</button><button data-tf="5m">5m</button><button data-tf="15m">15m</button></div>
+  <div class="tf" id="tf"><button type="button" data-tf="1s" aria-pressed="false" aria-label="1s chart timeframe">1s</button><button type="button" data-tf="1m" class="on" aria-pressed="true" aria-label="1m chart timeframe">1m</button><button type="button" data-tf="5m" aria-pressed="false" aria-label="5m chart timeframe">5m</button><button type="button" data-tf="15m" aria-pressed="false" aria-label="15m chart timeframe">15m</button></div>
   <p class="note" id="tfNote">Panels are device-sampled from live feeds; no backfilled history is invented.</p>
   <div class="plab">Price · EMA 9/21/50/200 · VWAP · target</div><canvas class="chart" id="chPrice" role="img" aria-label="Price chart with EMA, VWAP and target" width="700" height="300"></canvas>
   <div class="condonly"><div id="chartMini"></div>
@@ -247,17 +263,17 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--deeppink);
   <div class="condonly" id="disagreeMini"><p class="note">Signals load with the live call.</p></div>
   <div class="fullonly" id="disagree"><p class="note">Signals load with the live call.</p></div></div>
  <div class="card"><h2 class="serif">Settings</h2>
-  <div class="row"><span>Haptic tab taps</span><b><button class="btn" id="btnHaptic" aria-pressed="false" aria-label="Toggle haptic tab taps">Off</button></b></div>
+  <div class="row"><span>Haptic tab taps</span><b><button type="button" class="btn" id="btnHaptic" aria-pressed="false" aria-label="Toggle haptic tab taps">Off</button></b></div>
   <p class="note">Off by default. When on, switching tabs gives a short tap vibration where the phone supports it.</p></div>
  <div class="card fullonly"><h2 class="serif">Signals</h2><div id="signalsFull"><p class="note">Signals load with the live call.</p></div></div>
 </section>
 </main>
-<footer>KnxwledgeBot · Paper only · v1.4.1 frozen · No guaranteed calls, losses included.</footer>
+<footer>KnxwledgeBot · Paper only · price-blind shadow variant (evidence restarts) · v1.4.1 direction model frozen · No guaranteed calls, losses included.</footer>
 <nav id="tabs" aria-label="KnxwledgeBot tabs">
- <button data-tab="call" aria-label="Call tab" class="on" aria-current="page"><span class="ic">◆</span>Call</button>
- <button data-tab="record" aria-label="Record tab"><span class="ic">▤</span>Record</button>
- <button data-tab="chart" aria-label="Chart tab"><span class="ic">∿</span>Chart</button>
- <button data-tab="more" aria-label="More tab"><span class="ic">•••</span>More</button>
+ <button type="button" data-tab="call" aria-label="Call tab" class="on" aria-current="page"><span class="ic">◆</span>Call</button>
+ <button type="button" data-tab="record" aria-label="Record tab"><span class="ic">▤</span>Record</button>
+ <button type="button" data-tab="chart" aria-label="Chart tab"><span class="ic">∿</span>Chart</button>
+ <button type="button" data-tab="more" aria-label="More tab"><span class="ic">•••</span>More</button>
 </nav>
 <script>
 'use strict';
@@ -790,6 +806,12 @@ const $=id=>document.getElementById(id);
 const fmt$=v=>v==null||isNaN(v)?'—':'$'+Number(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 const PROXY='https://prophet-kalshi-proxy.marquezmcd1.workers.dev';
 const dispName=n=>({'Kalshi book':'Market book','Kalshi taker flow':'Market taker flow'}[n]||n); // display rename only; frozen model labels unchanged
+/* KnxwledgeBot-only shadow variant (display/decision layer, outside the
+   frozen PIN->PROXY parity region): price is ignored for the decision.
+   Always PAPER TRADE the signaled direction; ask/max shown as info only.
+   Evidence restarts for this variant. Prophet untouched. */
+const kbDecision=side=>'PAPER TRADE '+side+' (hypothetical only)';
+const kbNum=(v,d)=>v==null||isNaN(v)?'—':Number(v).toFixed(d==null?1:d);
 async function jget(url,opts){
  // Native shell only: WebView origin differs from Pages origin; native HTTP
  // has no CORS check. Web path unchanged (isNative false -> fetch).
@@ -1000,12 +1022,12 @@ async function pollRecord(){try{
  S.liveRecord=d;S.liveRecordT=Date.now();
 }catch(e){/* keep last good; label stays honest in renderRecord */}
  renderRecord();}
-function rows(el,pairs){el.innerHTML=pairs.map(p=>'<div class="row"><span>'+esc(p[0])+'</span><b>'+esc(p[1])+'</b></div>').join('');}
+function rows(el,pairs){el.innerHTML=pairs.map(p=>'<div class="row"><span>'+esc(p[0])+'</span><b>'+esc(p[1]==null||p[1]===''?'—':p[1])+'</b></div>').join('');}
 function renderRecord(){const d=S.liveRecord;if(!d)return;const r=d.record,b=d.five_dollar_book||{},db=d.disciplined_book||{};
  const recent=r.recent_results||[];
  const money=v=>v==null||isNaN(v)?'—':(Number(v)<0?'−$':'$')+Math.abs(Number(v)).toFixed(2);
- $('recHead').textContent=r.right+'R / '+r.wrong+'W · '+r.win_pct+'%';
- $('recStripTxt').textContent='🧠 '+r.right+'R / '+r.wrong+'W · '+r.win_pct+'% · 🔥 '+(r.current_streak||0)+' straight';
+ $('recHead').textContent=(r.right??'—')+'R / '+(r.wrong??'—')+'W · '+(r.win_pct??'—')+'%';
+ $('recStripTxt').textContent='🧠 '+(r.right??'—')+'R / '+(r.wrong??'—')+'W · '+(r.win_pct??'—')+'% · 🔥 '+(r.current_streak||0)+' straight';
  $('recDots').setAttribute('aria-label','Neuron streak: last '+recent.length+' graded, '
   +recent.filter(x=>x!=='L').length+' right, '+recent.filter(x=>x==='L').length+' wrong, oldest to newest');
  $('recSub').textContent='Evidence '+r.evidence_windows+' graded windows · Brier '+(r.brier!=null?r.brier:'—')+' · live · updated '+new Date(S.liveRecordT).toLocaleTimeString();
@@ -1015,7 +1037,7 @@ function renderRecord(){const d=S.liveRecord;if(!d)return;const r=d.record,b=d.f
  rows($('recMini'),[['$5 book (paper)',(b.wins||0)+'W–'+(b.losses||0)+'L · '+money(b.pnl_usd)],
   ['Previous window',r.previous_window||'—']]);
  // Full: paper/shadow detail incl. Brier/ECE, then settled ledger rows.
- rows($('paperRows'),[['$5 book',b.wins+'W–'+b.losses+'L'],
+ rows($('paperRows'),[['$5 book',(b.wins||0)+'W–'+(b.losses||0)+'L'],
   ['Settled trades',b.settled_trades!=null?b.settled_trades:'—'],
   ['Win rate',b.win_rate_pct!=null?b.win_rate_pct+'%':'—'],
   ['P&L (paper)',money(b.pnl_usd)],['ROI on spent',b.roi_on_spent_pct!=null?b.roi_on_spent_pct+'%':'—'],
@@ -1042,20 +1064,20 @@ function renderRecord(){const d=S.liveRecord;if(!d)return;const r=d.record,b=d.f
     +(i===0?' (most recent)':'')+'</span><b class="'+(x==='L'?'down':'up')+'">'
     +(x==='L'?'L — wrong':'W — right')+'</b></div>').join('')
   +'<p class="note">Settled-window ledger is append-only and graded on official settlement. Missed / not-called windows are labeled, never hidden or backfilled. Older rows show result only — the public feed does not carry their window times, so none are guessed.</p>';
- $('shadowNote').textContent='Ledger Brier '+(r.brier!=null?r.brier:'—')+' over '+r.evidence_windows+' graded windows. Shadow: not promoted.';
+ $('shadowNote').textContent='Ledger Brier '+(r.brier!=null?r.brier:'—')+' over '+(r.evidence_windows??'—')+' graded windows (Prophet ledger). Price-blind shadow variant: evidence restarts; not promoted.';
 }
 function oneThing(r,market,mins,stale,ctx){
  if(stale)return 'Stale feed — the call on screen may not match the market. Wait for fresh data.';
  const rev=S.lastReversal;
  if(rev&&rev.strength==='confirmed')return 'Confirmed reversal advisory against the original call — original is not rewritten, but risk is real.';
  if(r.flip.flip_risk_pct>=45)return 'Flip risk '+r.flip.flip_risk_pct.toFixed(1)+'% — this is close to a coin flip; distance can vanish in one candle.';
- const ask=r.prediction.direction==='UP'?market.yes_ask:market.no_ask;
- if(r.three_jobs.max_entry_cents!=null&&ask*100>r.three_jobs.max_entry_cents)
-  return 'Price, not direction: ask '+(ask*100).toFixed(1)+'¢ beats max '+r.three_jobs.max_entry_cents.toFixed(1)+'¢. Right side, wrong price = no trade.';
- if(ctx.live.regime.label==='spike')return 'Volatility spike regime — distance from target means less and late flips are likelier.';
+ if(ctx.live&&ctx.live.regime&&ctx.live.regime.label==='spike')return 'Volatility spike regime — distance from target means less and late flips are likelier.';
  if(mins<=1)return 'Final minute: settlement is the average of this minute, not the last traded price.';
- if(r.prediction.confidence_pct<55)return 'Chop / coin-flip window — flat signals, no edge to force. NO TRADE is a valid answer.';
- return 'Watch flip risk ('+r.flip.flip_risk_pct.toFixed(1)+'%) and whether ask stays at or below max '+((r.three_jobs.max_entry_cents||0).toFixed(1))+'¢.';}
+ if(r.prediction.confidence_pct<55)return 'Chop / coin-flip window — flat signals. This price-blind variant still paper-trades the direction; treat the lean as weak.';
+ const ask=r.prediction.direction==='UP'?market.yes_ask:market.no_ask;
+ return 'Watch flip risk ('+r.flip.flip_risk_pct.toFixed(1)+'%). Ask '+(ask*100).toFixed(1)+'¢ vs max '
+  +(r.three_jobs.max_entry_cents==null?'—':r.three_jobs.max_entry_cents.toFixed(1)+'¢')
+  +' is information only — price is ignored for this variant\u2019s decision.';}
 function recordReading(m,r,market,mins){
  const ticker=m.ticker,elapsed=15-mins;
  S.readings[ticker]=S.readings[ticker]||[];
@@ -1228,16 +1250,17 @@ function render(){
  $('narr').textContent='BTC is '+fmt$(Math.abs(dist))+' '+(dist>=0?'above':'below')+' the target with '+mins.toFixed(1)
   +' minutes left. The live read leans '+side+' '+p.confidence_pct.toFixed(1)+'% (flip risk '
   +r.flip.flip_risk_pct.toFixed(1)+'%, '+r.flip.flip_risk_label+'). '
-  +(jobs.final_recommendation==='NO TRADE'
-    ?'No clean edge yet — the price is not worth paying, so this stays no trade.'
-    :'Price and edge pass the gates — paper trade only.');
- $('decPill').textContent=jobs.final_recommendation;
- $('decPill').className='tagpill'+(jobs.final_recommendation.startsWith('PAPER')?' paper':'');
- $('edgePill').textContent=jobs.final_recommendation==='NO TRADE'?'No clean edge yet':'Edge after fees passes';
- $('donot').textContent=maxC==null?'':Math.round(askC)+'¢ versus a '+Math.round(maxC)+'¢ max.'
-  +(askC>maxC?' Do not pay it.':' Within max.');
+  +'Price-blind shadow variant: always PAPER TRADE '+side+' on paper — price is ignored for the decision.';
+ const decision=kbDecision(side);
+ $('decPill').textContent=decision;
+ $('decPill').className='tagpill paper';
+ $('decPill').setAttribute('aria-label','Decision: '+decision+'. Price ignored for decision.');
+ $('edgePill').textContent='Price ignored for decision · shadow variant';
+ $('donot').textContent='Ask '+askC.toFixed(1)+'¢ vs max '+(maxC==null?'—':maxC.toFixed(1)+'¢')
+  +' — information only, price ignored for decision.';
  $('barU').style.width=p.up_pct+'%';$('barD').style.width=p.down_pct+'%';
- $('labU').textContent='UP '+p.up_pct.toFixed(1)+'%';$('labD').textContent='DOWN '+p.down_pct.toFixed(1)+'%';
+ $('labU').textContent=p.up_pct>=22?'UP '+p.up_pct.toFixed(1)+'%':p.up_pct>=12?p.up_pct.toFixed(0)+'%':'';
+ $('labD').textContent=p.down_pct>=22?'DOWN '+p.down_pct.toFixed(1)+'%':p.down_pct>=12?p.down_pct.toFixed(0)+'%':'';
  $('probBar').setAttribute('aria-label','Probability UP '+p.up_pct.toFixed(1)+'%, DOWN '+p.down_pct.toFixed(1)+'%, signaled '+side);
  const flipPct=r.flip.flip_risk_pct;
  $('thinkFill').style.width=clamp(flipPct,0,100)+'%';
@@ -1250,23 +1273,23 @@ function render(){
  else setMood('thinking','thinking — '+side+' '+p.confidence_pct.toFixed(1)+'%');
  const hr=session.hour_up_rate!=null?(session.hour_up_rate*100).toFixed(1):null;
  $('sessV').textContent=hr!=null?hr+'% up this hour':'—';
- $('sessS').textContent=session.weekday_name+' '+session.session+' ('+session.day_type+') · session up '
+ $('sessS').textContent=(session.weekday_name||'—')+' '+(session.session||'—')+' ('+(session.day_type||'—')+') · session up '
   +(session.session_up_rate!=null?(session.session_up_rate*100).toFixed(1)+'%':'—')
   +' · n='+(session.n_hour||'—')+' historical windows · context only, capped nudge';
  $('coinflip').textContent=p.confidence_pct<55?'Coin-flip territory. A lean near 50% is not a prophecy.':'';
  $('tNow').textContent=side+' '+p.confidence_pct.toFixed(1)+'%';
  $('tNowS').textContent='grade '+r.signal_strength.grade+' · flip '+r.flip.flip_risk_pct.toFixed(1)+'%';
- $('tDec').textContent=jobs.final_recommendation;
- $('tDec').className='v '+(jobs.final_recommendation.startsWith('PAPER')?'up':'amber');
- $('tDecS').textContent=askC.toFixed(1)+'¢ vs '+(maxC==null?'—':maxC.toFixed(1)+'¢');
+ $('tDec').textContent=decision;
+ $('tDec').className='v up';
+ $('tDecS').textContent='ask '+askC.toFixed(1)+'¢ vs max '+(maxC==null?'—':maxC.toFixed(1)+'¢')+' · info only';
  const chartInd=r.disagreement.indicators.filter(i=>/EMA|VWAP|MACD|RSI/.test(i.name));
  rows($('evRows'),[
   ['Grade',r.signal_strength.grade+' · '+r.signal_strength.label+' · '+r.signal_strength.score+'/100'],
   ['Flip risk',r.flip.flip_risk_pct.toFixed(1)+'% '+r.flip.flip_risk_label],
-  ['Buyers vs sellers',flow.label+' ('+(flow.score>=0?'+':'')+Number(flow.score).toFixed(2)+') · in the call'],
+  ['Buyers vs sellers',(flow.label||'balanced buyers/sellers')+' ('+((flow.score||0)>=0?'+':'')+Number(flow.score||0).toFixed(2)+') · in the call'],
   ['Charts',chartInd.length?chartInd.map(i=>i.name.split(' ')[0]+' '+i.signal).join(', '):'loading'],
   ['Index used',fmt$(effSpot)+(S.blend?' · blend of '+S.blend.n_inliers+' venues (BRTI approx)':' · Coinbase only')+' · print '+fmt$(S.spot)],
-  ['Ask vs max',askC.toFixed(1)+'¢ vs '+(maxC==null?'—':maxC.toFixed(1)+'¢')+(maxC!=null&&askC>maxC?' · do not pay':'')],
+  ['Ask vs max (info only)',askC.toFixed(1)+'¢ vs '+(maxC==null?'—':maxC.toFixed(1)+'¢')+' · price ignored for decision'],
   ['EV after fees',jobs.ev_at_ask_cents==null?'—':(jobs.ev_at_ask_cents>=0?'+':'')+jobs.ev_at_ask_cents.toFixed(1)+'¢ · margin '+jobs.safety_margin_cents.toFixed(1)+'¢'],
   ['Feeds','market '+(ages.market==null?'—':ages.market.toFixed(0)+'s')+' · spot '+(ages.spot==null?'—':ages.spot.toFixed(0)+'s')+' · flow '+(ages.flow==null?'—':ages.flow.toFixed(0)+'s')]]
    .concat(document.body.classList.contains('full')?[
@@ -1296,8 +1319,8 @@ function render(){
   ['Flip needs',fmt$(Math.abs(dist))+' '+(dist>=0?'down':'up'),'in '+mins.toFixed(1)+' min']
  ].map(t=>'<div class="tile"><div class="k">'+esc(t[0].toUpperCase())+'</div><div class="v">'+esc(t[1])+'</div><div class="s">'+esc(t[2])+'</div></div>').join('');
  rows($('riskRows'),[
-  ['Max worth paying',maxC==null?'—':maxC.toFixed(1)+'¢'+(askC>maxC?' · ask is above it':' · ask within it')],
-  ['EV at the ask',jobs.ev_at_ask_cents==null?'—':(jobs.ev_at_ask_cents>=0?'+':'')+jobs.ev_at_ask_cents.toFixed(1)+'¢ per contract'],
+  ['Max worth paying (info only)',maxC==null?'—':maxC.toFixed(1)+'¢'+(askC>maxC?' · ask above it':' · ask within it')+' · ignored for decision'],
+  ['EV at the ask (info only)',jobs.ev_at_ask_cents==null?'—':(jobs.ev_at_ask_cents>=0?'+':'')+jobs.ev_at_ask_cents.toFixed(1)+'¢ per contract · ignored for decision'],
   ['Flip risk',r.flip.flip_risk_pct.toFixed(1)+'% '+r.flip.flip_risk_label]]);
  $('oneThing').textContent=oneThing(r,market,mins,stale,ctx);
  $('engines').innerHTML=[
@@ -1306,7 +1329,8 @@ function render(){
   ['Flow',flow.label,'score '+Number(flow.score).toFixed(2)],
   ['Agreement',r.disagreement.agreement_score.toFixed(2),'weighted indicators']
  ].map(t=>'<div class="tile"><div class="k">'+esc(t[0].toUpperCase())+'</div><div class="v">'+esc(t[1])+'</div><div class="s">'+esc(t[2])+'</div></div>').join('');
- $('why').innerHTML=jobs.checks.map(c=>(c.passed?'✅ ':'❌ ')+esc(c.check)+' — '+esc(c.value)).join('<br>')
+ $('why').innerHTML='<b>Price-blind variant:</b> decision is always '+esc(decision)+'. Original gates below are information only and do not change it.<br>'
+  +jobs.checks.map(c=>(c.passed?'✅ ':'❌ ')+esc(c.check)+' — '+esc(c.value)).join('<br>')
   +(r.data_quality.issues.length?'<br>❌ data quality — '+esc(r.data_quality.issues.join('; ')):'');
  const inds=r.disagreement.indicators;
  const nSup=inds.filter(i=>i.relation==='supporting').length,
@@ -1330,8 +1354,8 @@ function render(){
   +'<br>Neutral: '+esc(r.disagreement.neutral.map(dispName).join(', ')||'none')+'</p>';
  $('desk').textContent=$('narr').textContent;
  rows($('deskRows'),[
-  ['Regime',ctx.live.regime.label||'—'],
-  ['Decision',jobs.final_recommendation],
+  ['Regime',(ctx.live&&ctx.live.regime&&ctx.live.regime.label)||'—'],
+  ['Decision (price-blind)',decision+' · ask/max info only'],
   ['Watch',oneThing(r,market,mins,stale,ctx)]]);
  // Full desk detail: feeds, blend, flow, reversal, evidence — rendered values only.
  const revD=S.lastReversal;
@@ -1342,13 +1366,13 @@ function render(){
   ['Feeds','market '+(ages.market==null?'—':ages.market.toFixed(0)+'s')+' · spot '+(ages.spot==null?'—':ages.spot.toFixed(0)+'s')+' · flow '+(ages.flow==null?'—':ages.flow.toFixed(0)+'s')+(stale?' · STALE':'')],
   ['Buyers vs sellers',flow.label+' (score '+Number(flow.score).toFixed(2)+')'],
   ['Grade / flip',r.signal_strength.grade+' · '+r.signal_strength.score+'/100 · flip '+r.flip.flip_risk_pct.toFixed(1)+'% '+r.flip.flip_risk_label],
-  ['Ask vs max',askC.toFixed(1)+'¢ vs '+(maxC==null?'—':maxC.toFixed(1)+'¢')],
+  ['Ask vs max (info only)',askC.toFixed(1)+'¢ vs '+(maxC==null?'—':maxC.toFixed(1)+'¢')+' · price ignored for decision'],
   ['Reversal advisory',revD&&revD.strength&&revD.strength!=='none'?revD.strength+' · '+revD.original_call+' → '+revD.reversal_side+' '+revD.reversal_prob_pct+'%':'none this window'],
   ['Evidence',r.signal_strength.evidence_n+' graded windows'],
   ['Data quality',r.data_quality.ok?'ok':r.data_quality.issues.join('; ')]]);
  const agg=flow.aggregated_spot;
- $('tape').textContent=agg?'Buy '+agg.buy_volume_btc.toFixed(3)+' BTC ('+agg.buy_trades+') · Sell '
-  +agg.sell_volume_btc.toFixed(3)+' BTC ('+agg.sell_trades+') · imbalance '+agg.imbalance.toFixed(3)
+ $('tape').textContent=agg?'Buy '+kbNum(agg.buy_volume_btc,3)+' BTC ('+(agg.buy_trades??'—')+') · Sell '
+  +kbNum(agg.sell_volume_btc,3)+' BTC ('+(agg.sell_trades??'—')+') · imbalance '+kbNum(agg.imbalance,3)
   +' · venues: '+(agg.exchanges||[]).join(', '):'Tape unavailable right now.';
  // Condensed Chart glance + Full ticker/tape detail.
  rows($('chartMini'),[
@@ -1365,10 +1389,10 @@ function render(){
   ['Time left',leftTxt],
   ['Feed ages','market '+(ages.market==null?'—':ages.market.toFixed(0)+'s')+' · spot '+(ages.spot==null?'—':ages.spot.toFixed(0)+'s')]]);
  rows($('tapeRows'),agg?[
-  ['Buy volume (5m)',agg.buy_volume_btc.toFixed(3)+' BTC · '+agg.buy_trades+' trades'],
-  ['Sell volume (5m)',agg.sell_volume_btc.toFixed(3)+' BTC · '+agg.sell_trades+' trades'],
-  ['Delta',agg.delta_btc.toFixed(3)+' BTC'],
-  ['Imbalance 5m / 1m',agg.imbalance.toFixed(3)+' / '+agg.imbalance_1m.toFixed(3)],
+  ['Buy volume (5m)',kbNum(agg.buy_volume_btc,3)+' BTC · '+(agg.buy_trades??'—')+' trades'],
+  ['Sell volume (5m)',kbNum(agg.sell_volume_btc,3)+' BTC · '+(agg.sell_trades??'—')+' trades'],
+  ['Delta',kbNum(agg.delta_btc,3)+' BTC'],
+  ['Imbalance 5m / 1m',kbNum(agg.imbalance,3)+' / '+kbNum(agg.imbalance_1m,3)],
   ['Largest trade',agg.largest_trade_btc!=null?agg.largest_trade_btc.toFixed(3)+' BTC '+agg.largest_trade_side+' · '+agg.largest_trade_exchange:'—'],
   ['Per-venue imbalance',Object.entries(agg.per_exchange_imbalance||{}).map(([k,v])=>k+' '+v).join(' · ')||'—'],
   ['Book imbalance',S.kalshiFlow&&S.kalshiFlow.book_imbalance!=null?S.kalshiFlow.book_imbalance:'—'],
@@ -1390,7 +1414,7 @@ function setDensity(full){document.body.classList.toggle('full',full);
 $('segC').onclick=()=>setDensity(false);$('segF').onclick=()=>setDensity(true);
 try{if(localStorage.getItem('kbDensity')==='full')setDensity(true);}catch(e){}
 document.querySelectorAll('#tf button').forEach(b=>b.onclick=()=>{
- document.querySelectorAll('#tf button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('#tf button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b));});
  S.tf=b.dataset.tf;
  $('tfNote').textContent=S.tf==='1s'?'1s view is device-sampled live; no backfilled 1s history exists to show.'
   :'Panels are device-sampled from live feeds; no backfilled history is invented.';
