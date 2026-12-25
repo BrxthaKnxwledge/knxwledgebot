@@ -1,615 +1,183 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#050208">
-<script>/* theme bootstrap: stored choice before paint; default dark brand */
-try{var t=localStorage.getItem('prophet.theme')||'dark';
-var light=t==='light'||(t==='auto'&&matchMedia('(prefers-color-scheme: light)').matches);
-document.documentElement.setAttribute('data-theme',light?'light':'dark');}catch(e){}</script>
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Prophet">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>KnxwledgeBot — BTC 15-Minute Analyzer</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;800&family=Chakra+Petch:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:wght@400;700&display=swap" rel="stylesheet">
-<style>:root{--bg:#050208;--acc:#7c3aed;--up:#2ee6a8;--down:#ff7d8f;--warn:#f6c453;--txt:#f3efff;--mut:#bdb0dc;--line:rgba(167,139,250,.35);--card:rgba(29,15,61,.72)}
-*{box-sizing:border-box}html,body{overflow-x:hidden;max-width:100%}
-body{margin:0 auto;max-width:980px;color:var(--txt);font-family:Archivo,-apple-system,system-ui,sans-serif;padding:calc(14px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));background:radial-gradient(700px 420px at 80% -5%,rgba(124,58,237,.4),transparent 60%),radial-gradient(500px 300px at 10% 30%,rgba(76,29,149,.35),transparent 60%),var(--bg)}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(1px 1px at 12% 22%,#fff8,transparent),radial-gradient(1px 1px at 68% 12%,#fff6,transparent),radial-gradient(1.5px 1.5px at 84% 38%,#fff7,transparent),radial-gradient(1px 1px at 34% 64%,#fff5,transparent),radial-gradient(1px 1px at 52% 84%,#fff6,transparent),radial-gradient(1px 1px at 92% 72%,#fff5,transparent)}
-h1{font-family:'Chakra Petch',Archivo,sans-serif;letter-spacing:3px;font-size:clamp(30px,8vw,46px);margin:4px 0;color:#e9d5ff;text-shadow:0 0 24px rgba(124,58,237,.9),0 0 4px rgba(216,180,254,.8)}
-h2{font-family:'Chakra Petch',sans-serif;letter-spacing:1.5px;font-size:16px;color:#d8b4fe;margin:0 0 8px}h3{font-size:13px;color:#d8b4fe;margin:10px 0 4px}
-.sub{color:var(--mut);font-size:12px;line-height:1.5}.mut{color:var(--mut)}.small{font-size:12.5px;line-height:1.6}
-.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
-.paperBanner{background:rgba(246,196,83,.14);border:1px solid var(--warn);color:#fde68a;border-radius:12px;padding:9px 12px;font-weight:800;letter-spacing:1px;font-size:12px;margin:10px 0}
-.density{display:flex;gap:8px;margin:12px 0}.density button{flex:1;padding:11px 4px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--mut);font-weight:800;font-size:13px}
-.density button.on{background:var(--acc);color:#fff;box-shadow:0 0 18px rgba(124,58,237,.7)}
-.card{background:linear-gradient(160deg,rgba(45,20,90,.75),var(--card));border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 0 24px rgba(124,58,237,.22),0 16px 40px rgba(0,0,0,.5);backdrop-filter:blur(8px)}
-body[data-mode="quick"] .d-more,body[data-mode="quick"] .d-full,body[data-mode="more"] .d-full{display:none!important}
-.livePill{display:inline-block;border:1px solid rgba(46,230,168,.6);color:var(--up);border-radius:999px;padding:2px 10px;font-size:11px;font-weight:800;letter-spacing:1.2px}
-.liveDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 10px var(--up);margin-right:5px;animation:pulse 1.6s infinite}.liveDot.stale,.liveDot.delayed{background:var(--warn);box-shadow:0 0 10px var(--warn)}.liveDot.wait{background:var(--mut);box-shadow:none;animation:none}@keyframes pulse{50%{opacity:.35}}@media (prefers-reduced-motion: reduce){.liveDot{animation:none}}
-.spDecision{font-family:'Chakra Petch',sans-serif;font-size:clamp(38px,11vw,64px);font-weight:800;letter-spacing:2px;line-height:1.05}
-.spDecision.paper{color:var(--up);text-shadow:0 0 26px rgba(46,230,168,.55)}.spDecision.notrade{color:var(--warn);text-shadow:0 0 26px rgba(246,196,83,.45)}
-.decision{font-weight:800;letter-spacing:1px}.paper{color:var(--up)}.notrade{color:var(--warn)}
-.heroCall{font-size:22px;font-weight:800}.dirUp{color:var(--up)}.dirDown{color:var(--down)}
-.big{font-size:26px;font-weight:800}.row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:14px}.row b{text-align:right;overflow-wrap:anywhere}
-.tag{display:inline-block;border:1px solid var(--line);color:#d8b4fe;border-radius:999px;padding:1px 8px;font-size:11px;margin:2px}
-.pill{display:inline-block;border-radius:999px;padding:4px 12px;font-weight:800;font-size:12px;letter-spacing:1px}
-.goodPill{background:rgba(46,230,168,.16);border:1px solid var(--up);color:var(--up)}.warnPill{background:rgba(246,196,83,.14);border:1px solid var(--warn);color:var(--warn)}
-.ball{width:128px;height:128px;margin:12px auto;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,rgba(216,180,254,.85),rgba(124,58,237,.75) 42%,rgba(20,5,45,.95) 78%);box-shadow:0 0 44px rgba(124,58,237,.85),inset 0 0 30px rgba(0,0,0,.6);font-family:'Chakra Petch',sans-serif}
-.ball .arr{font-size:34px;line-height:1}.ball .pct{font-size:24px;font-weight:800}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.tile{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;min-width:0}
-.tile .lab{font-size:10px;letter-spacing:1.2px;color:var(--mut)}.tile .val{font-size:26px;font-weight:800}
-.probbar{display:flex;height:14px;border-radius:999px;overflow:hidden;border:1px solid var(--line);margin:10px 0 4px}.probbar i{display:block;height:100%}.probbar .up{background:var(--up)}.probbar .dn{background:var(--down)}
-.priceBar{position:relative;height:22px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:rgba(0,0,0,.4);margin:8px 0 4px}
-#spGreenZone{position:absolute;left:0;top:0;bottom:0;background:rgba(46,230,168,.4);width:0%}
-#spHatch{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(246,196,83,.35) 0 6px,transparent 6px 12px)}
-.mark{position:absolute;top:0;bottom:0;width:3px;background:#fff}#spAskMark{background:var(--warn)}
-.gauge{position:relative;height:14px;background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:6px 0}
-.gauge i{display:block;height:100%;width:0%}.gauge .tick{position:absolute;top:0;bottom:0;width:2px;background:#fff}
-#spConfBar{background:linear-gradient(90deg,var(--acc),#d8b4fe)}#spFlipBar{background:linear-gradient(90deg,var(--warn),var(--down))}
-.bsbar{display:flex;height:16px;border-radius:999px;overflow:hidden;border:1px solid var(--line)}#spBuyBar{background:var(--up)}#spSellBar{background:var(--down)}
-.bar{height:10px;background:rgba(0,0,0,.4);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#d8b4fe)}
-.warnbox{border:1px solid rgba(246,196,83,.55);color:#fde68a;border-radius:14px;padding:10px;font-size:13px;margin:8px 0;background:rgba(246,196,83,.07)}
-.badbox{border:1px solid rgba(255,125,143,.6);color:#fecdd3;border-radius:14px;padding:10px;font-size:13px;margin:8px 0;background:rgba(255,125,143,.08)}
-.waitbox{background:rgba(124,58,237,.12);border:1px dashed rgba(167,139,250,.6);border-radius:14px;padding:10px;margin:10px 0}
-.good{color:var(--up)}.bad{color:var(--down)}.warn{color:var(--warn)}
-canvas{width:100%;max-width:100%;height:180px;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:14px}.spark{height:56px}.contract{height:130px}
-button.act{background:rgba(0,0,0,.3);color:var(--txt);border:1px solid var(--acc);border-radius:10px;padding:9px 13px;margin:4px 4px 4px 0;font-weight:700}
-.stickyNav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:8px 0;background:rgba(5,2,8,.88);backdrop-filter:blur(12px)}
-.stickyNav a{color:var(--mut);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:11px;font-weight:800;letter-spacing:1px;white-space:nowrap}
-.check{white-space:pre-line;font-size:13px;line-height:1.65}.grey{opacity:.45}
-.winBar{height:8px;background:rgba(0,0,0,.4);border-radius:999px;overflow:hidden;border:1px solid var(--line)}.winBar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--up),var(--acc))}
-.callRow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
-.wlBadge{font-size:10px;font-weight:800;border-radius:999px;padding:2px 8px;border:1px solid var(--line)}.wlBadge.win{color:var(--up)}.wlBadge.loss{color:var(--down)}.wlBadge.pend{color:var(--warn)}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:4px 2px;border-bottom:1px solid var(--line);text-align:left}
-@media(min-width:760px){.cols{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;align-items:start}.tiles4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}}
-
-/* UI polish 2026-12-25 (suggestions 1-10): color discipline — green/red
-   only direction+money, violet brand, amber warnings only. */
-:root{--good:var(--up);--bad:var(--down)}
-.livePill{border-color:rgba(167,139,250,.6);color:#d8b4fe}
-.liveDot{background:var(--acc);box-shadow:0 0 10px var(--acc)}
-.liveDot.stale{background:var(--warn);box-shadow:0 0 10px var(--warn)}
-.winBar i{background:linear-gradient(90deg,var(--acc),#d8b4fe)}
-/* 1+2. Compact header row; sign-in pill lives in-flow, never overlays */
-.headRow{display:flex;align-items:center;gap:10px;min-width:0}
-.headMark{font-size:30px;flex:none;line-height:1}
-.headTitles{flex:1;min-width:0}
-.headTitles h1{font-size:clamp(24px,6.5vw,38px);margin:0;overflow-wrap:anywhere}
-#authSlot{flex:none}
-.paperBanner{padding:7px 10px;font-size:11px;margin:8px 0}
-.density{margin:9px 0}.density button{padding:9px 4px}
-#freshness{font-size:11px}
-/* 1. One-thumb Quick hero: verdict/direction/prob/flip above the fold */
-#quickCard{padding:14px;margin:10px 0}
-.heroGrid{display:flex;gap:12px;align-items:center;min-width:0}
-.heroMain{flex:1;min-width:0}
-.plainVerdict{font-family:'Chakra Petch',Archivo,sans-serif;font-size:clamp(23px,6vw,32px);font-weight:800;line-height:1.15;margin:2px 0}
-.plainVerdict.paper{color:var(--up)}.plainVerdict.notrade{color:var(--warn)}
-.spDecision{font-size:clamp(26px,7.5vw,40px)}
-#spDir{font-size:20px}
-.ballWrap{flex:none;text-align:center}
-.ballRing{position:relative;width:118px;height:118px;margin:0 auto}
-.ballRing svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-.ballRing .track{fill:none;stroke:rgba(167,139,250,.22);stroke-width:5}
-.ballRing .arc{fill:none;stroke:var(--acc);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .9s linear}
-.ball{width:96px;height:96px;margin:11px auto}
-.ball .arr{font-size:26px}.ball .pct{font-size:20px}
-#ringLeft{font-size:11px;color:var(--mut);margin-top:3px;font-family:'IBM Plex Mono',monospace}
-.tiles{margin:8px 0}.tile{padding:9px}.tile .val{font-size:22px}
-.smallNums{font-size:12.5px;color:var(--mut)}
-#fxRow{margin:8px 0}
-#fxToggle{background:rgba(0,0,0,.3);color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:12px;font-weight:800}
-#fxToggle.on{color:#fff;border-color:var(--acc);background:rgba(124,58,237,.35)}
-/* 5. Sticky public record in More/Full */
-.stickyRecord{display:none}
-body[data-mode="more"] .stickyRecord,body[data-mode="full"] .stickyRecord{display:flex;position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:20;gap:8px;align-items:center;background:rgba(13,6,32,.92);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:12px;backdrop-filter:blur(12px);margin:8px 0}
-.stickyRecord span{color:#d8b4fe;font-weight:800;flex:none}
-.stickyRecord b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-body[data-mode="full"] .stickyNav{top:calc(48px + env(safe-area-inset-top))}
-/* 7. Free blurred-live teaser: skeleton shapes only, zero live values */
-.blurTeaser{position:relative;border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;overflow:hidden;background:rgba(0,0,0,.3)}
-.blurShapes{filter:blur(7px);opacity:.75;pointer-events:none;user-select:none}
-.blurShapes i{display:block;height:16px;border-radius:8px;background:linear-gradient(90deg,rgba(124,58,237,.85),rgba(216,180,254,.5));margin:9px 0}
-.blurShapes i:nth-child(1){width:62%;height:30px}
-.blurShapes i:nth-child(2){width:84%}
-.blurShapes i:nth-child(3){width:47%}
-.blurLock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;padding:10px;background:rgba(5,2,8,.28)}
-.blurLock b{font-size:16px;color:#fff}
-.blurLock span{font-size:12px;color:#d8b4fe}
-/* 10. Full collapsible sections (phone); wide screens always open */
-.secHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.secToggle{flex:none;background:rgba(0,0,0,.3);color:#d8b4fe;border:1px solid var(--line);border-radius:999px;width:34px;height:30px;font-size:15px;font-weight:800}
-@media(max-width:759px){.fullSecBody.collapsed{display:none}}
-@media(min-width:760px){.secToggle{display:none}}
-/* overflow safety */
-canvas,svg,img{max-width:100%}
-.row b{min-width:0}
-.tiles{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-/* 9. Landscape command center */
-@media(min-width:760px) and (orientation:landscape){
- body{max-width:1180px}
- .heroGrid{gap:20px}
- .ballRing{width:138px;height:138px}.ball{width:114px;height:114px;margin:12px auto}
- body[data-mode="more"] .d-more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
- body[data-mode="more"] .d-more .card{margin:0}
- body[data-mode="full"] .d-full{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
- body[data-mode="full"] .d-full .stickyNav,body[data-mode="full"] .d-full .secHead,body[data-mode="full"] .d-full .fullSecBody{grid-column:1/-1}
- .fullSecBody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
- .fullSecBody .card{margin:0}
- .fullSecBody .cols{grid-column:1/-1}
-}
-/* Grok features 2026-12-25 (items 1-8, display-only) */
-body{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
-.gfEdge{font-weight:800;font-size:14px;margin:6px 0;overflow-wrap:anywhere}
-.gfPrintAge{display:inline-flex;align-items:center;gap:1px;border:1px solid rgba(167,139,250,.6);color:#d8b4fe;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:800;letter-spacing:.6px;margin-left:6px;vertical-align:middle}
-.gfPrintAge.stale{border-color:var(--warn);color:var(--warn)}
-.gfPrintAge.wait{color:var(--mut);border-color:var(--line)}
-.gfRR{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:10px 0}
-.gfRR .tile .val{font-size:clamp(19px,5.5vw,27px);overflow-wrap:anywhere}
-.gfDistGauge{position:relative;height:16px;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:linear-gradient(90deg,rgba(255,125,143,.35),rgba(0,0,0,.35) 50%,rgba(46,230,168,.35));margin:8px 0 4px}
-.gfDistGauge .center{position:absolute;left:calc(50% - 1px);top:0;bottom:0;width:2px;background:#fff}
-#gfDistMarker{position:absolute;left:calc(50% - 2px);top:0;bottom:0;width:4px;background:#d8b4fe;transition:left .6s ease}
-.gfAgreeBar{height:10px;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:rgba(0,0,0,.4);margin:6px 0}
-.gfAgreeBar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#d8b4fe)}
-#gfBottomNav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:9000;display:flex;gap:2px;max-width:calc(100vw - 16px);background:rgba(19,8,42,.92);border:1px solid rgba(167,139,250,.5);border-radius:999px;padding:6px;backdrop-filter:blur(14px);box-shadow:0 12px 36px rgba(0,0,0,.55)}
-#gfBottomNav button{flex:1;min-width:0;background:transparent;border:none;color:var(--mut);border-radius:999px;padding:8px 10px;font-size:12px;font-weight:800;font-family:inherit;white-space:nowrap;cursor:pointer}
-#gfBottomNav button.on{background:var(--acc);color:#fff;box-shadow:0 0 16px rgba(124,58,237,.7)}
-@media(max-width:380px){#gfBottomNav button{padding:8px 6px;font-size:11px}}
-
-/* Grok text style + crystal ball 2026-12-25 (display-only) */
-h1,.headTitles h1{font-family:'Cormorant Garamond','Playfair Display',Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:.14em;color:#f3e9d2;text-shadow:0 0 22px rgba(124,58,237,.55),0 1px 0 rgba(0,0,0,.6)}
-h2{font-family:'Cormorant Garamond','Playfair Display',Georgia,serif;font-weight:600;font-size:20px;letter-spacing:.07em;color:#efe3cb}
-h3{font-family:'Cormorant Garamond',Georgia,serif;font-size:16px;letter-spacing:.05em;color:#e9dcc0}
-.plainVerdict{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;letter-spacing:.02em;font-size:clamp(27px,7vw,38px)}
-.tagline{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:17px;letter-spacing:.04em;color:#e9dcc0;margin:2px 0 4px}
-.headMark{width:56px;height:56px;flex:none}
-.headMark img{width:56px;height:56px;object-fit:cover;border-radius:16px;display:block;box-shadow:0 0 18px rgba(124,58,237,.55)}
-footer.sub{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:15px;color:#e9dcc0}
-/* Header black-band fix 2026-12-25: body::before is position:fixed with no
-   z-index, so it paints above in-flow header content (iOS compositing with
-   backdrop-filter cards can render that layer as a black band). Pin the
-   starfield behind everything and give the header its own stacking context
-   with explicit visible colors/sizes. */
-body::before{z-index:0}
-header{position:relative;z-index:2;display:block;visibility:visible;opacity:1;background:linear-gradient(165deg,rgba(58,34,105,.55),rgba(13,6,32,.35));border:1px solid rgba(167,139,250,.28);border-radius:18px;padding:14px 14px 10px;margin-bottom:4px}
-.headRow{display:flex;align-items:center;gap:12px;min-height:56px}
-.headMark{width:56px;height:56px;flex:0 0 56px}
-.headMark img{width:56px;height:56px;object-fit:cover;border-radius:16px;display:block;opacity:1;visibility:visible}
-.headTitles{flex:1 1 auto;min-width:0}
-.headTitles h1{display:block;font-family:'Cormorant Garamond','Playfair Display',Georgia,serif;font-size:clamp(26px,7vw,40px);font-weight:600;letter-spacing:.14em;line-height:1.05;color:#f3e9d2;margin:0;opacity:1;visibility:visible}
-.headTitles .sub{display:block;color:#cdbcf2;font-size:10.5px;letter-spacing:2px;margin-top:3px;opacity:1}
-.tagline{display:block;color:#e9dcc0;opacity:1;visibility:visible;margin:8px 0 2px}
-.paperBanner{display:block;background:rgba(246,196,83,.16);border:1px solid #f6c453;color:#fde68a;opacity:1;visibility:visible}
-#authSlot{flex:0 0 auto}
-.stickyRecord{z-index:15}
-.card,.density,#freshness{position:relative;z-index:1}
-/* Grok chart section 2026-12-25 (display-only): cyan price line on dark
-   purple grid, RSI/MACD panels, compact tape. Free = blurred skeleton. */
-.gcTiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
-.gcTiles .tile .val{font-size:clamp(14px,4vw,19px);overflow-wrap:anywhere}
-@media(max-width:520px){.gcTiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.gcWrap{position:relative;min-width:0}
-.gcWrap canvas{display:block;width:100%;max-width:100%;background:rgba(13,6,32,.55)}
-#gcPrice{height:220px}#gcRsi,#gcMacd{height:96px;margin-top:8px}
-.gcPanelHead{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:10px 0 4px;min-width:0}
-.gcPanelHead h3{margin:0}.gcPanelHead b{font-family:'IBM Plex Mono',monospace;font-size:13px;text-align:right;overflow-wrap:anywhere}
-.gcTapeBar{display:flex;height:12px;border-radius:999px;overflow:hidden;border:1px solid var(--line);margin:6px 0}
-.gcTapeBar i{display:block;height:100%}#gcTapeBuy{background:var(--up);width:50%}#gcTapeSell{background:var(--down);flex:1}
-.gcWrap.gcLocked .gcPanels{filter:blur(7px);opacity:.7;pointer-events:none;user-select:none}
-.gcLock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;padding:10px;background:rgba(5,2,8,.28);border-radius:14px}
-.gcLock b{font-size:16px;color:#fff}.gcLock span{font-size:12px;color:#d8b4fe}
-
-/* More section matched to owner Space video 2026-12-25 (layout/density only,
-   current serif/violet style kept). Numbered panels, dense 3-col tiles,
-   amber warning strip, decision ball right, split/price bars. */
-.mlHead{display:flex;justify-content:space-between;gap:10px;align-items:baseline;min-width:0}
-.mlHead h2{margin:0}.mlHead .sub{text-align:right;overflow-wrap:anywhere}
-.mlWarnStrip{border:1px solid rgba(246,196,83,.65);background:rgba(246,196,83,.10);color:#fde68a;border-radius:12px;padding:9px 11px;font-size:12.5px;font-weight:700;margin:8px 0;overflow-wrap:anywhere}
-.mlFresh{font-size:12px;line-height:1.55;color:var(--mut);overflow-wrap:anywhere}
-.mlLiveRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
-.mlDecisionGrid{display:flex;gap:12px;align-items:flex-start;min-width:0}
-.mlDecisionMain{flex:1;min-width:0}
-.mlVerdict{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:clamp(38px,11vw,58px);line-height:1;letter-spacing:.03em;color:var(--warn)}
-.mlVerdict.paper{color:var(--up)}
-.mlLean{font-weight:800;font-size:clamp(15px,4.5vw,19px);margin:5px 0;overflow-wrap:anywhere}
-.mlBall{flex:none;width:92px;text-align:center}
-.mlBall .mlBallImg{position:relative;width:92px;height:92px}
-.mlBall img{width:92px;height:92px;object-fit:cover;border-radius:50%;display:block;box-shadow:0 0 28px rgba(124,58,237,.75)}
-.mlBallPct{position:absolute;inset:auto 0 8px 0;font-weight:800;font-size:17px;color:#fff;text-shadow:0 1px 8px #000}
-.mlSplit{display:flex;height:13px;border-radius:999px;overflow:hidden;border:1px solid var(--line);margin:9px 0 5px}
-.mlSplit i{display:block;height:100%}.mlSplit .up{background:var(--up)}.mlSplit .dn{background:var(--down)}
-.mlPriceBar{position:relative;height:20px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:rgba(0,0,0,.4);margin:7px 0 4px}
-.mlPriceBar .gz{position:absolute;left:0;top:0;bottom:0;background:rgba(46,230,168,.38);width:0%}
-.mlPriceBar .hz{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(246,196,83,.35) 0 6px,transparent 6px 12px)}
-.mlPriceBar .mk{position:absolute;top:0;bottom:0;width:3px;background:#fff}.mlPriceBar .mk.ask{background:var(--warn)}
-.mlScale{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;color:var(--mut);font-family:'IBM Plex Mono',monospace}
-.mlTiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
-.mlTiles3 .tile{padding:10px 7px;text-align:left}
-.mlTiles3 .tile .val{font-size:clamp(14px,4.2vw,19px);overflow-wrap:anywhere;line-height:1.2}
-.mlTiles3 .tile .note{font-size:11px;color:var(--mut);line-height:1.45;margin-top:3px;overflow-wrap:anywhere}
-@media(max-width:380px){.mlTiles3{grid-template-columns:repeat(2,minmax(0,1fr))}.mlBall,.mlBall .mlBallImg,.mlBall img{width:74px;height:74px}}
-.mlTickerTop{display:flex;justify-content:space-between;gap:10px;align-items:baseline;min-width:0}
-.mlTickerSpot{font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:clamp(20px,6vw,28px);color:#efe3cb;text-align:right;overflow-wrap:anywhere}
-.mlTapeBar{display:flex;height:13px;border-radius:999px;overflow:hidden;border:1px solid var(--line);margin:8px 0}
-.mlTapeBar i{display:block;height:100%}.mlTapeBar .buy{background:var(--up)}.mlTapeBar .sell{background:var(--down);flex:1}
-.mlChips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.mlChip{border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:700;color:var(--mut);overflow-wrap:anywhere}
-.mlChip.done{color:var(--up);border-color:rgba(46,230,168,.55)}
-.mlChip.missed{color:var(--warn);border-color:rgba(246,196,83,.6)}
-.d-more .card{padding:15px}
-.d-more h2{font-size:19px;letter-spacing:.09em;text-transform:uppercase}
-/* Live Tape Space-video features 2026-12-25 */
-.ltPills{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.ltPill{padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--mut);font-weight:800;font-size:12px}.ltPill.on{background:var(--acc);color:#fff}
-.ltGroup{margin:10px 0}.ltGroupHead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
-.ltBadge{font-size:11px;font-weight:800;letter-spacing:.04em;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:rgba(124,58,237,.25);color:#e9d5ff;white-space:nowrap}
-.ltRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:5px 8px;border-radius:8px;margin:3px 0;font-size:13px;min-width:0}
-.ltRow.ltBuy{background:rgba(46,230,168,.10);color:#a7f3d0}.ltRow.ltSell{background:rgba(255,125,143,.10);color:#fecdd3}
-.ltSide{font-weight:900;white-space:nowrap}.ltBuy .ltSide{color:var(--up)}.ltSell .ltSide{color:var(--down)}
-
-/* UI upgrades 2026-12-25 (8 approved, display-only): streak/sparkline,
-   flip pulse, price labels, share card, light theme. Dark = brand default. */
-#themeToggle{background:rgba(0,0,0,.3);color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer}
-.themeRow{display:flex;justify-content:flex-end;margin:6px 0 0}
-#streakFlame{font-weight:800;color:var(--warn);font-size:15px;margin:8px 0 4px}
-#recordSpark{display:flex;flex-wrap:wrap;gap:3px;margin:4px 0}
-#recordSpark i{width:9px;height:9px;border-radius:50%;flex:none}
-#recordSpark i.w{background:var(--up);box-shadow:0 0 5px rgba(46,230,168,.7)}
-#recordSpark i.l{background:var(--down);opacity:.75}
-.priceLabels{position:relative;height:18px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--mut)}
-.priceLabels span{position:absolute;transform:translateX(-50%);white-space:nowrap}
-#priceAskLab{color:var(--warn);font-weight:800}#priceAskLab.over{color:var(--down)}
-@keyframes flipPulse{0%,100%{box-shadow:0 0 0 rgba(255,125,143,0)}50%{box-shadow:0 0 26px rgba(255,125,143,.75)}}
-#spReversalAlert.flipPulse{animation:flipPulse 1.2s ease-in-out infinite;border-color:var(--down);font-weight:800}
-#quickCard.flipPulseCard{border-color:rgba(255,125,143,.8)}
-@keyframes ringUrgent{50%{filter:drop-shadow(0 0 12px rgba(246,196,83,.9))}}
-.ballRing.ringUrgent{animation:ringUrgent 1s ease-in-out infinite}
-@media (prefers-reduced-motion: reduce){#spReversalAlert.flipPulse,.ballRing.ringUrgent{animation:none}}
-html[data-theme="light"]{--bg:#f4eefc;--txt:#241243;--mut:#5b4a86;--line:rgba(124,58,237,.35);--card:rgba(255,255,255,.82);--up:#047857;--down:#be123c;--warn:#b45309}
-html[data-theme="light"] body{background:radial-gradient(700px 420px at 80% -5%,rgba(124,58,237,.18),transparent 60%),var(--bg);color:var(--txt)}
-html[data-theme="light"] body::before{display:none}
-html[data-theme="light"] header{background:linear-gradient(165deg,rgba(216,180,254,.5),rgba(255,255,255,.65))}
-html[data-theme="light"] h1,html[data-theme="light"] .headTitles h1{color:#3b1470;text-shadow:none}
-html[data-theme="light"] h2,html[data-theme="light"] h3{color:#4c1d95}
-html[data-theme="light"] .card{background:linear-gradient(160deg,rgba(237,233,254,.9),rgba(255,255,255,.85));box-shadow:0 10px 28px rgba(76,29,149,.16)}
-html[data-theme="light"] .tile,html[data-theme="light"] .gauge,html[data-theme="light"] .priceBar,html[data-theme="light"] .mlPriceBar,html[data-theme="light"] canvas{background:rgba(124,58,237,.07)}
-html[data-theme="light"] .tagline,html[data-theme="light"] footer.sub{color:#4c1d95}
-html[data-theme="light"] .headTitles .sub{color:#5b4a86}
-html[data-theme="light"] .density button,html[data-theme="light"] button.act,html[data-theme="light"] #themeToggle,html[data-theme="light"] #fxToggle{background:rgba(255,255,255,.7);color:#4c1d95}
-html[data-theme="light"] .density button.on{background:var(--acc);color:#fff}
-html[data-theme="light"] .stickyRecord,html[data-theme="light"] #gfBottomNav{background:rgba(255,255,255,.92)}
-html[data-theme="light"] .paperBanner{color:#92400e}
-html[data-theme="light"] .mlVerdict{color:var(--warn)}html[data-theme="light"] .mlVerdict.paper{color:var(--up)}
-html[data-theme="light"] .mlTickerSpot{color:#3b1470}
-#ptr{position:fixed;top:-64px;left:50%;transform:translateX(-50%);z-index:999;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.92);border:1px solid rgba(2,132,199,.45);display:flex;align-items:center;justify-content:center;pointer-events:none;transition:top .18s ease;box-shadow:0 6px 24px rgba(2,132,199,.35)}
-#ptr img{width:36px;height:36px;border-radius:50%}
-#ptr.spin img{animation:ptrspin .7s linear infinite}
-@keyframes ptrspin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion: reduce){#ptr.spin img{animation:none}}
-</style><link rel="stylesheet" href="knxwledgebot.css"></head><body data-mode="quick"><div id="ptr" aria-hidden="true"><img src="brain.png" alt=""></div>
+<meta name="theme-color" content="#87ceeb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="brain.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KnxwledgeBot">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--sky:#87ceeb;--skydeep:#0284c7;--brain:#f9a8c9;--coral:#ff8a7a;--peach:#ffc4a3;--deeppink:#d6336c;--ink:#17324a;--mut:#47657d;--up:#059669;--down:#e11d48;--amber:#f59e0b;--amberink:#92400e}
+body{margin:0;font-family:-apple-system,Inter,system-ui,sans-serif;color:var(--ink);
+background:linear-gradient(180deg,#6ec6ee 0,#87ceeb 220px,#e0f2fe 60%,#f0f9ff 100%);min-height:100vh;padding-bottom:110px}
+.serif{font-family:Georgia,'Playfair Display','Times New Roman',serif}
+#ptr{position:fixed;top:-60px;left:50%;transform:translateX(-50%);z-index:60;background:#fff;border-radius:999px;
+padding:8px 16px 8px 8px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 24px rgba(2,80,120,.25);font-weight:700;font-size:14px;transition:top .15s}
+#ptr img{width:34px;height:34px;border-radius:50%}
+header{position:relative;background:linear-gradient(135deg,#38bdf8 0%,#87ceeb 38%,#f9a8c9 78%,#ff8a7a 100%);
+padding:26px 20px 64px;color:#fff;overflow:hidden}
+header::after{content:'';position:absolute;left:-20%;right:-20%;bottom:-58px;height:110px;background:#e0f2fe;border-radius:50%}
+.hrow{display:flex;gap:14px;align-items:center;position:relative;z-index:2}
+.hrow img{width:74px;height:74px;border-radius:20px;background:#fff;box-shadow:0 10px 24px rgba(0,60,100,.3)}
+h1{margin:0;font-size:40px;line-height:1;text-shadow:0 2px 14px rgba(0,60,100,.35)}
+.tag{color:#fff;opacity:.95;margin-top:6px;font-size:15px}
+.disc{position:relative;z-index:2;margin-top:14px;font-size:14px;font-weight:600;color:#07304d;background:rgba(255,255,255,.55);
+display:inline-block;padding:6px 12px;border-radius:999px}
+.livebar{position:relative;z-index:3;margin:-34px 16px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;background:#07304d;color:#fff;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:800}
+.dot{width:9px;height:9px;border-radius:50%;background:#35d07f;animation:pulse 1.4s infinite}
+.dot.wait{background:var(--amber)}.dot.delayed{background:var(--coral)}
+@keyframes pulse{50%{opacity:.35}}
+.winpill{background:#fff;color:var(--ink);box-shadow:0 6px 18px rgba(2,80,120,.18)}
+.seg{margin:14px 16px 4px;background:#07304d;border-radius:999px;padding:4px;display:flex}
+.seg button{flex:1;border:0;background:transparent;color:#bae6fd;font-weight:800;font-size:16px;padding:11px;border-radius:999px;cursor:pointer}
+.seg button.on{background:linear-gradient(90deg,var(--deeppink),var(--coral));color:#fff}
+main{padding:12px 16px}
+section.tab{display:none}section.tab.on{display:block}
+.card{background:#fff;border-radius:26px;padding:20px;margin:14px 0;box-shadow:0 12px 30px rgba(2,80,120,.14);border:1px solid rgba(255,255,255,.8)}
+.card h2{margin:0 0 10px;font-size:24px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--skydeep);font-weight:800}
+.heroCall{font-size:56px;line-height:1.02;margin:8px 0}
+.heroCall .up{color:var(--up)}.heroCall .down{color:var(--down)}
+.narr{font-size:17px;line-height:1.45}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tagpill{border:2px solid var(--amber);color:var(--amberink);border-radius:999px;padding:6px 13px;font-weight:800;background:#fffbeb}
+.tagpill.paper{border-color:var(--up);color:var(--up);background:#ecfdf5}
+.tagpill.edge{border-color:#bae6fd;color:var(--skydeep);background:#f0f9ff}
+.donot{color:var(--amberink);font-weight:800;font-size:17px}
+.probbar{height:20px;border-radius:999px;overflow:hidden;display:flex;background:#ffe4e6;margin-top:14px}
+.probbar .u{background:var(--up);transition:width .6s}.probbar .d{background:var(--down);transition:width .6s}
+.problab{display:flex;justify-content:space-between;font-weight:800;margin-top:6px}
+.coinflip{color:var(--amberink);font-weight:700;margin-top:8px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.tile{background:#f0f9ff;border:1px solid #bae6fd;border-radius:16px;padding:12px;min-width:0}
+.tile .k{font-size:11px;letter-spacing:.12em;color:var(--mut);font-weight:800}
+.tile .v{font-size:19px;font-weight:900;margin:4px 0;overflow-wrap:anywhere}
+.tile .s{font-size:13px;color:var(--mut)}
+.row{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid #e0f2fe;font-size:15px}
+.row b{text-align:right;overflow-wrap:anywhere}
+.row span{color:var(--mut)}
+.note{font-size:13px;color:var(--mut);line-height:1.45;margin-top:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{font-size:34px;font-weight:900}
+.up{color:var(--up)}.down{color:var(--down)}.amber{color:var(--amberink)}
+nav{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;
+background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-radius:30px;display:flex;
+box-shadow:0 16px 40px rgba(2,80,120,.3);padding:8px}
+nav button{flex:1;border:0;background:transparent;font-size:13px;font-weight:700;color:var(--mut);padding:8px 2px;border-radius:22px;cursor:pointer}
+nav button .ic{display:block;font-size:20px;line-height:1.1}
+nav button.on{color:#fff;background:linear-gradient(135deg,var(--deeppink),var(--coral))}
+.tf{display:flex;gap:8px;margin:10px 0}.tf button{border:2px solid #bae6fd;background:#fff;border-radius:999px;padding:7px 16px;font-weight:800;color:var(--skydeep);cursor:pointer}
+.tf button.on{background:var(--deeppink);border-color:var(--deeppink);color:#fff}
+canvas.chart{width:100%;height:150px;background:#f8fdff;border:1px solid #e0f2fe;border-radius:16px}
+.plab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:800;margin:14px 0 6px}
+.dots{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+.dots i{width:13px;height:13px;border-radius:50%;background:var(--up)}.dots i.l{background:var(--down)}
+.btn{border:0;border-radius:999px;padding:11px 18px;font-weight:800;background:var(--skydeep);color:#fff;cursor:pointer;margin-right:8px}
+.btn.ghost{background:#fff;color:var(--down);border:2px solid #fecdd3}
+.fullonly{display:none}body.full .fullonly{display:block}
+.grey{opacity:.55}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 20px}
+@media(max-width:420px){.heroCall{font-size:46px}h1{font-size:34px}.tiles{grid-template-columns:1fr 1fr 1fr}.tile .v{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}.probbar .u,.probbar .d{transition:none}}
+</style></head><body>
+<div id="ptr"><img src="brain.png" alt="">Pull to refresh</div>
 <header>
-<div class="headRow"><div class="headMark"><img src="ball.png" alt="The Prophet crystal ball"></div>
-<div class="headTitles"><h1>THE PROPHET</h1>
-<div class="sub" style="letter-spacing:2px">BTC 15-MINUTE ANALYZER</div></div>
-<div id="authSlot"></div></div>
-<div class="tagline">Earning the name — one graded call at a time.</div>
-<div class="paperBanner">⚠ PAPER MODE — paper only · no orders · no real-money trading · no guaranteed calls</div>
-<div class="density" role="tablist" aria-label="Density">
- <button id="viewQuick" class="on">⚡ Quick Call</button><button id="viewMore">▦ More</button><button id="viewFull">☰ Full</button>
-</div>
-<div class="themeRow"><button id="themeToggle" aria-label="Theme: dark. Tap to change.">☾ Dark</button></div>
-<div class="sub" id="freshness">Loading feeds…</div>
+ <div class="hrow"><img src="brain.png" alt="KnxwledgeBot brain mascot">
+  <div><h1 class="serif">KnxwledgeBot</h1><div class="tag">Thinking hard, one graded call at a time.</div></div></div>
+ <div class="disc">Paper only. Right side, right price, or no trade. Pull down to refresh.</div>
 </header>
-<div class="stickyRecord"><span>✦ Record</span><b id="stickyRecordVal">snapshot loading…</b></div>
-
-<!-- QUICK CALL -->
-<div class="card" id="quickCard">
- <div class="sub"><span class="livePill" id="autoLive"><span class="liveDot wait" aria-hidden="true"></span>WAITING</span>
-  <span class="gfPrintAge wait" id="gfPrintAge"><span class="liveDot wait" aria-hidden="true"></span>WAITING · updated —</span> <span id="windowLabel">window not loaded yet</span> · closes in <b id="leftLabel">—</b></div>
- <div class="sub" id="lastPrint"><span class="liveDot wait" aria-hidden="true"></span>WAITING · updated — · waiting for the live feed.</div>
- <div id="delayedPanel" style="display:none;border:1px solid #4c2a85;border-radius:16px;padding:14px;margin:10px 0;background:rgba(124,58,237,.10)">
-  <div class="sub">DELAYED CALL · FREE TIER · HISTORY, NOT LIVE</div>
-  <div class="big" id="delayedPrev" style="font-size:20px">Previous graded window loading…</div>
-  <div class="small mut">Free shows the previous settled window and the full public record. The live call — probabilities, grade, flip risk, max price — is Prophet Pro.</div>
-  <div class="blurTeaser" aria-hidden="true"><div class="blurShapes"><i></i><i></i><i></i></div>
-   <div class="blurLock"><b>🔒 Live now for Pro</b><span>direction · probability · flip risk · max price</span></div></div>
-  <button class="act" id="delayedUpsell">🔮 Start 7-day free trial — see the live call</button>
-  <div class="small mut">Then $25/month, cancel anytime. Have a promo code? Open Pro and tap “Have a promo code?”</div>
- </div>
- <div class="liveOnly">
-  <div class="waitbox small" id="waitingState"><b>Waiting for the live feed.</b> No call until market + spot land — dashes mean “not in yet,” never a guess.</div>
-  <div class="heroGrid"><div class="heroMain">
-   <div class="plainVerdict notrade" id="plainVerdict">Waiting for the live feed.</div>
-   <div class="spDecision notrade" id="spDecision">WAITING</div>
-   <div class="big" id="spDir">—</div>
-   <div class="small" id="spReason">Waiting for the live feed.</div>
-   <div class="sub"><span id="spGrade">Grade —</span> · <span id="spGradeN">n=— graded</span></div>
-   <div class="gfEdge" id="gfEdge">Edge vs market: —</div>
-  </div>
-  <div class="ballWrap"><div class="ballRing">
-   <svg width="118" height="118" viewBox="0 0 118 118" aria-hidden="true"><circle class="track" cx="59" cy="59" r="54"/><circle class="arc" id="ringArcHero" cx="59" cy="59" r="54"/></svg>
-   <div class="ball"><div class="arr" id="spBallArrow">?</div><div class="pct" id="spBallPct">—</div></div>
-  </div><div id="ringLeft">— left in window</div></div></div>
-  <div id="fxRow" style="display:none"><button id="fxToggle" aria-pressed="false">🔕 Buzz + sound: OFF</button>
-   <span class="small mut"> on each new window call (Pro)</span></div>
-  <div class="badbox" id="spReversalAlert" style="display:none"></div>
+<div class="livebar">
+ <span class="pill"><span class="dot wait" id="liveDot"></span><span id="liveTxt">WAITING</span></span>
+ <span class="pill winpill" id="winTxt">— · print —</span>
+</div>
+<div class="seg" role="tablist"><button id="segC" class="on">Condensed</button><button id="segF">Full</button></div>
+<main>
+<section class="tab on" id="tab-call">
+ <div class="card" id="heroCard">
+  <div class="eyebrow" id="eyebrow">QUICK CALL · — LEFT · AUTO</div>
+  <div class="heroCall serif" id="heroCall">Signaled —.</div>
+  <p class="narr" id="narr">Waiting for the live feed. No call is shown until market + spot land — nothing is guessed.</p>
+  <div class="pills"><span class="tagpill" id="decPill">WAITING</span><span class="tagpill edge" id="edgePill">no clean edge yet</span></div>
+  <div class="donot" id="donot"></div>
+  <div class="probbar"><div class="u" id="barU" style="width:50%"></div><div class="d" id="barD" style="width:50%"></div></div>
+  <div class="problab"><span class="up" id="labU">UP —%</span><span class="down" id="labD">DOWN —%</span></div>
+  <div class="coinflip" id="coinflip"></div>
   <div class="tiles">
-   <div class="tile"><div class="lab">UP</div><div class="val good" id="probUpLab">UP —</div></div>
-   <div class="tile"><div class="lab">DOWN</div><div class="val bad" id="probDownLab">DOWN —</div></div>
+   <div class="tile"><div class="k">SIGNALED</div><div class="v" id="tSig">pending</div><div class="s">minute-1 original</div></div>
+   <div class="tile"><div class="k">NOW</div><div class="v" id="tNow">—</div><div class="s" id="tNowS">grade — · flip —</div></div>
+   <div class="tile"><div class="k">DECISION</div><div class="v amber" id="tDec">—</div><div class="s" id="tDecS">— vs —</div></div>
   </div>
-  <div class="probbar"><i class="up" id="probUpBar" style="width:50%"></i><i class="dn" id="probDownBar" style="width:50%"></i></div>
-  <div id="coinflip" class="warn small"></div>
-  <div class="row smallNums"><span id="spCost">Costs — · worth paying —</span><span class="pill warnPill" id="spPricePill">—</span></div>
-  <div class="priceBar"><div id="spGreenZone"></div><div id="spHatch"></div><div class="mark" id="spMaxMark"></div><div class="mark" id="spAskMark"></div></div>
-  <div class="sub mono" id="spBarLab">MAX — · ASK — · need ≥5¢ edge after fees</div>
-  <div class="priceLabels" aria-hidden="true"><span id="priceMaxLab">MAX —</span><span id="priceAskLab">ASK —</span></div>
-  <div class="gfRR">
-   <div class="tile"><div class="lab">MAX WORTH PAYING</div><div class="val" id="gfRrMax">—</div></div>
-   <div class="tile"><div class="lab">EV AT ASK</div><div class="val" id="gfRrEv">—</div></div>
-  </div>
-  <div class="row smallNums"><span>Risk / reward</span><span id="gfRrAsk">—</span></div>
-  <h3>Distance to target</h3>
-  <div class="gfDistGauge"><div class="center"></div><div id="gfDistMarker"></div></div>
-  <div class="row small"><span class="bad">below</span><b id="gfDistLab">—</b><span class="good">above</span></div>
-  <div class="small mut" id="gfFlipLab">—</div>
-  <div class="small mut" id="spTapeLine">Tape: —</div>
-  <h3>Confidence <span class="mut" id="spConfVal">—</span></h3>
-  <div class="gauge"><i id="spConfBar"></i><div class="tick" style="left:65%"></div></div>
-  <h3>Flip risk <span class="mut" id="spFlipVal">—</span></h3>
-  <div class="gauge"><i id="spFlipBar"></i><div class="tick" style="left:35%"></div></div>
-  <div class="row"><span>Model P(UP)</span><b id="spModelP">—</b></div>
-  <div class="row"><span>Market-implied P(UP)</span><b id="spImpliedP">—</b></div>
-  <div class="row"><span>Prophet-blended P(UP)</span><b id="spBlendedP">—</b></div>
-  <div class="small mut" id="spTouch">Touch odds: —</div>
-  <div class="small mut" id="spAgreement">Agreement —</div>
-  <h3>Buyers vs sellers</h3>
-  <div class="bsbar"><i id="spBuyBar" style="width:50%"></i><i id="spSellBar" style="width:50%"></i></div>
-  <div class="row small"><span class="good" id="spBuyLab">Buyers —</span><span class="bad" id="spSellLab">Sellers —</span></div>
-  <div class="row"><span>Spot vs target</span><b id="estimate">—</b></div>
-  <div class="row"><span>Yes / No odds</span><b><span class="good" id="centUp">—</span> / <span class="bad" id="centDown">—</span></b></div>
-  <div class="small mut">Estimate is a BRTI approximation, never grading. Settlement = official CF Benchmarks settlement.</div>
+  <div id="evRows"></div>
+  <p class="note" id="sleepNote">This phone may sleep. A window that was not on screen is marked not called. The settlement still shows in the record.</p>
+  <p class="note" id="missNote"></p>
+  <p class="note" id="shadowNote">Shadow book: not promoted. It must beat the ledger on identical windows before it can move the call.</p>
  </div>
- <div class="row"><span>Record</span><b id="spRecordStrip">snapshot loading…</b></div>
- <div class="row"><span>$5 book (paper)</span><b id="topBook5">snapshot loading…</b></div>
- <div class="row"><span>Lifetime record</span><b id="topRecord">—</b></div>
- <div class="row"><span>Record freshness</span><b id="recordFresh">snapshot loading…</b></div>
- <div id="streakFlame">🔥 Streak loads with the live record feed…</div>
- <div id="recordSpark" aria-label="Last 50 graded windows, right or wrong"></div>
- <div class="sub" id="recordSparkLab">Last 50 graded windows load with the live record.</div>
- <button class="act" id="shareCardBtn">⤴ Share record card</button>
- <button class="act" data-goto="full">Why? Show the checks, charts &amp; ledger → Full</button>
-</div>
-
-<!-- MORE -->
-<div class="d-more">
- <div class="card"><h2>⚠ Warnings &amp; freshness</h2>
-  <div class="mlWarnStrip liveOnly" id="mlMissed">Checkpoint status loading…</div>
-  <div id="staleAlarm"></div>
-  <div class="mlFresh liveOnly" id="mlFresh">Freshness loading…</div>
-  <div class="small" id="feedStatus">Feeds: —</div>
-  <div class="small mut">What does the model believe, how strong is the evidence, is the price worth acting on — answered below, in that order. Stale &gt;10s greys the call. Silence is not safety; a missing feed is not a signal. Missed checkpoints stay labeled MISSED, never backfilled.</div></div>
- <div class="card liveOnly"><div class="mlHead"><h2>1 · Decision — final · paper only</h2><span class="sub" id="mlCloses">closes —</span></div>
-  <div class="mlLiveRow"><span class="livePill">● LIVE</span><span class="sub" id="mlLiveMeta">model snapshot loading…</span></div>
-  <div class="mlDecisionGrid"><div class="mlDecisionMain">
-   <div class="mlVerdict" id="mlVerdict">—</div>
-   <div class="mlLean" id="mlLean">LEAN —</div>
-   <div class="sub" id="mlGradeLine">Grade —</div>
-   <div class="small" id="mlLiveLean">Live lean loading…</div>
-  </div><div class="mlBall"><div class="mlBallImg"><img src="ball.png" alt="The Prophet crystal ball"><div class="mlBallPct" id="mlBallPct">—</div></div><div class="sub" id="mlBallLab">lean</div></div></div>
-  <div class="mlSplit"><i class="up" id="mlSplitUp" style="width:50%"></i><i class="dn" id="mlSplitDn" style="width:50%"></i></div>
-  <div class="small" id="readSentence">—</div>
-  <div class="big" id="spDecision2" style="display:none">—</div>
-  <div class="heroCall" id="heroCall" style="display:none">Waiting for the live feed.</div>
-  <div><span class="decision" id="decision">WAITING</span> <span class="tag" id="edgeTag">price discipline on</span></div>
-  <div class="big" id="callLine" style="font-size:18px">—</div>
-  <h3>Price discipline · <span id="mlPriceSide">—</span></h3>
-  <div class="small" id="mlPriceLine">Ask vs max loading…</div>
-  <div class="mlPriceBar"><div class="gz" id="mlGreenZone"></div><div class="hz" id="mlHatch"></div><div class="mk" id="mlMaxMark"></div><div class="mk ask" id="mlAskMark"></div></div>
-  <div class="mlScale"><span>0¢</span><span>acceptable zone</span><span>white = max entry</span><span>hatched = overpay</span><span>100¢</span></div>
-  <div class="sub mono" id="mlPriceLab">MAX — · ASK — · required edge ≥5¢ after fees</div>
-  <details class="small"><summary>How these probabilities work</summary><div class="mut">Frozen v1.4.1 on live price/time/odds/flow — not a new call each tick. Official probabilities, checks and recommendation stay on the snapshot; the live lean can move first. NO TRADE is not no direction: direction and price are different questions.</div></details>
-  <div class="mlTiles3">
-   <div class="tile"><div class="lab">DIRECTIONAL</div><div class="val" id="mlTileDir">—</div><div class="note" id="mlTileDirNote">lean + grade</div></div>
-   <div class="tile"><div class="lab">DATA QUALITY</div><div class="val" id="mlTileData">—</div><div class="note" id="mlTileDataNote">feed freshness</div></div>
-   <div class="tile"><div class="lab">EXECUTION</div><div class="val" id="mlTileExec">—</div><div class="note" id="mlTileExecNote">ask vs max · EV</div></div>
-  </div>
-  <div class="small mut">Grade is evidence strength only — direction, data and execution are three different things, and NO TRADE can come from any of them.</div>
-  <div class="row"><span>Grade (evidence quality)</span><b id="grade">—</b></div>
-  <div class="row"><span>Flip risk</span><b id="flip">—</b></div>
-  <div class="row"><span>Buyers vs sellers</span><b id="flow">—</b></div>
-  <div class="row"><span>Ask vs max</span><b id="askmax">—</b></div>
-  <div class="row"><span>EV after fees</span><b id="ev">—</b></div>
-  <div class="warnbox"><b>One Thing to Watch:</b> <span id="oneThing">—</span></div>
+ <div class="card fullonly"><h2 class="serif">Engines</h2><div class="grid2" id="engines"></div>
+  <div class="plab">Why no trade — failed gates, ranked</div><div id="why" class="note" style="font-size:15px;color:var(--ink)"></div>
+  <div class="plab">Checkpoints</div><div id="cps" class="note" style="font-size:15px;color:var(--ink)"></div>
+  <div class="plab">Reversal advisory</div><div id="rev" class="note" style="font-size:15px;color:var(--ink)">—</div>
+  <div class="plab">Quiet zone</div><div id="quiet" class="note" style="font-size:15px;color:var(--ink)">—</div></div>
+ <div class="card">
+  <div class="eyebrow">CONTRACT PRICE ACTION</div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
+   <div class="big" id="cpa">UP —¢</div><div class="big" id="cpaLeft">— left</div></div>
+  <p class="note" id="depthNote">Depth loading…</p>
+  <div class="grid2" id="contractGrid"></div>
  </div>
- <div class="card liveOnly"><div class="mlTickerTop"><h2>✦ Live Ticker</h2><div class="mlTickerSpot" id="mlTickerSpot">—</div></div>
-  <div class="sub" id="mlTickerMeta">spot vs target · BRTI approximation — not official BRTI</div>
-  <div class="small" id="mlTickerDist">Distance loading…</div>
-  <div class="winBar"><i id="windowProgress"></i></div>
-  <div class="row small mut"><span id="progressElapsed">window progress —</span><span id="progressLeft">— remaining</span></div>
-  <div class="small warn" id="mlFinalNote"></div>
-  <div class="row"><span>BTC est. (BRTI approx)</span><b id="stripSpot">—</b></div>
-  <div class="row"><span>Target (floor_strike)</span><b id="stripTarget">—</b></div>
-  <div class="row"><span>Distance</span><b id="stripDist">—</b></div>
-  <div class="sub"><span id="stripDistNote">vs target</span> · <span id="stripWindow">window —</span> · <span id="stripLeft">—</span> left</div>
-  <h3>Contract price action · Yes / No ask <span class="tag">display-only · zero weight</span></h3>
-  <canvas id="gfContractChart" class="contract" width="700" height="260"></canvas>
-  <div class="row small"><span class="good">— Yes ask</span><b id="gfContractLab">collecting while open…</b><span class="bad">— No ask</span></div>
-  <canvas id="contractChart" class="contract" width="700" height="260"></canvas>
-  <div class="small mut" id="contractNote">Leading-side ask sampled while open — actual market price, not model probability. Amber dashed = max entry. Seeded while open only, never backfilled.</div>
+ <div class="card">
+  <div class="eyebrow">RISK / REWARD</div>
+  <div id="riskRows"></div>
+  <h2 class="serif" style="margin-top:16px">One thing to watch.</h2>
+  <p class="narr" id="oneThing">Waiting for the live feed.</p>
+  <p class="note">Ask above max means do not pay. The max is never lowered to force a trade.</p>
  </div>
- <div class="card liveOnly"><div class="mlHead"><h2>✦ Live Tape · buyers &amp; sellers</h2><span class="tag">display-only · zero weight</span></div>
-  <div class="small" id="mlTapeSummary">Tape loading…</div>
-  <div class="mlTapeBar"><i class="buy" id="mlTapeBuy" style="width:50%"></i><i class="sell" id="mlTapeSell"></i></div>
-  <div class="small" id="mlTapeBig">Biggest trade: collecting…</div>
-  <div class="small mut" id="mlTapeFresh">Freshness: waiting…</div>
-  <div class="ltPills" aria-label="Minimum trade size"><span class="small mut" aria-hidden="true">Min trade size</span><button class="ltPill" data-min="2000">$2K</button><button class="ltPill" data-min="5000">$5K</button><button class="ltPill" data-min="10000">$10K</button><button class="ltPill" data-min="25000">$25K</button><button class="ltPill" data-min="50000">$50K</button><button class="ltPill" data-min="100000">$100K</button></div>
-  <div id="mlTapeRows"></div>
-  <div id="tape" class="small mut">—</div>
-  <div class="small mut">Aggregate of public feeds: Coinbase/Kraken/Bitstamp/Gemini/Binance US spot + OKX/Deribit perps — display-only, zero model weight, not a prediction. A big trade is context, watching is not acting.</div></div>
- <div class="card liveOnly"><h2>2 · Risk &amp; 3 · Market</h2>
-  <div class="mlTiles3">
-   <div class="tile"><div class="lab">SPOT · LIVE</div><div class="val" id="mlRiskSpot">—</div><div class="note">BRTI approx, not official</div></div>
-   <div class="tile"><div class="lab">TARGET</div><div class="val" id="target" style="font-size:16px">—</div><div class="note">official window target</div></div>
-   <div class="tile"><div class="lab">DISTANCE</div><div class="val" id="mlRiskDist">—</div><div class="note">above / below target</div></div>
-   <div class="tile"><div class="lab">TIME LEFT</div><div class="val" id="mlRiskTime">—</div><div class="note" id="mlRiskMinute">minute — of 15</div></div>
-   <div class="tile"><div class="lab">FLIP RISK · LIVE</div><div class="val" id="mlRiskFlip">—</div><div class="note">gate ≤35%</div></div>
-   <div class="tile"><div class="lab">FLOW · LIVE</div><div class="val" id="mlRiskFlow">—</div><div class="note">buyers vs sellers</div></div>
-   <div class="tile"><div class="lab">YES / NO ASK</div><div class="val" id="mlRiskOdds">—</div><div class="note">market odds live</div></div>
-   <div class="tile"><div class="lab">MAX WORTH PAYING</div><div class="val" id="rrMax" style="font-size:16px">—</div><div class="note">never lowered to force a trade</div></div>
-   <div class="tile"><div class="lab">EV AT ASK</div><div class="val" id="rrEv" style="font-size:16px">—</div><div class="note">after fees, per contract</div></div>
-   <div class="tile"><div class="lab">FLIP NEEDS</div><div class="val" id="flipneeds" style="font-size:14px">—</div><div class="note">move to cross target</div></div>
-   <div class="tile"><div class="lab">ASK-GAP CLOCK</div><div class="val" id="askgap" style="font-size:14px">—</div><div class="note">research context, zero weight</div></div>
-   <div class="tile"><div class="lab">REVERSAL</div><div class="val" id="mlRiskReversal">—</div><div class="note">advisory only, never rewrites original</div></div>
-  </div>
-  <div class="row"><span>Distance to target</span><b id="railDistance">—</b></div>
-  <div class="small mut" id="railTarget">target —</div>
-  <div class="small" id="mlModelVsMarket">Model vs market loading…</div>
-  <div class="sub">Ring: <span id="ringTime">—</span> left</div>
-  <svg width="0" height="0" style="position:absolute"><circle id="ringArc" r="42" stroke-dasharray="264"/></svg>
-  <h3>Checkpoint chips</h3><div class="mlChips" id="mlChips"><span class="mlChip">min 1 —</span><span class="mlChip">min 3 —</span><span class="mlChip">min 5 —</span><span class="mlChip">min 7 —</span></div>
-  <div id="signalsList" class="small">Minute 1 / 3 / 5 / 7 while open. Missed = missed.</div>
-  <div class="small mut">Telemetry, book and projected path in Full detail §2. Checkpoints are not independent samples.</div>
+</section>
+<section class="tab" id="tab-record">
+ <div class="card"><h2 class="serif">Record</h2><div id="recHead" class="big">—</div>
+  <p class="note" id="recSub">Loading live record…</p><div class="dots" id="recDots"></div>
+  <p class="note" id="recStreak"></p>
+  <button class="btn" id="btnExport">Export</button><button class="btn ghost" id="btnClear">Clear</button>
+  <button class="btn" id="btnSettled">Settled window</button>
+  <p class="note">Clear only clears this phone's local session notes — the graded ledger is never rewritten.</p></div>
+ <div class="card"><h2 class="serif">Paper book</h2><div id="paperRows"></div></div>
+ <div class="card"><h2 class="serif">Shadow book</h2><div id="shadowRows"></div>
+  <p class="note">Not promoted. A shadow must beat the ledger Brier on identical graded windows, with enough evidence, before it can move the call.</p></div>
+ <div class="card"><h2 class="serif">Settled windows</h2><div id="ledgerRows"><p class="note">Previous window loads with the record feed. Full ledger governs; this phone shows the public summary, losses included.</p></div></div>
+</section>
+<section class="tab" id="tab-2">
+ <div class="card"><h2 class="serif">KnxwledgeBot 2.0</h2>
+  <div class="pills"><span class="tagpill">NOT PROMOTED</span></div>
+  <p class="narr">The next-generation shadow recorder is collecting evidence silently. It makes no live call and moves no probability.</p>
+  <div id="v2Rows"></div>
+  <p class="note">Promotion rule: beat the ledger on identical windows over enough graded evidence, then owner sign-off. No lowered thresholds.</p></div>
+</section>
+<section class="tab" id="tab-chart">
+ <div class="card"><h2 class="serif">Maxi charts</h2>
+  <div class="tf" id="tf"><button data-tf="1s">1s</button><button data-tf="1m" class="on">1m</button><button data-tf="5m">5m</button><button data-tf="15m">15m</button></div>
+  <p class="note" id="tfNote">Panels are device-sampled from live feeds; no backfilled history is invented.</p>
+  <div class="plab">Price · EMA 9/21/50/200 · VWAP · target</div><canvas class="chart" id="chPrice" width="700" height="300"></canvas>
+  <div class="plab">RSI</div><canvas class="chart" id="chRsi" width="700" height="300"></canvas>
+  <div class="plab">MACD</div><canvas class="chart" id="chMacd" width="700" height="300"></canvas>
+  <div class="plab">Buyers vs sellers tape</div><div id="tape" class="note" style="font-size:15px;color:var(--ink)">Loading tape…</div>
  </div>
- <div class="card liveOnly"><h2>4 · Reasoning — why the model believes this</h2>
-  <div id="spReasoning" class="small">—</div>
-  <div class="small mut">Clusters, not indicators — correlated signals counted once. Separate from price: beating the market price is the bar, not just being right.</div>
-  <h3 id="whyTitle">Why</h3><div id="why" class="check"></div></div>
- <div class="card"><div class="mlHead"><h2>5 · Prophecies Fulfilled</h2><span class="sub">historical · settled records don't tick</span></div>
-  <div class="sub" id="snapTime">Snapshot loading…</div>
-  <div class="mlTiles3">
-   <div class="tile"><div class="lab">OVERALL RECORD</div><div class="val" id="recRecord" style="font-size:17px">—</div><div class="note">graded windows, lifetime</div></div>
-   <div class="tile"><div class="lab">$5 BOOK OVERALL</div><div class="val" id="book5" style="font-size:13px">—</div><div class="note">every call, paper</div></div>
-   <div class="tile"><div class="lab">PREDICTION EVIDENCE</div><div class="val" id="recEvidence" style="font-size:15px">—</div><div class="note">distinct graded windows</div></div>
-   <div class="tile"><div class="lab">BRIER / ECE</div><div class="val" id="recBrier" style="font-size:15px">—</div><div class="note">calibration, lower is better</div></div>
-   <div class="tile"><div class="lab">DISCIPLINED</div><div class="val" id="mlDiscBook">—</div><div class="note">gates passed only, paper</div></div>
-   <div class="tile"><div class="lab">SHADOW EV+ BOOK</div><div class="val" id="mlShadowBook">—</div><div class="note">prospective paper research only</div></div>
-   <div class="tile"><div class="lab">PREVIOUS WINDOW</div><div class="val" id="recPrev" style="font-size:12px">—</div><div class="note">official settlement grades</div></div>
-   <div class="tile"><div class="lab">MODEL</div><div class="val" id="mlModelVer">v1.4.1 frozen</div><div class="note">observation phase, no tweaks</div></div>
-   <div class="tile"><div class="lab">RECORD SOURCE</div><div class="val" id="mlRecordSrc" style="font-size:13px">snapshot</div><div class="note">backend ledger governs</div></div>
-  </div>
-  <div class="small mut">Prediction ≠ purchase. Overall record counts every graded window; the $5 book is paper sizing on every call, disciplined is gates-passed only — three separate scoreboards, never blended.</div>
-  <button class="act" data-goto="full">Show full detail — tickers, charts, ledger →</button>
- </div>
-</div>
-
-<!-- FULL -->
-<div class="d-full">
- <nav class="stickyNav"><a href="#sec-live">1 LIVE</a><a href="#sec-market">2 MARKET</a><a href="#sec-record">3 RECORD</a></nav>
-
- <h2 id="sec-live" style="margin-top:14px">1 · LIVE — prediction &amp; checkpoints</h2>
- <div class="cols">
-  <div class="card liveOnly"><h2>Final Recommendation</h2><div class="small" id="spFinalRec">—</div>
-   <div class="row"><span>Signaled (minute-1)</span><b id="cardSignaled">—</b></div>
-   <div class="row"><span>Now</span><b id="cardNow">—</b></div><div class="small mut" id="cardNowNote"></div>
-   <div class="row"><span>Decision</span><b id="cardDecision">—</b></div><div class="small mut" id="cardDecisionNote"></div>
-   <div class="tiles"><div class="tile"><div class="lab">UP / YES</div><div class="val good" id="dualUpProb" style="font-size:18px">—</div><div class="small mut" id="dualUpNote"></div></div>
-   <div class="tile"><div class="lab">DOWN / NO</div><div class="val bad" id="dualDownProb" style="font-size:18px">—</div><div class="small mut" id="dualDownNote"></div></div></div>
-   <span id="dualUp" style="display:none"></span><span id="dualDown" style="display:none"></span>
-   <div class="row"><span>Ask / Fair / Max / EV</span><b><span id="pcAsk">—</span> / <span id="pcFair">—</span> / <span id="pcMax">—</span> / <span id="pcEv">—</span></b></div>
-   <span class="pill warnPill" id="gradedBadge">GRADED · WAITING</span>
-  </div>
-  <div class="card"><h2>$5 Every Trade (paper)</h2><div class="small" id="spBook5Full">—</div>
-   <div class="row"><span>Disciplined book</span><b id="bookDisc">—</b></div>
-   <div class="small mut">Accuracy and purchase profitability are separate scoreboards. Checkpoints are not independent samples.</div></div>
- </div>
- <div class="card liveOnly"><h2>Signal / Confidence · Uncertainty</h2>
-  <div class="small" id="spUncertainty">—</div>
-  <div class="quiet big" id="quietVal">—</div><div class="small mut" id="quietNote"></div>
-  <h3>Three jobs</h3><div class="check" id="spJobsA">A · Predict —</div><div class="check" id="spJobsB">B · Calculate value —</div><div class="check" id="spJobsC">C · Protect bankroll —</div>
-  <h3>Checks PASS / FAIL</h3><div class="check mono" id="spChecks">—</div>
- </div>
- <div class="card liveOnly"><h2>Timeline · checkpoints</h2>
-  <canvas id="spark" class="spark" width="700" height="112"></canvas>
-  <div id="checkpoints" class="small">Minute 1 / 3 / 5 / 7 while open. No backfill.</div>
-  <h3>Early Warnings · Reversal Advisory</h3>
-  <div class="row"><span>State</span><b id="reversal">—</b></div>
-  <div class="small mut" id="reversalNote">Advisory only, never rewrites original. Persistence + independent clusters required. Silence is not safety.</div>
-  <div class="row"><span>Settlement final-60s avg (est.)</span><b id="settleAvg">not in final minute</b></div>
-  <div class="row"><span>Samples</span><b id="settleN">0</b></div>
- </div>
-
- <h2 id="sec-market" style="margin-top:14px">2 · MARKET</h2>
- <div class="card liveOnly"><h2>Live Tickers · Telemetry</h2><div class="small" id="spTelemetry">—</div>
-  <h3>Momentum</h3><div class="small" id="spMomentum">—</div></div>
- <div class="card" id="gcCard"><h2>Chart · BTC vs target <span class="tag">shadow/context · display-only · zero weight</span></h2>
-  <div class="small mut">Context chart — <b>not the source of the call</b>. Spot is a BRTI approximation, never grading; target is the official window strike.</div>
-  <div class="gcTiles">
-   <div class="tile"><div class="lab">BTC SPOT (EST.)</div><div class="val" id="gcSpot">—</div></div>
-   <div class="tile"><div class="lab">TARGET</div><div class="val" id="gcTarget">—</div></div>
-   <div class="tile"><div class="lab">DISTANCE</div><div class="val" id="gcDist">—</div></div>
-   <div class="tile"><div class="lab">FRESHNESS</div><div class="val" id="gcPrintAge"><span class="liveDot wait" aria-hidden="true"></span>WAITING · updated —</div></div>
-  </div>
-  <div class="gcWrap gcLocked" id="gcWrap">
-   <div class="gcPanels">
-    <canvas id="gcPrice" width="700" height="440" aria-label="Live BTC spot chart with target level"></canvas>
-    <div class="gcPanelHead"><h3>RSI 14</h3><b id="gcRsiVal">—</b></div>
-    <canvas id="gcRsi" width="700" height="192" aria-label="RSI panel with 30 and 70 bands"></canvas>
-    <div class="gcPanelHead"><h3>MACD</h3><b id="gcMacdVal">—</b></div>
-    <canvas id="gcMacd" width="700" height="192" aria-label="MACD panel with signal line and histogram"></canvas>
-    <div class="gcTapeBar"><i id="gcTapeBuy"></i><i id="gcTapeSell"></i></div>
-    <div class="small mut" id="gcTapeLab">Tape context loading…</div>
-   </div>
-   <div class="gcLock" id="gcLock"><b>🔒 Live chart for Pro</b><span>BTC vs target · RSI · MACD · tape</span></div>
-  </div>
-  <div class="row small"><span class="mut" id="gcSamples">collecting while open</span><span class="mut">cyan spot · dashed amber target</span></div>
-  <div class="row"><span>BTC spot (Coinbase)</span><b id="spot">—</b></div>
-  <div class="row"><span>EMA 9 / 21 / 200 (15m)</span><b id="emas">—</b></div>
-  <div class="row"><span>RSI 14 (15m)</span><b id="rsi">—</b></div>
-  <div class="small" id="chartRead">—</div>
-  <div class="small mut">MACD signal = EMA9 of device-sampled MACD (display smoothing). EMA and MACD are the same witness (r=0.979), not independent evidence. History is sampled while the app is open — never backfilled.</div>
-  <canvas id="chart" width="700" height="360" style="display:none" aria-hidden="true"></canvas></div>
- <div class="card liveOnly" id="ltCard"><div class="mlHead"><h2>✦ Live Tape · buyers &amp; sellers</h2><span class="tag">display-only · zero weight</span></div>
-  <div class="small" id="ltSummary">Tape loading…</div>
-  <div class="mlTapeBar"><i class="buy" id="ltBuyBar" style="width:50%"></i><i class="sell"></i></div>
-  <div class="small" id="ltBig">Biggest trade: collecting…</div>
-  <div class="small mut" id="ltFresh">Freshness: waiting…</div>
-  <div class="ltPills" aria-label="Minimum trade size"><span class="small mut" aria-hidden="true">Min trade size</span><button class="ltPill" data-min="2000">$2K</button><button class="ltPill" data-min="5000">$5K</button><button class="ltPill" data-min="10000">$10K</button><button class="ltPill" data-min="25000">$25K</button><button class="ltPill" data-min="50000">$50K</button><button class="ltPill" data-min="100000">$100K</button></div>
-  <div id="ltGroups"></div>
-  <div class="small mut">Aggregate of public feeds: Coinbase/Kraken/Bitstamp/Gemini/Binance US spot + OKX/Deribit perps (contract sizes converted to BTC) — display-only, zero weight in frozen v1.4.1, not aggr.trade, not a prediction. A big trade ≠ prediction; watching is not acting. Unavailable venues are labeled, never invented.</div></div>
- <div class="card liveOnly"><h2>Disagreement · indicator contributions</h2><div id="gfAgreementSummary" class="small">Agreement: waiting for the live feed.</div><div id="disagree" class="small">—</div>
-  <div class="small mut">Rows are not independent evidence.</div>
-  <h3>Session</h3><div class="small" id="spSessionLine">—</div><div class="small" id="gfSessionBase">Session base rate: loading embedded history…</div></div>
-
- <h2 id="sec-record" style="margin-top:14px">3 · RECORD</h2>
- <div class="card"><h2>Paper books · calibration · setups</h2>
-  <h3>Shadow looser books <span class="tag">prospective paper research</span></h3><div id="shadow" class="small">—</div>
-  <div class="row"><span>Frozen Brier — the bar</span><b id="gateBrier">—</b></div>
-  <div class="row"><span>Shadow ev_positive</span><b id="gateEv">—</b></div>
-  <div class="row"><span>Checkpoint-calibration</span><b id="gateCal">REJECTED at 150 · closed</b></div>
-  <div class="small" id="gateLine"></div>
-  <div class="small mut">Evidence/ledger: backend hash-chained ledger governs; snapshot/feed labeled with freshness. In-sample backtest is not evidence.</div></div>
- <div class="card"><h2>Journal · this device</h2>
-  <div id="recentCalls" class="small">No windows opened on this device yet.</div>
-  <div class="small mut" id="recentCallsNote"></div>
-  <div id="sessionScore" class="small"></div>
-  <button class="act" id="exportCsv">Export session CSV</button><button class="act" id="clearSession">Clear session</button>
-  <div id="sessionLog" class="small"></div></div>
- <div class="card"><h2>Learning</h2><div class="small">
-  <p><b>Flip risk</b> = minority probability. <b>EV after fees</b> uses the market taker fee 0.07·P·(1−P). <b>Max worth paying</b> = fair − fee − margin; ask above max = NO TRADE. <b>Grade A–D</b> = evidence quality, not confidence.</p>
-  <p><b>RSI</b> &gt;75 overbought, &lt;25 oversold. <b>EMA stack</b> 9&gt;21&gt;50 bullish; tangled = chop. <b>VWAP</b> above = buyers in control.</p>
-  <p class="mut">Full course, terms, cheat sheet and quiz live in the 🎓 Learn tab below. Display-only, zero weight.</p></div></div>
-
-</div>
-<nav id="gfBottomNav" aria-label="Shortcuts">
- <button type="button" data-gfnav="call" class="on">⚡ Call</button>
- <button type="button" data-gfnav="record">✦ Record</button>
- <button type="button" data-gfnav="chart">📈 Chart</button>
- <button type="button" data-gfnav="learn">🎓 Learn</button>
- <button type="button" data-gfnav="more">▦ More</button>
+</section>
+<section class="tab" id="tab-more">
+ <div class="card"><h2 class="serif">Live desk</h2><p class="narr" id="desk">Waiting for the live feed…</p><div id="deskRows"></div></div>
+ <div class="card"><h2 class="serif">Disagreement</h2><div id="disagree"><p class="note">Signals load with the live call.</p></div></div>
+</section>
+</main>
+<footer>KnxwledgeBot · Paper only · v1.4.1 frozen · No guaranteed calls, losses included.</footer>
+<nav id="tabs">
+ <button data-tab="call" class="on"><span class="ic">◆</span>Call</button>
+ <button data-tab="record"><span class="ic">▤</span>Record</button>
+ <button data-tab="2"><span class="ic">✨</span>2.0</button>
+ <button data-tab="chart"><span class="ic">∿</span>Chart</button>
+ <button data-tab="more"><span class="ic">•••</span>More</button>
 </nav>
-<footer class="sub" style="text-align:center;margin-top:18px">Earning the name — one graded call at a time.<br>Paper only · v1.4.1 frozen</footer>
-
 <script>
-// The Prophet v1.4.1 frozen model — faithful JS port of the frozen signal bot
-// (evaluate / btc_context math / compute_indicators / session / flow /
-//  extras_score / grade / price value / three jobs / high-confidence).
-// Calibration pin: model 1.4.1, pinned_effective_s 1.0194,
-// approved_parameter_set_hash e44ed4b3...606ef. No tweaks.
 'use strict';
 const PIN={model_version:'1.4.1',pinned_effective_s:1.0194,
  source_sha256:'97e0b2ac1b4b3e2a516b581208fcfa4640a881a0b9e4c8e8551cca62a57d0db2',
@@ -1140,9 +708,6 @@ const $=id=>document.getElementById(id);
 const fmt$=v=>v==null||isNaN(v)?'—':'$'+Number(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 const PROXY='https://prophet-kalshi-proxy.marquezmcd1.workers.dev';
 const dispName=n=>({'Kalshi book':'Market book','Kalshi taker flow':'Market taker flow'}[n]||n); // display rename only; frozen model labels unchanged
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
- document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
- document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='tab-'+b.dataset.tab));window.scrollTo(0,0);});
 async function jget(url,opts){
  // Native shell only: WebView origin differs from Pages origin; native HTTP
  // has no CORS check. Web path unchanged (isNative false -> fetch).
@@ -1157,7 +722,7 @@ async function jget(url,opts){
   if(!r.ok)throw new Error(r.status);return await r.json();}
  finally{if(timer)clearTimeout(timer);}}
 const S={mkt:null,mktT:0,spot:null,spotT:0,candles15:[],candles1m:[],flow:null,flowT:0,
- extras:null,extrasT:0,snapshot:null,readings:{},checkpoints:{},session:JSON.parse(localStorage.getItem('prophetSession')||'[]'),
+ extras:null,extrasT:0,snapshot:null,readings:{},checkpoints:{},session:[],
  settleSamples:[],lastResult:null,feedErr:{},mktStale:false};
 // Last-good market/spot cache: a feed outage shows the last real window
 // stale-labeled (greyed >10s) instead of dashes; expired windows dropped.
@@ -1336,171 +901,30 @@ async function pollExtras(){
   S.extras={...score,funding_oi:funding||{},liquidations:liq||{},spot_blend:blend};}
  else S.extras=null;
  S.extrasT=Date.now();render();}
-// Live record: set RECORD_URL after deploying the prophet-record Worker
-// (see worker/prophet-record/README.md). Empty = snapshot fallback only.
-const RECORD_URL=(window.PROPHET_RECORD_URL||'https://prophet-record.marquezmcd1.workers.dev/record');
-async function pollRecord(){
- try{
-  const r=await fetch(RECORD_URL+'?t='+Date.now(),{cache:'no-store'});
-  if(!r.ok)throw new Error(r.status);
-  const d=await r.json();
-  if(!d||!d.record||d.record.right==null)throw new Error('bad record');
-  S.liveRecord=d;S.liveRecordAt=Date.now();
- }catch(e){/* keep last good / snapshot fallback, freshness label says so */}
- renderRecordStrip();
-}
-function renderRecordStrip(){
- const live=S.liveRecord, snap=S.snapshot;
- const src=live||snap; if(!src)return;
- const r=src.record||{}, b=src.five_dollar_book||{}, d=src.disciplined_book||{};
- const gen=src.generated_at?new Date(src.generated_at):null;
- const ageS=gen?Math.max(0,(Date.now()-gen)/1000):null;
- const hhmmss=gen?gen.toLocaleTimeString([],{hour12:false}):'—';
- const stale=!live||(ageS!=null&&ageS>1800);
- const set=(id,v)=>{const el=$(id);if(el)el.textContent=v;};
- set('topRecord',r.right+'R/'+r.wrong+'W ('+r.win_pct+'%) · evidence '+r.evidence_windows);
- set('topBook5',b.wins+'W–'+b.losses+'L · '+(b.pnl_usd>=0?'+':'')+'$'+Number(b.pnl_usd).toFixed(2)+' · ROI '+b.roi_on_spent_pct+'% · '+b.pending_trades+' pending');
- set('recordFresh',(live?'live · updated ':'snapshot · updated ')+hhmmss+(stale?' · STALE':''));
- set('recRecord',r.right+'R/'+r.wrong+'W ('+r.win_pct+'%)');
- set('recEvidence',r.evidence_windows+' graded windows');
- set('recBrier',(r.brier??'—')+' / '+(r.ece??'—'));
- if(r.previous_window)set('recPrev',r.previous_window);
- set('book5',b.wins+'W–'+b.losses+'L · '+(b.pnl_usd>=0?'+':'')+'$'+Number(b.pnl_usd).toFixed(2)+' · ROI '+b.roi_on_spent_pct+'% · '+b.pending_trades+' pending');
- if(d.trades)set('bookDisc',d.wins+'W–'+d.losses+'L · '+(d.pnl_usd>=0?'+':'')+'$'+Number(d.pnl_usd).toFixed(2));
- set('gateBrier',r.brier!=null?Number(r.brier).toFixed(4)+' (evidence '+(r.evidence_windows??'—')+' windows)':'—');
- set('spRecordStrip',r.right+'R/'+r.wrong+'W · '+r.win_pct+'% · $5 book '+b.wins+'W–'+b.losses+'L '+(b.pnl_usd>=0?'+':'')+'$'+Number(b.pnl_usd).toFixed(2)+' · evidence '+r.evidence_windows);
- set('spGradeN','n='+r.evidence_windows+' graded');
- set('spBook5Full',b.wins+'W–'+b.losses+'L · '+(b.pnl_usd>=0?'+':'')+'$'+Number(b.pnl_usd).toFixed(2)+' · ROI '+b.roi_on_spent_pct+'% · '+b.pending_trades+' pending');
-}
-async function pollSnapshot(){try{S.snapshot=await jget('snapshot.json');}catch(e){S.snapshot=null;}renderSnapshot();renderRecordStrip();}
-
-function calibration(){const r=(S.snapshot||{}).record||{};
- return{shrink:PIN.pinned_effective_s,n_distinct_windows:r.calibration_n_distinct_windows||r.evidence_windows||0,
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const RECORD_URL='https://prophet-record.marquezmcd1.workers.dev/record';
+function calibration(){const r=(S.liveRecord||{}).record||{};
+ return{shrink:PIN.pinned_effective_s,n_distinct_windows:r.evidence_windows||0,
   brier:r.brier!=null?r.brier:null,ece:r.ece!=null?r.ece:null};}
-// Tier gate (owner 2026-12-25): free = delayed call + public record;
-// Pro/trial/promo = live call. NOTE: client-side gate only — live inputs
-// are public feeds computed on-device, so true enforcement needs the
-// server-gated live feed designed in docs/tiers-and-pricing.md.
-function isProTier(){try{if(localStorage.getItem('prophet.ownerPreview')==='1')return true;}catch(e){}return !!(window.ProphetTiers&&ProphetTiers.isPro());}
-const LIVE_SELECTORS=['#plainVerdict','.liveOnly','.liveStrip','.winBar','#waitingState','#heroCall','#readSentence','#decision','#edgeTag','#callLine','.probbar','#probUpLab','#probDownLab','#coinflip','.trio','.dual','#pcAsk','#pcFair','#pcMax','#pcEv','#gradedBadge','#grade','#flip','#flow','#askmax','#ev','#staleAlarm','#railDistance','#centUp','#centDown','#target','#estimate','#flipneeds','#rrMax','#rrEv','#oneThing','#quietVal','#why','#reversal','#checkpoints','#signalsList','#contractChart','#disagree','#tape','#gfEdge','#gfRrMax','#gfRrEv','#gfRrAsk','#gfDistLab','#gfFlipLab','#gfContractChart','#gfContractLab','#gfAgreementSummary','#ltSummary','#ltFresh','#ltBig','#mlTapeBig','#mlTapeFresh'];
-function applyTierGate(){
- const pro=isProTier();
- const dp=$('delayedPanel'); if(dp)dp.style.display=pro?'none':'';
- LIVE_SELECTORS.forEach(sel=>document.querySelectorAll(sel).forEach(el=>{
-  if(pro){el.style.display='';el.style.filter='';}
-  else{el.style.display='none';
-   // Clear any live values written during a prior Pro session so free
-   // DOM state carries no live probabilities.
-   if(el.id&&el.children.length===0)el.textContent='🔒 Pro';}}));
- const qc=$('quickCard'); if(qc)qc.classList.toggle('freeTier',!pro);
- if(!pro){
-  const src=S.liveRecord||S.snapshot, prev=src&&src.record&&src.record.previous_window;
-  const d=$('delayedPrev');
-  if(d)d.textContent=prev?('Previous window: '+prev):'Previous graded window unavailable right now — record below is still public; nothing is guessed.';
-  const wl=$('windowLabel'); if(wl)wl.textContent='delayed (free) — live window is Pro';
-  const waitDot='<span class="liveDot wait" aria-hidden="true"></span>';
-  const al=$('autoLive'); if(al)al.innerHTML=waitDot+'WAITING';
-  const lp=$('lastPrint'); if(lp)lp.innerHTML=waitDot+'WAITING · updated — · live feed is Pro.';
-  const gp=$('gfPrintAge'); if(gp){gp.innerHTML=waitDot+'WAITING · updated —';gp.className='gfPrintAge wait';}
-  const fr=$('freshness'); if(fr)fr.textContent='Free · delayed call · live feed is Pro';
-  const fs=$('feedStatus'); if(fs)fs.textContent='Free · delayed call · live feed is Pro';
- }
- return pro;
-}
-document.addEventListener('prophet:tier',()=>{applyTierGate();if(isProTier())render();});
-document.addEventListener('click',e=>{if(e.target&&e.target.id==='delayedUpsell'&&window.ProphetTiers)ProphetTiers.showPaywall('liveCall');});
-function render(){
- if(!applyTierGate()){renderRecordStrip();return;}
- const now=Date.now();
- const ages={market:S.mktT?(now-S.mktT)/1000:null,spot:S.spotT?(now-S.spotT)/1000:null,
-  flow:S.flowT?(now-S.flowT)/1000:null};
- $('freshness').textContent='Feeds: '+Object.entries(ages).map(([k,v])=>k+' '+(v==null?'—':v.toFixed(0)+'s')).join(' · ')
-  +(Object.keys(S.feedErr).length?' · '+Object.values(S.feedErr).join('; '):'');
- $('feedStatus').textContent=$('freshness').textContent;
- const printAges=[ages.market,ages.spot].filter(v=>v!=null);
- const lastPrintAge=printAges.length?Math.min(...printAges):null;
- const autoStale=(ages.spot!=null&&ages.spot>10)||(ages.market!=null&&ages.market>10);
- $('autoLive').innerHTML='<span class="liveDot '+(lastPrintAge==null?'wait':autoStale?'delayed':'')+'" aria-hidden="true"></span>'+(lastPrintAge==null?'WAITING':autoStale?'DELAYED':'LIVE');
- $('lastPrint').innerHTML='<span class="liveDot '+(lastPrintAge==null?'wait':autoStale?'delayed':'')+'" aria-hidden="true"></span>'+(lastPrintAge==null?'WAITING · updated — · no feed has landed yet.'
-  :(autoStale?'DELAYED':'LIVE')+' · updated '+lastPrintAge.toFixed(0)+'s ago'+(autoStale?' — STALE (>10s), call greyed; do not act on it.':' · feeds fresh.'));
- const stale=(ages.spot!=null&&ages.spot>10)||(ages.market!=null&&ages.market>10);
- $('quickCard').classList.toggle('grey',!!stale);
- $('staleAlarm').innerHTML=stale?'<div class="badbox">⚠ STALE DATA — a feed is &gt;10s old. Call greyed out; do not act on it.</div>':'';
- if(!S.mkt||!S.spot){
-  const missing=[!S.mkt?'BTC 15-min window':null,!S.spot?'BTC spot':null].filter(Boolean).join(' + ');
-  $('waitingState').style.display='';
-  $('waitingState').innerHTML='<b>Waiting for the live feed.</b> Still missing: '+missing+'. No call is shown until both land — dashes mean “not in yet,” never a guess.'+(Object.keys(S.feedErr).length?' Feed note: '+Object.values(S.feedErr).join('; ')+'.':'')+' Retrying automatically.';
-  $('heroCall').textContent='Waiting for the live feed.';
-  $('readSentence').textContent='Waiting for '+missing+' before reading this window. Nothing is invented while the feed is out.';
-  $('decision').textContent='WAITING';$('decision').className='decision notrade';
-  $('edgeTag').textContent='no call until the live feed lands';
-  $('callLine').textContent='Waiting for the live feed — '+missing+' not in yet.';
-  $('oneThing').textContent='Waiting for the live feed ('+missing+'). A missing feed is not a signal.';
-  return;}
- $('waitingState').style.display='none';
- const m=S.mkt;const close=new Date(m.close_time),open=new Date(m.open_time);
- const mins=Math.max(0,(close-now)/60000);
- const market={minutes_left:mins,target:parseFloat(m.floor_strike),
-  yes_bid:parseFloat(m.yes_bid_dollars||0),yes_ask:parseFloat(m.yes_ask_dollars||0),
-  no_bid:parseFloat(m.no_bid_dollars||0),no_ask:parseFloat(m.no_ask_dollars||0),
-  is_current_window:mins<=15};
- const ctx=btcContextMath(S.spot,S.candles15,S.candles1m,now/1000);
- ctx.live.spot_age_s=ages.spot;ctx.live.spot_stale=ages.spot>90;
- let effSpot=S.spot;
- if(S.blend&&S.blend.blend_price&&Math.abs(S.blend.blend_price-S.spot)/S.spot<0.005)
-  effSpot=S.blend.blend_price;
- S.effSpot=effSpot;
- let rhBlock={available:false};
- if(S.robinhood&&S.robinhood.price){
-  const diffBps=(S.robinhood.price-effSpot)/effSpot*10000;
-  const excess=Math.max(0,Math.abs(diffBps)-10);
-  rhBlock={...S.robinhood,vs_reference:{diff_usd:round(S.robinhood.price-effSpot,2),
-   diff_bps:round(diffBps,2)},
-   prob_adj:round((diffBps>0?1:-1)*Math.min(excess/15,1)*0.01,4)};}
- const flow=S.flow?{...S.flow,kalshi:S.kalshiFlow||{},extras:S.extras||undefined,
-  robinhood:rhBlock}:{score:0,label:'balanced buyers/sellers',kalshi:S.kalshiFlow||{},
-  extras:S.extras||undefined,robinhood:rhBlock};
- const session=sessionContext(SESSION_STATS,etNow());
- const r=evaluateCore({market,spot:effSpot,sigma:ctx.sigma,adj:ctx.totalAdj,
-  live:ctx.live,flow,session,calibration:calibration()});
- S.lastResult={r,market,ctx,flow,session};
- const p=r.prediction,jobs=r.three_jobs;
- $('windowLabel').textContent=open.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' – '+close.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
- $('leftLabel').textContent=Math.floor(mins)+':'+String(Math.floor((mins%1)*60)).padStart(2,'0');
- $('decision').textContent=jobs.final_recommendation;
- $('decision').className='decision '+(jobs.final_recommendation.startsWith('PAPER')?'paper':'notrade');
- $('callLine').textContent=p.display;
- $('coinflip').textContent=p.confidence_pct<55?'Coin flip territory — a ~50% lean is not a prophecy.':'';
- $('grade').textContent=r.signal_strength.grade+' ('+r.signal_strength.label+', score '+r.signal_strength.score+'/100, n='+r.signal_strength.evidence_n+')';
- $('flip').textContent=r.flip.flip_risk_pct.toFixed(1)+'% ('+r.flip.flip_risk_label+') · leader '+r.flip.leader;
- $('flow').textContent=flow.label+' (score '+(flow.score>=0?'+':'')+Number(flow.score).toFixed(2)+')';
- const side=p.direction,ask=side==='UP'?market.yes_ask:market.no_ask;
- $('askmax').textContent=(ask*100).toFixed(1)+'¢ vs max '+(jobs.max_entry_cents==null?'—':jobs.max_entry_cents.toFixed(1)+'¢')+(ask*100>(jobs.max_entry_cents||0)?' — do not pay':'');
- $('ev').textContent=jobs.ev_at_ask_cents==null?'—':(jobs.ev_at_ask_cents>=0?'+':'')+jobs.ev_at_ask_cents.toFixed(1)+'¢ (margin '+jobs.safety_margin_cents.toFixed(1)+'¢)';
- $('target').textContent=fmt$(market.target);
- $('estimate').textContent=fmt$(effSpot)+' ('+(effSpot-market.target>=0?'+':'')+fmt$(effSpot-market.target).replace('$','$')+')'+(S.blend?' · blend of '+S.blend.n_inliers+' venues (BRTI approx)':' · Coinbase only (blend unavailable)');
- const need=Math.abs(effSpot-market.target);
- $('flipneeds').textContent='BTC must move '+fmt$(need)+' '+(effSpot>=market.target?'down':'up')+' in '+mins.toFixed(1)+' min to flip';
- $('askgap').textContent=(Math.abs(market.yes_ask-market.no_ask)*100).toFixed(1)+'¢ at minute '+(15-mins).toFixed(0);
- // Why NO TRADE / why trade: failed gates ranked (three-jobs order = rank)
- $('whyTitle').textContent=jobs.final_recommendation==='NO TRADE'?'Why NO TRADE — failed gates, ranked':'Why PAPER TRADE — all gates passed';
- $('why').innerHTML=jobs.checks.map(c=>(c.passed?'✅ ':'❌ ')+c.check+' — '+c.value).join('<br>')
-  +(r.data_quality.issues.length?'<br>❌ data quality — '+r.data_quality.issues.join('; '):'')
-  +'<br><span class="mut">High-confidence failed: '+(r.high_confidence.failed_criteria.join('; ')||'none')+'</span>';
- // settlement tracker
- if(mins<=1){const avg=S.settleSamples.length?S.settleSamples.reduce((s,x)=>s+x.p,0)/S.settleSamples.length:null;
-  $('settleAvg').textContent=avg?fmt$(avg)+' vs target '+fmt$(market.target):'collecting…';
-  $('settleN').textContent=S.settleSamples.length;}
- else{$('settleAvg').textContent='not in final minute ('+mins.toFixed(1)+' min left)';$('settleN').textContent='0';S.settleSamples=[];}
- // checkpoints + readings + session snapshot
- recordReading(m,r,market,flow,mins);
- renderCheckpoints(m);renderReversal(m);renderChart(ctx);renderTape(flow);
- $('disagree').innerHTML=r.disagreement.indicators.map(i=>
-  (i.relation==='supporting'?'▲':i.relation==='contradicting'?'▼':'•')+' <b>'+dispName(i.name)+'</b> '+i.signal+' — <span class="mut">'+i.value+'</span>').join('<br>')
-  +'<br>Agreement '+r.disagreement.agreement_score.toFixed(2);
- // One Thing to Watch (rule-based priority)
- $('oneThing').textContent=oneThing(r,market,mins,stale,ctx);
- renderV2(r,market,mins,stale,ctx,flow);
+async function pollRecord(){try{
+ const r=await fetch(RECORD_URL+'?t='+Date.now(),{cache:'no-store'});
+ if(!r.ok)throw new Error(r.status);const d=await r.json();
+ if(!d||!d.record||d.record.right==null)throw new Error('bad record');
+ S.liveRecord=d;S.liveRecordT=Date.now();
+}catch(e){/* keep last good; label stays honest in renderRecord */}
+ renderRecord();}
+function rows(el,pairs){el.innerHTML=pairs.map(p=>'<div class="row"><span>'+esc(p[0])+'</span><b>'+esc(p[1])+'</b></div>').join('');}
+function renderRecord(){const d=S.liveRecord;if(!d)return;const r=d.record,b=d.five_dollar_book||{},db=d.disciplined_book||{};
+ $('recHead').textContent=r.right+'R / '+r.wrong+'W · '+r.win_pct+'%';
+ $('recSub').textContent='Evidence '+r.evidence_windows+' graded windows · Brier '+(r.brier!=null?r.brier:'—')+' · live · updated '+new Date(S.liveRecordT).toLocaleTimeString();
+ $('recDots').innerHTML=(r.recent_results||[]).map(x=>'<i class="'+(x==='L'?'l':'')+'" title="'+x+'"></i>').join('');
+ $('recStreak').textContent='🔥 '+(r.current_streak||0)+' straight · best '+(r.best_streak||0)+' · last '+(r.recent_results||[]).length+' graded shown, oldest → newest';
+ rows($('paperRows'),[['$5 book',b.wins+'W–'+b.losses+'L'],['P&L (paper)','$'+Number(b.pnl_usd).toFixed(2)],['ROI on spent',b.roi_on_spent_pct+'%'],['Pending',b.pending_trades],['Disciplined book',db.trades+' trades · '+db.wins+'W–'+db.losses+'L · $'+Number(db.pnl_usd).toFixed(2)]]);
+ rows($('shadowRows'),[['Ledger Brier',r.brier!=null?r.brier:'—'],['Mean confidence',(r.mean_confidence_pct||'—')+'%'],['Status','Not promoted']]);
+ rows($('v2Rows'),[['Current read','Shadow only — no live probability shown'],['Ledger Brier to beat',r.brier!=null?r.brier:'—'],['Evidence windows',r.evidence_windows],['Agreement with Call','Not promoted; agreement is not evidence']]);
+ $('ledgerRows').innerHTML='<div class="row"><span>Previous window</span><b>'+esc(r.previous_window||'—')+'</b></div>'
+  +'<p class="note">Settled-window ledger is append-only and graded on official settlement. Missed / not-called windows are labeled, never hidden or backfilled.</p>';
+ $('shadowNote').textContent='Ledger Brier '+(r.brier!=null?r.brier:'—')+' over '+r.evidence_windows+' graded windows. Shadow: not promoted.';
 }
 function oneThing(r,market,mins,stale,ctx){
  if(stale)return 'Stale feed — the call on screen may not match the market. Wait for fresh data.';
@@ -1511,333 +935,235 @@ function oneThing(r,market,mins,stale,ctx){
  if(r.three_jobs.max_entry_cents!=null&&ask*100>r.three_jobs.max_entry_cents)
   return 'Price, not direction: ask '+(ask*100).toFixed(1)+'¢ beats max '+r.three_jobs.max_entry_cents.toFixed(1)+'¢. Right side, wrong price = no trade.';
  if(ctx.live.regime.label==='spike')return 'Volatility spike regime — distance from target means less and late flips are likelier.';
- if(mins<=1)return 'Final minute: settlement is the average of this minute, not the last traded price. Watch the settlement-average tracker.';
+ if(mins<=1)return 'Final minute: settlement is the average of this minute, not the last traded price.';
  if(r.prediction.confidence_pct<55)return 'Chop / coin-flip window — flat signals, no edge to force. NO TRADE is a valid answer.';
- return 'Watch flip risk ('+r.flip.flip_risk_pct.toFixed(1)+'%) and whether ask stays at or below max '+((r.three_jobs.max_entry_cents||0).toFixed(1))+'¢.';
-}
-function recordReading(m,r,market,flow,mins){
- const ticker=m.ticker;const elapsed=15-mins;
+ return 'Watch flip risk ('+r.flip.flip_risk_pct.toFixed(1)+'%) and whether ask stays at or below max '+((r.three_jobs.max_entry_cents||0).toFixed(1))+'¢.';}
+function recordReading(m,r,market,mins){
+ const ticker=m.ticker,elapsed=15-mins;
  S.readings[ticker]=S.readings[ticker]||[];
  const reading={ticker,call:r.prediction.direction,prob_up_pct:r.prediction.up_pct,
   confidence_pct:r.prediction.confidence_pct,spot:S.spot,target:market.target,
   indicators:r.disagreement.indicators,freshness_secs:Math.max(0,(Date.now()-S.mktT)/1000),
   spread_cents:Math.abs((r.prediction.direction==='UP'?market.yes_ask-market.yes_bid:market.no_ask-market.no_bid)*100),
-  liquidity_depth:r.three_jobs.liquidity_depth,kind:'live'};
+  liquidity_depth:r.three_jobs.liquidity_depth,kind:'live',t:Date.now()};
  const arr=S.readings[ticker];
- if(!arr.length||Date.now()-(arr[arr.length-1].t||0)>20000){reading.t=Date.now();arr.push(reading);}
+ if(!arr.length||Date.now()-arr[arr.length-1].t>20000)arr.push(reading);
  S.checkpoints[ticker]=S.checkpoints[ticker]||{};
- for(const cp of[1,3,5,7]){if(elapsed>=cp&&elapsed<cp+1&&!S.checkpoints[ticker][cp]){
-  S.checkpoints[ticker][cp]={up:r.prediction.up_pct,call:r.prediction.direction,conf:r.prediction.confidence_pct};
-  if(cp===1&&!S.session.find(s=>s.ticker===ticker)){
-   S.session.push({ticker,window:$('windowLabel').textContent,call:r.prediction.direction,
-    conf:r.prediction.confidence_pct,up:r.prediction.up_pct,ask:(r.prediction.direction==='UP'?market.yes_ask:market.no_ask),
-    decision:r.three_jobs.final_recommendation,grade:r.signal_strength.grade,result:''});
-   localStorage.setItem('prophetSession',JSON.stringify(S.session));renderSession();}}}
+ for(const cp of[1,3,5,7]){if(elapsed>=cp&&elapsed<cp+1&&!S.checkpoints[ticker][cp])
+  S.checkpoints[ticker][cp]={up:r.prediction.up_pct,call:r.prediction.direction,conf:r.prediction.confidence_pct};}
+ const sig=S.checkpoints[ticker][1];
+ $('tSig').textContent=sig?sig.call+' '+sig.conf.toFixed(1)+'%':'pending';
+ const cps=S.checkpoints[ticker];
+ $('cps').innerHTML=[1,3,5,7].map(cp=>cps[cp]
+  ?'Minute '+cp+': '+cps[cp].call+' '+cps[cp].conf.toFixed(1)+'% (UP '+cps[cp].up.toFixed(1)+'%)'
+  :'Minute '+cp+': '+(elapsed>=cp+1?'missed (app not open)':'pending')).join('<br>');
+ $('missNote').textContent=[1,3,5,7].filter(cp=>!cps[cp]&&elapsed>=cp+1)
+  .map(cp=>'Minute '+cp+' missed. The app was closed.').join(' ');
+ const rev=reversalEvaluate(arr.map((x,i)=>({...x,kind:i===0?'original':'checkpoint'})));
+ S.lastReversal=rev;
+ $('rev').textContent=rev?rev.strength+' · original '+rev.original_call+' → reversal side '+rev.reversal_side
+  +' '+rev.reversal_prob_pct+'% · persistence '+rev.persistence:'No reversal advisory this window.';
+ $('quiet').textContent=r.flip.flip_risk_pct>=45?'Not quiet — flip risk is high.':'Quiet-zone check: flip risk '+r.flip.flip_risk_pct.toFixed(1)+'%, grade '+r.signal_strength.grade+'.';
 }
-function renderCheckpoints(m){
- const cps=S.checkpoints[m.ticker]||{};const elapsed=15-Math.max(0,(new Date(m.close_time)-Date.now())/60000);
- $('checkpoints').innerHTML=[1,3,5,7].map(cp=>{
-  if(cps[cp])return 'Minute '+cp+': '+cps[cp].call+' '+cps[cp].conf.toFixed(1)+'% (UP '+cps[cp].up.toFixed(1)+'%)';
-  return 'Minute '+cp+': '+(elapsed>=cp+1?'missed (app not open)':'pending');}).join('<br>');
- const cv=$('spark'),ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);
- ctx.strokeStyle='#33205c';ctx.beginPath();ctx.moveTo(0,56);ctx.lineTo(700,56);ctx.stroke();
- const pts=[1,3,5,7].filter(cp=>cps[cp]).map(cp=>[60+(cp-1)*100,112-cps[cp].up*1.12]);
- ctx.strokeStyle='#c084fc';ctx.lineWidth=3;ctx.beginPath();
- pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
- ctx.fillStyle='#f3efff';pts.forEach(p=>{ctx.beginPath();ctx.arc(p[0],p[1],5,0,7);ctx.fill();});
+function lineChart(cv,series,target){
+ const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+ const all=series.flatMap(s=>s.data).filter(v=>v!=null&&isFinite(v));
+ if(target!=null)all.push(target);
+ if(all.length<2){ctx.fillStyle='#47657d';ctx.font='28px sans-serif';ctx.fillText('Collecting live samples…',24,60);return;}
+ let lo=Math.min(...all),hi=Math.max(...all);if(hi===lo){hi+=1;lo-=1;}
+ const pad=(hi-lo)*0.08;hi+=pad;lo-=pad;
+ const X=(i,n)=>20+i*(W-40)/Math.max(n-1,1),Y=v=>H-20-(v-lo)/(hi-lo)*(H-40);
+ ctx.strokeStyle='#e0f2fe';for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(0,H*i/4);ctx.lineTo(W,H*i/4);ctx.stroke();}
+ if(target!=null){ctx.strokeStyle='#f59e0b';ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(0,Y(target));ctx.lineTo(W,Y(target));ctx.stroke();ctx.setLineDash([]);}
+ series.forEach(s=>{ctx.strokeStyle=s.color;ctx.lineWidth=s.w||3;ctx.beginPath();let started=false;
+  s.data.forEach((v,i)=>{if(v==null||!isFinite(v))return;const x=X(i,s.data.length),y=Y(v);
+   if(!started){ctx.moveTo(x,y);started=true;}else ctx.lineTo(x,y);});ctx.stroke();});
+ ctx.fillStyle='#17324a';ctx.font='24px sans-serif';
+ const last=series[0].data.filter(v=>v!=null).pop();
+ if(last!=null)ctx.fillText(Number(last).toLocaleString(undefined,{maximumFractionDigits:2}),24,34);}
+function renderCharts(market){
+ const tf=S.tf||'1m';
+ const src=tf==='15m'?S.candles15:S.candles1m;
+ const step=tf==='5m'?5:1;
+ const candles=src.filter((c,i)=>i%step===0).slice(-120);
+ const closes=candles.map(c=>c.close);
+ const vwap=[];let pv=0,vv=0;
+ candles.forEach(c=>{pv+=c.close*(c.volume||0);vv+=(c.volume||0);vwap.push(vv?pv/vv:null);});
+ lineChart($('chPrice'),[
+  {data:closes,color:'#17324a',w:4},{data:emaSeries(closes,9),color:'#f9a8c9'},
+  {data:emaSeries(closes,21),color:'#d6336c'},{data:emaSeries(closes,50),color:'#f59e0b'},
+  {data:emaSeries(closes,200),color:'#059669'},{data:vwap,color:'#ff8a7a'}],market?market.target:null);
+ const rsi=[];for(let i=0;i<closes.length;i++){if(i<14){rsi.push(null);continue;}
+  let g=0,l=0;for(let j=i-13;j<=i;j++){const d=closes[j]-closes[j-1];if(d>0)g+=d;else l-=d;}
+  rsi.push(l===0?100:100-100/(1+g/l));}
+ lineChart($('chRsi'),[{data:rsi,color:'#d6336c'}],null);
+ const e12=emaSeries(closes,12),e26=emaSeries(closes,26);
+ const macd=closes.map((_,i)=>e12[i]-e26[i]);
+ lineChart($('chMacd'),[{data:macd,color:'#17324a'},{data:emaSeries(macd,9),color:'#f59e0b'}],0);
 }
-function renderReversal(m){
- const arr=(S.readings[m.ticker]||[]).map((r,i)=>({...r,kind:i===0?'original':'checkpoint'}));
- const rev=reversalEvaluate(arr);S.lastReversal=rev;
- if(!rev){$('reversal').textContent='no advisory yet (need original + checkpoint readings while open)';return;}
- $('reversal').textContent=rev.strength.toUpperCase()+' · original '+rev.original_call+
-  (rev.reversal_prob_pct!=null?' · reversal side '+rev.reversal_prob_pct.toFixed(1)+'%':'')+
-  ' · persistence '+rev.persistence+' · clusters '+(rev.consensus?rev.consensus.clusters_for:'—');
-}
-function renderChart(ctx){
- $('spot').textContent=fmt$(S.spot);
- const closes=S.candles15.map(c=>c.close);
- if(closes.length>30){const e9=emaSeries(closes,9).pop(),e21=emaSeries(closes,21).pop(),e200=emaSeries(closes,200).pop();
-  const gains=[],losses=[];for(let i=1;i<closes.length;i++){const d=closes[i]-closes[i-1];gains.push(Math.max(d,0));losses.push(Math.max(-d,0));}
-  const ag=mean(gains.slice(-14)),al=mean(losses.slice(-14));const rsi=al===0?100:100-100/(1+ag/al);
-  $('emas').textContent=fmt$(e9)+' / '+fmt$(e21)+' / '+fmt$(e200);
-  $('rsi').textContent=rsi.toFixed(0);
-  const tangled=Math.abs(e9-e21)/S.spot<0.0005;
-  $('chartRead').textContent=tangled?'EMAs tangled/flat — chop. Treat direction as a coin flip unless Prophet evidence says otherwise.'
-   :(e9>e21&&e21>e200?'EMA stack bullish (9>21>200), RSI '+rsi.toFixed(0)+'. Trend context only.'
-   :e9<e21&&e21<e200?'EMA stack bearish (9<21<200), RSI '+rsi.toFixed(0)+'. Trend context only.'
-   :'Mixed EMA stack, RSI '+rsi.toFixed(0)+' — no clean trend read.');
-  const cv=$('chart'),c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);
-  const data=closes.slice(-64);const min=Math.min(...data),max=Math.max(...data),rg=(max-min)||1;
-  const line=(series,color)=>{c.strokeStyle=color;c.lineWidth=2;c.beginPath();
-   series.slice(-64).forEach((v,i)=>{const x=i/(Math.min(64,series.length)-1)*680+10,y=350-(v-min)/rg*330;i?c.lineTo(x,y):c.moveTo(x,y);});c.stroke();};
-  line(data,'#f3efff');line(emaSeries(closes,9),'#c084fc');line(emaSeries(closes,21),'#7c3aed');line(emaSeries(closes,200),'#a78bfa');}
-}
-function renderTape(flow){
+function render(){
+ const now=Date.now();
+ const ages={market:S.mktT?(now-S.mktT)/1000:null,spot:S.spotT?(now-S.spotT)/1000:null,flow:S.flowT?(now-S.flowT)/1000:null};
+ const printAges=[ages.market,ages.spot].filter(v=>v!=null);
+ const age=printAges.length?Math.min(...printAges):null;
+ const stale=(ages.spot!=null&&ages.spot>10)||(ages.market!=null&&ages.market>10);
+ $('liveDot').className='dot '+(age==null?'wait':stale?'delayed':'');
+ $('liveTxt').textContent=age==null?'WAITING':stale?'DELAYED':'LIVE';
+ $('heroCard').classList.toggle('grey',!!stale);
+ if(!S.mkt||!S.spot){
+  const missing=[!S.mkt?'BTC 15-min window':null,!S.spot?'BTC spot':null].filter(Boolean).join(' + ');
+  $('winTxt').textContent='waiting · '+missing;
+  $('narr').textContent='Waiting for the live feed. Still missing: '+missing+'. No call is shown until both land — dashes mean “not in yet,” never a guess.'
+   +(Object.keys(S.feedErr).length?' '+Object.values(S.feedErr).join('; ')+'.':'')+' Retrying automatically.';
+  return;}
+ const m=S.mkt,close=new Date(m.close_time),open=new Date(m.open_time);
+ const mins=Math.max(0,(close-now)/60000);
+ const market={minutes_left:mins,target:parseFloat(m.floor_strike),
+  yes_bid:parseFloat(m.yes_bid_dollars||0),yes_ask:parseFloat(m.yes_ask_dollars||0),
+  no_bid:parseFloat(m.no_bid_dollars||0),no_ask:parseFloat(m.no_ask_dollars||0),
+  is_current_window:mins<=15};
+ const ctx=btcContextMath(S.spot,S.candles15,S.candles1m,now/1000);
+ ctx.live.spot_age_s=ages.spot;ctx.live.spot_stale=ages.spot>90;
+ let effSpot=S.spot;
+ if(S.blend&&S.blend.blend_price&&Math.abs(S.blend.blend_price-S.spot)/S.spot<0.005)effSpot=S.blend.blend_price;
+ S.effSpot=effSpot;
+ let rhBlock={available:false};
+ if(S.robinhood&&S.robinhood.price){
+  const diffBps=(S.robinhood.price-effSpot)/effSpot*10000;
+  const excess=Math.max(0,Math.abs(diffBps)-10);
+  rhBlock={...S.robinhood,vs_reference:{diff_usd:round(S.robinhood.price-effSpot,2),diff_bps:round(diffBps,2)},
+   prob_adj:round((diffBps>0?1:-1)*Math.min(excess/15,1)*0.01,4)};}
+ const flow=S.flow?{...S.flow,kalshi:S.kalshiFlow||{},extras:S.extras||undefined,robinhood:rhBlock}
+  :{score:0,label:'balanced buyers/sellers',kalshi:S.kalshiFlow||{},extras:S.extras||undefined,robinhood:rhBlock};
+ const session=sessionContext(SESSION_STATS,etNow());
+ const r=evaluateCore({market,spot:effSpot,sigma:ctx.sigma,adj:ctx.totalAdj,
+  live:ctx.live,flow,session,calibration:calibration()});
+ S.lastResult={r,market,ctx,flow,session};
+ const p=r.prediction,jobs=r.three_jobs,side=p.direction;
+ const ask=side==='UP'?market.yes_ask:market.no_ask,askC=ask*100,maxC=jobs.max_entry_cents;
+ const leftTxt=Math.floor(mins)+':'+String(Math.floor((mins%1)*60)).padStart(2,'0');
+ $('winTxt').textContent=open.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' – '
+  +close.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' ET · print '+(age==null?'—':age.toFixed(0)+'s ago');
+ $('eyebrow').textContent='QUICK CALL · '+leftTxt+' LEFT · AUTO';
+ $('heroCall').innerHTML='Signaled <span class="'+side.toLowerCase()+'">'+side+'.</span>';
+ const dist=effSpot-market.target;
+ $('narr').textContent='BTC is '+fmt$(Math.abs(dist))+' '+(dist>=0?'above':'below')+' the target with '+mins.toFixed(1)
+  +' minutes left. The live read leans '+side+' '+p.confidence_pct.toFixed(1)+'% (flip risk '
+  +r.flip.flip_risk_pct.toFixed(1)+'%, '+r.flip.flip_risk_label+'). '
+  +(jobs.final_recommendation==='NO TRADE'
+    ?'No clean edge yet — the price is not worth paying, so this stays no trade.'
+    :'Price and edge pass the gates — paper trade only.');
+ $('decPill').textContent=jobs.final_recommendation;
+ $('decPill').className='tagpill'+(jobs.final_recommendation.startsWith('PAPER')?' paper':'');
+ $('edgePill').textContent=jobs.final_recommendation==='NO TRADE'?'No clean edge yet':'Edge after fees passes';
+ $('donot').textContent=maxC==null?'':Math.round(askC)+'¢ versus a '+Math.round(maxC)+'¢ max.'
+  +(askC>maxC?' Do not pay it.':' Within max.');
+ $('barU').style.width=p.up_pct+'%';$('barD').style.width=p.down_pct+'%';
+ $('labU').textContent='UP '+p.up_pct.toFixed(1)+'%';$('labD').textContent='DOWN '+p.down_pct.toFixed(1)+'%';
+ $('coinflip').textContent=p.confidence_pct<55?'Coin-flip territory. A lean near 50% is not a prophecy.':'';
+ $('tNow').textContent=side+' '+p.confidence_pct.toFixed(1)+'%';
+ $('tNowS').textContent='grade '+r.signal_strength.grade+' · flip '+r.flip.flip_risk_pct.toFixed(1)+'%';
+ $('tDec').textContent=jobs.final_recommendation;
+ $('tDec').className='v '+(jobs.final_recommendation.startsWith('PAPER')?'up':'amber');
+ $('tDecS').textContent=askC.toFixed(1)+'¢ vs '+(maxC==null?'—':maxC.toFixed(1)+'¢');
+ const chartInd=r.disagreement.indicators.filter(i=>/EMA|VWAP|MACD|RSI/.test(i.name));
+ rows($('evRows'),[
+  ['Grade',r.signal_strength.grade+' · '+r.signal_strength.label+' · '+r.signal_strength.score+'/100'],
+  ['Flip risk',r.flip.flip_risk_pct.toFixed(1)+'% '+r.flip.flip_risk_label],
+  ['Buyers vs sellers',flow.label+' ('+(flow.score>=0?'+':'')+Number(flow.score).toFixed(2)+') · in the call'],
+  ['Charts',chartInd.length?chartInd.map(i=>i.name.split(' ')[0]+' '+i.signal).join(', '):'loading'],
+  ['Index used',fmt$(effSpot)+(S.blend?' · blend of '+S.blend.n_inliers+' venues (BRTI approx)':' · Coinbase only')+' · print '+fmt$(S.spot)],
+  ['Ask vs max',askC.toFixed(1)+'¢ vs '+(maxC==null?'—':maxC.toFixed(1)+'¢')+(maxC!=null&&askC>maxC?' · do not pay':'')],
+  ['EV after fees',jobs.ev_at_ask_cents==null?'—':(jobs.ev_at_ask_cents>=0?'+':'')+jobs.ev_at_ask_cents.toFixed(1)+'¢ · margin '+jobs.safety_margin_cents.toFixed(1)+'¢'],
+  ['Feeds','market '+(ages.market==null?'—':ages.market.toFixed(0)+'s')+' · spot '+(ages.spot==null?'—':ages.spot.toFixed(0)+'s')+' · flow '+(ages.flow==null?'—':ages.flow.toFixed(0)+'s')]]
+   .concat(document.body.classList.contains('full')?[
+    ['Spread',(Math.abs((side==='UP'?market.yes_ask-market.yes_bid:market.no_ask-market.no_bid)*100)).toFixed(1)+'¢'],
+    ['Ask gap',(Math.abs(market.yes_ask-market.no_ask)*100).toFixed(1)+'¢'],
+    ['Book imbalance',S.kalshiFlow&&S.kalshiFlow.book_imbalance!=null?S.kalshiFlow.book_imbalance:'—'],
+    ['Evidence n',r.signal_strength.evidence_n+' graded windows']]:[]));
+ $('cpa').innerHTML='UP '+(market.yes_ask*100).toFixed(0)+'¢ <span class="down" style="font-size:20px">DOWN '+(market.no_ask*100).toFixed(0)+'¢</span>';
+ $('cpaLeft').textContent=leftTxt+' left';
+ const depth=S.kalshiFlow?(side==='UP'?S.kalshiFlow.yes_bid_depth:S.kalshiFlow.no_bid_depth):null;
+ $('depthNote').textContent=depth!=null?Number(depth).toLocaleString()+' contracts bid depth on the signaled side (top levels).':'Depth loading…';
+ $('contractGrid').innerHTML=[
+  ['Distance to target',(dist>=0?'+':'−')+fmt$(Math.abs(dist)),'estimate '+fmt$(effSpot)+' vs target '+fmt$(market.target)],
+  ['UP yes ask',(market.yes_ask*100).toFixed(1)+'¢','bid '+(market.yes_bid*100).toFixed(1)+'¢'],
+  ['DOWN no ask',(market.no_ask*100).toFixed(1)+'¢','bid '+(market.no_bid*100).toFixed(1)+'¢'],
+  ['Target (floor strike)',fmt$(market.target),'official settlement grades'],
+  ['Estimate vs target',fmt$(effSpot),'('+(dist>=0?'+':'−')+fmt$(Math.abs(dist))+') BRTI approx'],
+  ['Flip needs',fmt$(Math.abs(dist))+' '+(dist>=0?'down':'up'),'in '+mins.toFixed(1)+' min']
+ ].map(t=>'<div class="tile"><div class="k">'+esc(t[0].toUpperCase())+'</div><div class="v">'+esc(t[1])+'</div><div class="s">'+esc(t[2])+'</div></div>').join('');
+ rows($('riskRows'),[
+  ['Max worth paying',maxC==null?'—':maxC.toFixed(1)+'¢'+(askC>maxC?' · ask is above it':' · ask within it')],
+  ['EV at the ask',jobs.ev_at_ask_cents==null?'—':(jobs.ev_at_ask_cents>=0?'+':'')+jobs.ev_at_ask_cents.toFixed(1)+'¢ per contract'],
+  ['Flip risk',r.flip.flip_risk_pct.toFixed(1)+'% '+r.flip.flip_risk_label]]);
+ $('oneThing').textContent=oneThing(r,market,mins,stale,ctx);
+ $('engines').innerHTML=[
+  ['Model',side+' '+p.confidence_pct.toFixed(1)+'%','frozen v1.4.1'],
+  ['Market-implied','UP '+(market.yes_ask*100).toFixed(1)+'%','yes ask'],
+  ['Flow',flow.label,'score '+Number(flow.score).toFixed(2)],
+  ['Agreement',r.disagreement.agreement_score.toFixed(2),'weighted indicators']
+ ].map(t=>'<div class="tile"><div class="k">'+esc(t[0].toUpperCase())+'</div><div class="v">'+esc(t[1])+'</div><div class="s">'+esc(t[2])+'</div></div>').join('');
+ $('why').innerHTML=jobs.checks.map(c=>(c.passed?'✅ ':'❌ ')+esc(c.check)+' — '+esc(c.value)).join('<br>')
+  +(r.data_quality.issues.length?'<br>❌ data quality — '+esc(r.data_quality.issues.join('; ')):'');
+ $('disagree').innerHTML=r.disagreement.indicators.map(i=>
+  '<div class="row"><span>'+(i.relation==='supporting'?'▲':i.relation==='contradicting'?'▼':'•')+' '+esc(i.name)+'</span><b>'
+  +esc(i.signal)+' · '+esc(i.value)+'</b></div>').join('')
+  +'<p class="note">Agreement '+r.disagreement.agreement_score.toFixed(2)+' · '+r.disagreement.indicators.length+' signals, disagreements shown, not hidden.</p>';
+ $('desk').textContent=$('narr').textContent;
+ rows($('deskRows'),[
+  ['Regime',ctx.live.regime.label||'—'],
+  ['Decision',jobs.final_recommendation],
+  ['Watch',oneThing(r,market,mins,stale,ctx)]]);
  const agg=flow.aggregated_spot;
- if(!agg){$('tape').textContent='Tape unavailable right now.';return;}
- $('tape').innerHTML='Buy '+agg.buy_volume_btc.toFixed(3)+' BTC ('+agg.buy_trades+' trades) · Sell '+
-  agg.sell_volume_btc.toFixed(3)+' BTC ('+agg.sell_trades+') · delta '+(agg.delta_btc>=0?'+':'')+agg.delta_btc.toFixed(3)+
-  ' · imbalance '+(agg.imbalance>=0?'+':'')+agg.imbalance.toFixed(3)+' · venues: '+(agg.exchanges||[]).join(', ');
+ $('tape').textContent=agg?'Buy '+agg.buy_volume_btc.toFixed(3)+' BTC ('+agg.buy_count+') · Sell '
+  +agg.sell_volume_btc.toFixed(3)+' BTC ('+agg.sell_count+') · imbalance '+agg.imbalance.toFixed(3)
+  +' · venues: '+(agg.exchanges||[]).join(', '):'Tape unavailable right now.';
+ recordReading(m,r,market,mins);
+ renderCharts(market);
 }
-function renderSnapshot(){
- const s=S.snapshot;if(!s){$('snapTime').textContent='Snapshot unavailable — record not shown rather than guessed.';
-  $('gateBrier').textContent='snapshot unavailable — bar not shown rather than guessed';
-  $('gateEv').textContent='snapshot unavailable';return;}
- const ageMin=Math.max(0,(Date.now()-new Date(s.generated_at))/60000);
- $('snapTime').textContent='Snapshot '+new Date(s.generated_at).toLocaleString()+' ('+ageMin.toFixed(0)+' min old'+(ageMin>30?', STALE':'')+') · backend ledger is source of truth';
- const r=s.record||{};
- $('recRecord').textContent=r.right+'R/'+r.wrong+'W ('+r.win_pct+'%)';
- $('recEvidence').textContent=r.evidence_windows+' graded windows';
- $('recBrier').textContent=(r.brier??'—')+' / '+(r.ece??'—');
- $('recPrev').textContent=r.previous_window||'—';
- const rcn=$('recentCallsNote');
- if(rcn)rcn.textContent='WIN/LOSS here is your manual grading on this device, not official settlement. Backend ledger is source of truth. Snapshot previous settled window (as of '+new Date(s.generated_at).toLocaleString()+(ageMin>30?', STALE — not live':'')+'): '+(r.previous_window||'—')+'.';
- const b=s.five_dollar_book||{};
- $('book5').textContent=b.wins+'W–'+b.losses+'L · '+(b.pnl_usd>=0?'+':'')+'$'+Number(b.pnl_usd).toFixed(2)+' · ROI '+b.roi_on_spent_pct+'% · '+b.pending_trades+' pending';
- const tb=$('topBook5');if(tb)tb.textContent=$('book5').textContent+' · snapshot '+ageMin.toFixed(0)+'m old';
- const tr=$('topRecord');if(tr)tr.textContent=r.right+'R/'+r.wrong+'W ('+r.win_pct+'%) · evidence '+r.evidence_windows;
- const d=s.disciplined_book||{};
- $('bookDisc').textContent=d.trades?d.wins+'W–'+d.losses+'L · '+(d.pnl_usd>=0?'+':'')+'$'+Number(d.pnl_usd).toFixed(2):'—';
- const sh=(s.shadow_looser_prospective||{}).variants||{};
- $('shadow').innerHTML=Object.entries(sh).map(([k,v])=>k+': '+v.trades+' trades '+v.wins+'W–'+v.losses+'L '+(v.pnl>=0?'+':'')+'$'+Number(v.pnl).toFixed(2)).join('<br>')||'—';
- const ev=((s.shadow_looser_prospective||{}).variants||{}).ev_positive;
- $('gateBrier').textContent=r.brier!=null?Number(r.brier).toFixed(4)+' (evidence '+(r.evidence_windows??'—')+' windows)':'not in snapshot';
- $('gateEv').textContent=ev?ev.trades+' prospective trades · '+ev.wins+'W–'+ev.losses+'L · '+(ev.pnl>=0?'+':'')+'$'+Number(ev.pnl).toFixed(2)+' paper · research only':'not in snapshot';
- $('gateCal').textContent=(s.model||{}).calibration_candidate||'REJECTED at 150 windows · closed';
- $('gateLine').textContent='A shadow has to beat the frozen Brier'+(r.brier!=null?' ('+Number(r.brier).toFixed(4)+')':'')+' on identical windows before it can move the call — none has.';
-}
-function renderSession(){
- const byCp={};let graded=0,right=0;
- S.session.forEach(s=>{if(s.result){graded++;if(s.result===s.call)right++;}});
- $('sessionScore').textContent=S.session.length+' opened windows · '+graded+' manually graded · '+
-  (graded?right+'/'+graded+' right ('+(right/graded*100).toFixed(0)+'%)':'none graded yet');
- const rc=$('recentCalls');
- if(rc){rc.innerHTML=S.session.length?S.session.slice(-8).reverse().map(s=>{
-   const badge=!s.result?'<span class="wlBadge pend">PENDING</span>'
-    :(s.result===s.call?'<span class="wlBadge win">WIN</span>':'<span class="wlBadge loss">LOSS</span>');
-   return '<div class="callRow"><span><b>'+s.call+' '+Number(s.conf).toFixed(1)+'%</b> · '+s.window+
-    ' · '+s.decision+' · grade '+s.grade+(s.result?' · settled '+s.result:'')+'</span>'+badge+'</div>';}).join('')
-  :'No windows opened on this device yet — calls appear here while the app is open. Missed = missed, no backfill.';}
- $('sessionLog').innerHTML=S.session.slice(-12).reverse().map((s,i)=>{
-  const idx=S.session.length-1-i;
-  return s.window+' '+s.call+' '+Number(s.conf).toFixed(1)+'% · '+s.decision+' · grade '+s.grade+
-   ' <button class="act" onclick="gradeSession('+idx+',\'UP\')">settled UP</button>'+
-   '<button class="act" onclick="gradeSession('+idx+',\'DOWN\')">settled DOWN</button>'+
-   (s.result?' → '+s.result+(s.result===s.call?' (right)':' (wrong)'):'');}).join('<br>');
-}
-window.gradeSession=(i,res)=>{S.session[i].result=res;localStorage.setItem('prophetSession',JSON.stringify(S.session));renderSession();};
-$('exportCsv').onclick=()=>{const rows=[['ticker','window','call','conf_pct','up_pct','ask','decision','grade','manual_result'],
- ...S.session.map(s=>[s.ticker,s.window,s.call,s.conf,s.up,s.ask,s.decision,s.grade,s.result])];
- const blob=new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='prophet-session.csv';a.click();};
-$('clearSession').onclick=()=>{S.session=[];localStorage.removeItem('prophetSession');renderSession();};
-
-// --- v2 glass UI layer (display only; frozen model above untouched) ---
-const askHist=[];let askHistTicker=null,lastAskPush=0;
-function setView(v){if(!['quick','more','full'].includes(v))v='quick';
- document.body.dataset.mode=v;
- $('viewQuick').classList.toggle('on',v==='quick');
- $('viewMore').classList.toggle('on',v==='more');
- $('viewFull').classList.toggle('on',v==='full');
- try{localStorage.setItem('prophetDensity',v);}catch(e){}}
-$('viewQuick').onclick=()=>setView('quick');$('viewMore').onclick=()=>setView('more');$('viewFull').onclick=()=>setView('full');
-document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>{setView(b.dataset.goto);window.scrollTo(0,0);});
-setView((()=>{try{return localStorage.getItem('prophetDensity')||'quick';}catch(e){return 'quick';}})());
-function renderSpace(r,market,mins,stale,ctx,flow){
- const p=r.prediction,jobs=r.three_jobs,side=p.direction;
- const ask=side==='UP'?market.yes_ask:market.no_ask, askC=ask*100, maxC=jobs.max_entry_cents;
- const set=(id,v)=>{const e=$(id);if(e)e.textContent=v;};
- const dist=(S.effSpot||S.spot)-market.target;
- set('spDecision',jobs.final_recommendation);
- $('spDecision').className='spDecision '+(jobs.final_recommendation.startsWith('PAPER')?'paper':'notrade');
- set('spDir',side+' · flip risk '+r.flip.flip_risk_pct.toFixed(1)+'%');
- set('spReason',jobs.final_recommendation==='NO TRADE'
-   ?'Direction is '+side+' '+p.confidence_pct.toFixed(1)+'%, but price/gates fail — right side, wrong price is still no trade.'
-   :'All gates pass at this price — paper only, nothing is placed.');
- set('spGrade','Grade '+r.signal_strength.grade+' · '+r.signal_strength.label+' · n='+r.signal_strength.evidence_n+' graded');
- set('spBallArrow',p.confidence_pct<52?'?':side==='UP'?'▲':'▼');
- set('spBallPct',p.confidence_pct.toFixed(1)+'%');
- const rev=S.lastReversal;
- $('spReversalAlert').style.display=(rev&&rev.strength==='confirmed')?'':'none';
- if(rev&&rev.strength==='confirmed')set('spReversalAlert','⚠ REVERSAL ADVISORY CONFIRMED against original '+rev.original_call+' — original not rewritten.');
- set('spCost','Costs '+askC.toFixed(1)+'¢ · worth paying '+(maxC==null?'—':maxC.toFixed(1)+'¢'));
- const pp=$('spPricePill');pp.textContent=(maxC!=null&&askC<=maxC)?'GOOD PRICE':'TOO EXPENSIVE';
- pp.className='pill '+((maxC!=null&&askC<=maxC)?'goodPill':'warnPill');
- if(maxC!=null){$('spGreenZone').style.width=Math.max(0,Math.min(100,maxC))+'%';
-  $('spHatch').style.left=Math.max(0,Math.min(100,maxC))+'%';$('spHatch').style.width=Math.max(0,100-Math.min(100,maxC))+'%';
-  $('spMaxMark').style.left='calc('+Math.max(0,Math.min(100,maxC))+'% - 1px)';}
- $('spAskMark').style.left='calc('+Math.max(0,Math.min(100,askC))+'% - 1px)';
- set('spBarLab','MAX '+(maxC==null?'—':maxC.toFixed(1)+'¢')+' · ASK '+askC.toFixed(1)+'¢ · need ≥5¢ edge after fees');
- set('spTapeLine','Tape: '+flow.label+' · score '+(flow.score>=0?'+':'')+Number(flow.score).toFixed(2)+' · display-only context');
- $('spConfBar').style.width=p.confidence_pct+'%';set('spConfVal',p.confidence_pct.toFixed(1)+'% (gate ≥65%)');
- $('spFlipBar').style.width=r.flip.flip_risk_pct+'%';set('spFlipVal',r.flip.flip_risk_pct.toFixed(1)+'% (gate ≤35%)');
- const implied=market.yes_ask&&market.no_ask?(market.yes_ask/(market.yes_ask+market.no_ask)*100):null;
- set('spModelP',p.up_pct.toFixed(1)+'%');
- set('spImpliedP',implied==null?'—':implied.toFixed(1)+'%');
- set('spBlendedP',p.up_pct.toFixed(1)+'% (frozen blend)');
- set('spTouch','Touch odds: distance '+fmt$(Math.abs(dist))+' in '+mins.toFixed(1)+' min · flip needs '+fmt$(Math.abs(dist))+' '+(dist>=0?'down':'up'));
- set('spAgreement','Agreement '+r.disagreement.agreement_score.toFixed(2)+' · rows are not independent evidence');
- const buyPct=clamp(50+Number(flow.score||0)*25,2,98);
- $('spBuyBar').style.width=buyPct+'%';$('spSellBar').style.width=(100-buyPct)+'%';
- set('spBuyLab','Buyers '+buyPct.toFixed(0)+'%');set('spSellLab','Sellers '+(100-buyPct).toFixed(0)+'%');
- // More / Full mirrors
- set('spDecision2',jobs.final_recommendation+' · '+side+' '+p.confidence_pct.toFixed(1)+'% · grade '+r.signal_strength.grade);
- set('spChecks',jobs.checks.map(c=>(c.passed?'PASS ':'FAIL ')+c.check+' — '+c.value).join('\n'));
- const top=r.disagreement.indicators.slice(0,3);
- $('spReasoning').innerHTML=top.map(i=>(i.relation==='supporting'?'▲':i.relation==='contradicting'?'▼':'•')+' <b>'+dispName(i.name)+'</b> '+i.signal+' — <span class="mut">'+i.value+'</span>').join('<br>');
- set('spFinalRec',jobs.final_recommendation+' — '+side+' '+p.confidence_pct.toFixed(1)+'% · ask '+askC.toFixed(1)+'¢ vs max '+(maxC==null?'—':maxC.toFixed(1)+'¢'));
- set('spUncertainty','Flip risk '+r.flip.flip_risk_pct.toFixed(1)+'% ('+r.flip.flip_risk_label+') · regime '+ctx.live.regime.label+' · tempering '+ctx.live.regime.tempering);
- set('spJobsA','A · Predict direction: '+side+' '+p.confidence_pct.toFixed(1)+'% (UP '+p.up_pct.toFixed(1)+' / DOWN '+p.down_pct.toFixed(1)+')');
- set('spJobsB','B · Calculate value: EV '+(jobs.ev_at_ask_cents==null?'—':jobs.ev_at_ask_cents.toFixed(1)+'¢')+' at ask '+askC.toFixed(1)+'¢, max '+(maxC==null?'—':maxC.toFixed(1)+'¢'));
- set('spJobsC','C · Protect bankroll: '+jobs.final_recommendation+' — max never lowered to force a trade; paper only.');
- set('spTelemetry','Spot '+fmt$(S.effSpot||S.spot)+' · target '+fmt$(market.target)+' · distance '+(dist>=0?'+':'−')+fmt$(Math.abs(dist))+' · Yes '+(market.yes_ask*100).toFixed(1)+'¢ / No '+(market.no_ask*100).toFixed(1)+'¢ · regime '+ctx.live.regime.label);
- const ind=ctx.live.indicators;
- set('spMomentum',ind?('EMA 9/21/50 '+fmt$(ind.ema_9)+' / '+fmt$(ind.ema_21)+' / '+fmt$(ind.ema_50)+' · VWAP '+fmt$(ind.vwap)+' · RSI '+ind.rsi_14+' · MACD '+ind.macd+' · ATR '+ind.atr_14):'indicators unavailable');
- set('spSessionLine','Session adjustment is inside the frozen model (capped); session stats embedded from history — display summary only.');
- // Always-live delivery hook (display only, zero model weight): widget /
- // Live Activity / local-alert bridge in always-live.js + native-bridge.js.
- try{document.dispatchEvent(new CustomEvent('prophet:call',{detail:{
-  ticker:market.ticker,direction:side,probUp:p.up_pct,probDown:p.down_pct,
-  grade:r.signal_strength.grade,recommendation:jobs.final_recommendation,
-  flipRiskPct:r.flip.flip_risk_pct,target:market.target,
-  windowLabel:($('windowLabel')||{}).textContent||'',minsLeft:mins,
-  record:($('spRecordStrip')||{}).textContent||'',updatedAt:Date.now()/1000,
-  stale:!!stale}}));}catch(e){}
-}
-function renderV2(r,market,mins,stale,ctx,flow){
- const p=r.prediction,jobs=r.three_jobs,side=p.direction;
- const ask=side==='UP'?market.yes_ask:market.no_ask;
- $('heroCall').innerHTML='Signaled <span class="'+(side==='UP'?'dirUp':'dirDown')+'">'+side+'.</span>';
- const dist=(S.effSpot||S.spot)-market.target,absDist=Math.abs(dist);
- const priceBit=jobs.final_recommendation==='NO TRADE'
-   ?'No clean edge yet — the price is not worth paying, so this stays NO TRADE.'
-   :'Price and gates line up for a paper trade — still paper only, nothing is placed.';
- $('readSentence').textContent='BTC is '+fmt$(absDist)+' '+(dist>=0?'above':'below')+' the target with '+mins.toFixed(1)+
-   ' minutes left. The frozen model leans '+side+' '+p.confidence_pct.toFixed(1)+'% (flip risk '+
-   r.flip.flip_risk_pct.toFixed(1)+'%, '+r.flip.flip_risk_label+'). '+priceBit;
- $('edgeTag').textContent=jobs.final_recommendation==='NO TRADE'?'No clean edge yet':'All gates passed · paper';
- $('probUpBar').style.width=p.up_pct+'%';$('probDownBar').style.width=p.down_pct+'%';
- $('probUpLab').textContent='UP '+p.up_pct.toFixed(1)+'%';$('probDownLab').textContent='DOWN '+p.down_pct.toFixed(1)+'%';
- const cps=S.checkpoints[S.mkt.ticker]||{};
- $('cardSignaled').textContent=cps[1]?cps[1].call+' '+cps[1].conf.toFixed(1)+'%':'pending';
- $('cardNow').textContent=side+' '+p.confidence_pct.toFixed(1)+'%';
- $('cardNowNote').textContent='grade '+r.signal_strength.grade+' · flip '+r.flip.flip_risk_pct.toFixed(1)+'%';
- $('cardDecision').textContent=jobs.final_recommendation;
- $('cardDecision').style.color=jobs.final_recommendation.startsWith('PAPER')?'var(--good)':'var(--warn)';
- $('cardDecisionNote').textContent=(ask*100).toFixed(1)+'¢ ask vs '+(jobs.max_entry_cents==null?'—':jobs.max_entry_cents.toFixed(1)+'¢ max');
- const frac=Math.max(0,Math.min(1,mins/15));
- $('ringArc').style.strokeDashoffset=String(264*(1-frac));
- $('ringTime').textContent=Math.floor(mins)+':'+String(Math.floor((mins%1)*60)).padStart(2,'0');
- $('railDistance').textContent=(dist>=0?'+':'−')+fmt$(absDist);
- $('railDistance').style.color=dist>=0?'var(--good)':'var(--bad)';
- $('railTarget').textContent=fmt$(absDist)+' '+(dist>=0?'above':'below')+' target · estimate '+fmt$(S.effSpot||S.spot)+' vs target '+fmt$(market.target)+' (BRTI approx)';
- // FLAYR-inspired live panel (display-only, zero model weight): countdown, target vs live, distance, progress
- const mmss=Math.floor(mins)+':'+String(Math.floor((mins%1)*60)).padStart(2,'0');
- $('stripLeft').textContent=mmss;
- $('stripWindow').textContent=$('windowLabel').textContent;
- $('stripSpot').textContent=fmt$(S.effSpot||S.spot);
- $('stripTarget').textContent=fmt$(market.target);
- $('stripDist').textContent=(dist>=0?'+':'−')+fmt$(absDist);
- $('stripDist').style.color=dist>=0?'var(--good)':'var(--bad)';
- $('stripDistNote').textContent=(dist>=0?'above':'below')+' target';
- const elapsedMin=Math.max(0,Math.min(15,15-mins));
- $('windowProgress').style.width=(elapsedMin/15*100).toFixed(1)+'%';
- $('progressElapsed').textContent='minute '+elapsedMin.toFixed(1)+' of 15';
- $('progressLeft').textContent=mmss+' remaining';
- $('centUp').textContent=(market.yes_ask*100).toFixed(1)+'¢';$('centDown').textContent=(market.no_ask*100).toFixed(1)+'¢';
- $('rrMax').textContent=jobs.max_entry_cents==null?'—':jobs.max_entry_cents.toFixed(1)+'¢'+(ask*100>jobs.max_entry_cents?' — ask above it, do not pay':'');
- $('rrEv').textContent=jobs.ev_at_ask_cents==null?'—':(jobs.ev_at_ask_cents>=0?'+':'')+jobs.ev_at_ask_cents.toFixed(1)+'¢ per contract';
- $('quietVal').textContent=r.flip.flip_risk_pct.toFixed(1)+'% flip chance';
- $('quietNote').textContent=p.confidence_pct<55
-   ?'Quiet zone: confidence under 55% — close to a coin flip. NO TRADE is a valid answer.'
-   :'Outside the quiet zone, but flip risk is still '+r.flip.flip_risk_pct.toFixed(1)+'% ('+r.flip.flip_risk_label+'). Nothing here is certain.';
- const elapsed=15-mins;
- $('signalsList').innerHTML=[1,3,5,7].map(cp=>cps[cp]
-   ?'● Minute '+cp+' — <b>'+cps[cp].call+' '+cps[cp].conf.toFixed(1)+'%</b> (UP '+cps[cp].up.toFixed(1)+'%)'
-   :'○ Minute '+cp+' — '+(elapsed>=cp+1?'missed (app not open)':'pending')).join('<br>')
-   +'<br><span class="mut">Checkpoints are not independent samples.</span>';
- // ZERO-inspired display only: dual cards + multi-price row + graded badge (zero model weight)
- const fairC=p.confidence_pct, maxC=jobs.max_entry_cents, evC=jobs.ev_at_ask_cents;
- $('dualUpProb').textContent='UP '+p.up_pct.toFixed(1)+'%';
- $('dualDownProb').textContent='DOWN '+p.down_pct.toFixed(1)+'%';
- $('dualUpNote').textContent='ask '+(market.yes_ask*100).toFixed(1)+'¢ · fair '+p.up_pct.toFixed(1)+'¢'+(side==='UP'?' · leading side':'');
- $('dualDownNote').textContent='ask '+(market.no_ask*100).toFixed(1)+'¢ · fair '+p.down_pct.toFixed(1)+'¢'+(side==='DOWN'?' · leading side':'');
- $('dualUp').classList.toggle('lead',side==='UP');$('dualDown').classList.toggle('lead',side==='DOWN');
- $('pcAsk').textContent=(ask*100).toFixed(1)+'¢';
- $('pcFair').textContent=fairC.toFixed(1)+'¢';
- $('pcMax').textContent=maxC==null?'—':maxC.toFixed(1)+'¢';
- $('pcEv').textContent=evC==null?'—':(evC>=0?'+':'')+evC.toFixed(1)+'¢';
- $('pcAsk').style.color=(maxC!=null&&ask*100>maxC)?'var(--warn)':'var(--good)';
- $('pcEv').style.color=(evC!=null&&evC>=0)?'var(--good)':'var(--bad)';
- const gb=$('gradedBadge');
- gb.textContent='GRADED · '+jobs.final_recommendation+' · Grade '+r.signal_strength.grade;
- gb.className='gradedBadge '+(jobs.final_recommendation.startsWith('PAPER')?'paper':'notrade');
- if(askHistTicker!==S.mkt.ticker){askHist.length=0;askHistTicker=S.mkt.ticker;}
- if(Date.now()-lastAskPush>4000&&ask>0){askHist.push({t:Date.now(),ask:ask*100,side});lastAskPush=Date.now();if(askHist.length>240)askHist.shift();}
- const cv=$('contractChart');if(cv){const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);
-  c.strokeStyle='rgba(216,180,254,.25)';c.setLineDash([6,6]);c.beginPath();
-  const maxY=jobs.max_entry_cents==null?null:260-(jobs.max_entry_cents/100)*240;
-  if(maxY!=null){c.moveTo(0,maxY);c.lineTo(700,maxY);c.stroke();c.setLineDash([]);
-   c.fillStyle='#d8b4fe';c.font='20px sans-serif';c.fillText('max '+jobs.max_entry_cents.toFixed(1)+'¢',12,Math.max(22,maxY-8));}
-  if(askHist.length>1){c.strokeStyle='#f6f1ff';c.lineWidth=3;c.beginPath();
-   askHist.forEach((a,i)=>{const x=10+i/(Math.max(1,askHist.length-1))*680,y=260-(a.ask/100)*240;i?c.lineTo(x,y):c.moveTo(x,y);});c.stroke();}
-  else{c.fillStyle='#bdb0dc';c.font='22px sans-serif';c.fillText('Collecting ask samples while open…',16,140);}}
- renderSpace(r,market,mins,stale,ctx,flow);
-}
-
-renderSession();
-pollMarket();pollSpot();pollCandles();pollTape();pollExtras();pollSnapshot();pollRecord();
-setInterval(pollSpot,3000);setInterval(pollTape,15000); // market self-schedules 2.5s + backoff in pollMarket
-setInterval(pollCandles,60000);setInterval(pollExtras,60000);setInterval(pollSnapshot,300000);setInterval(pollRecord,15000);
-setInterval(render,1000);
-
-// Manual + pull-to-refresh (display/fetch only): immediate market+spot+record.
-window.__prophetRefresh=function(){mktFails=0;pollMarket(true);pollSpot();pollRecord();render();};
-(function(){const el=document.getElementById('ptr');if(!el)return;
- let y0=null,pull=0,refreshing=false;
- const show=px=>{el.style.top=(Math.min(px,84)-56)+'px';el.style.transform='translateX(-50%) rotate('+Math.min(px,120)*2+'deg)';};
- const hide=()=>{el.style.top='-64px';el.classList.remove('spin');};
- document.addEventListener('touchstart',e=>{if(window.scrollY<=0&&e.touches.length===1){y0=e.touches[0].clientY;pull=0;}else y0=null;},{passive:true});
- document.addEventListener('touchmove',e=>{if(y0==null||refreshing)return;
+/* tabs + density */
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+b.dataset.tab));
+ window.scrollTo(0,0);render();});
+function setDensity(full){document.body.classList.toggle('full',full);
+ $('segC').classList.toggle('on',!full);$('segF').classList.toggle('on',full);
+ try{localStorage.setItem('kbDensity',full?'full':'condensed');}catch(e){}render();}
+$('segC').onclick=()=>setDensity(false);$('segF').onclick=()=>setDensity(true);
+try{if(localStorage.getItem('kbDensity')==='full')setDensity(true);}catch(e){}
+document.querySelectorAll('#tf button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#tf button').forEach(x=>x.classList.toggle('on',x===b));
+ S.tf=b.dataset.tf;
+ $('tfNote').textContent=S.tf==='1s'?'1s view is device-sampled live; no backfilled 1s history exists to show.'
+  :'Panels are device-sampled from live feeds; no backfilled history is invented.';
+ render();});
+$('btnExport').onclick=()=>{
+ const blob=new Blob([JSON.stringify(S.liveRecord||{},null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='knxwledgebot-record.json';a.click();};
+$('btnClear').onclick=()=>{if(confirm('Clear this phone\u2019s local session notes? The graded ledger is never touched.')){
+ try{localStorage.removeItem('prophetSession');}catch(e){}S.session=[];alert('Local session notes cleared.');}};
+$('btnSettled').onclick=()=>{document.querySelector('[data-tab="record"]').click();
+ const r=(S.liveRecord||{}).record||{};alert('Previous settled window: '+(r.previous_window||'loading…'));};
+/* live loops: market self-schedules 2.5s + backoff inside pollMarket */
+pollMarket();pollSpot();pollCandles();pollTape();pollExtras();pollRecord();
+setInterval(pollSpot,3000);setInterval(pollTape,15000);
+setInterval(pollCandles,60000);setInterval(pollExtras,60000);
+setInterval(pollRecord,15000);setInterval(render,1000);
+window.__kbRefresh=function(){mktFails=0;pollMarket(true);pollSpot();pollRecord();render();};
+/* pull-to-refresh */
+(function(){const el=$('ptr');let y0=null,pull=0,refreshing=false;
+ addEventListener('touchstart',e=>{if(scrollY<=0)y0=e.touches[0].clientY;},{passive:true});
+ addEventListener('touchmove',e=>{if(y0==null||refreshing)return;
   pull=e.touches[0].clientY-y0;
-  if(pull>8&&window.scrollY<=0){e.preventDefault();show(pull*0.55);}},{passive:false});
- document.addEventListener('touchend',()=>{if(y0==null)return;const go=pull>78;y0=null;pull=0;
-  if(!go){hide();return;}
-  refreshing=true;el.classList.add('spin');show(84);
-  try{if(navigator.vibrate)navigator.vibrate(12);}catch(e){}
-  window.__prophetRefresh();
-  setTimeout(()=>{refreshing=false;hide();},1400);},{passive:true});
-})();
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
-</script><script src="native-bridge.js"></script>
-<!-- Error reporting: inert until sentry-config.js holds a real DSN + SDK URL. -->
-<script src="sentry-config.js"></script>
-<script src="observability.js"></script>
-<!-- Optional login (App Store build only; guest mode = full access).
-     Reversible: remove these three lines to drop login entirely. -->
-<script src="vendor/supabase.js"></script>
-<script src="auth-config.js"></script>
-<script src="auth.js"></script>
-<!-- Prophet Pro tiers ($25/mo; free tier never paywalled). Reversible: remove these two lines. -->
-<script src="tiers-config.js"></script>
-<script src="tiers.js"></script>
-<!-- Always-live: install guidance, Pro alerts, refresh wiring. Reversible: remove these two lines + sw.js registration above. -->
-<script src="push-config.js"></script>
-<script src="always-live.js"></script>
-<!-- UI polish (display only). Reversible: remove this line. -->
-<script src="ui-polish.js"></script>
-<!-- Grok features (display only). Reversible: remove this line. -->
-<script src="grok-features.js"></script>
-<!-- Grok chart section (display only). Reversible: remove this line. -->
-<script src="grok-chart.js"></script>
-<script src="more-space.js"></script>
-<script src="live-tape.js"></script>
-<script src="space-upgrades.js"></script>
-<!-- FLAYR-inspired record presentation in current Prophet style (display only). -->
-<script src="flayr-features.js"></script>
-<!-- Learn tab: course/terms/cheat sheet/quiz (display only). -->
-<script src="learn.js"></script>
-<!-- UI upgrades 2026-12-25 (display only). Reversible: remove this line. -->
-<script src="ui-upgrades.js"></script>
-<script src="knxwledgebot.js"></script></body></html>
+  if(pull>0&&scrollY<=0){el.style.top=Math.min(pull*0.55,86)-60+'px';
+   el.lastChild.textContent=pull>78?'Release to refresh':'Pull to refresh';}},{passive:true});
+ addEventListener('touchend',()=>{if(y0==null)return;
+  if(pull>78&&!refreshing){refreshing=true;el.style.top='14px';el.lastChild.textContent='Refreshing…';
+   try{navigator.vibrate&&navigator.vibrate(12);}catch(e){}
+   window.__kbRefresh();
+   setTimeout(()=>{refreshing=false;el.style.top='-60px';},900);}
+  else el.style.top='-60px';
+  y0=null;pull=0;},{passive:true});})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
