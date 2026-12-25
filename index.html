@@ -2013,15 +2013,16 @@ async function pollSpot(){try{const t=await jget('https://api.exchange.coinbase.
  if(S.mkt){const mins=(new Date(S.mkt.close_time)-Date.now())/60000;
   if(mins<=1&&mins>0)S.settleSamples.push({t:Date.now(),p:S.spot});}
 }catch(e){S.feedErr.spot='Coinbase spot unavailable';}render();}
-async function pollCandles(){try{
+let kbCandlesInFlight=false,kbTapeInFlight=false,kbExtrasInFlight=false;
+async function pollCandles(){if(kbCandlesInFlight)return;kbCandlesInFlight=true;try{
  const end=new Date(),start=new Date(Date.now()-26*3600e3);
  const q=g=>`https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=${g}&start=${start.toISOString()}&end=${end.toISOString()}`;
  const map=raw=>raw.map(c=>({ts:c[0],low:c[1],high:c[2],open:c[3],close:c[4],volume:c[5]})).sort((a,b)=>a.ts-b.ts);
  S.candles15=map(await jget(q(900)));
  const s1=new Date(Date.now()-5*3600e3);
  S.candles1m=map(await jget(`https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=60&start=${s1.toISOString()}&end=${end.toISOString()}`));
-}catch(e){S.feedErr.candles='Coinbase candles unavailable';}render();}
-async function pollTape(){const now=Date.now()/1000;const venues={};
+}catch(e){S.feedErr.candles='Coinbase candles unavailable';}kbCandlesInFlight=false;render();}
+async function pollTape(){if(kbTapeInFlight)return;kbTapeInFlight=true;const now=Date.now()/1000;const venues={};
  const jobs={
   coinbase:async()=>{const d=await jget('https://api.exchange.coinbase.com/products/BTC-USD/trades?limit=500');
    return d.map(t=>[new Date(t.time).getTime()/1000,parseFloat(t.size),t.side==='sell']);},
@@ -2035,7 +2036,7 @@ async function pollTape(){const now=Date.now()/1000;const venues={};
    return d.map(t=>[t.T/1000,parseFloat(t.q),!t.m]);}};
  await Promise.all(Object.entries(jobs).map(async([k,f])=>{try{venues[k]=await f();}catch(e){}}));
  const agg=aggregatedFlow(venues,now);
- S.flow=combineFlow(agg,S.kalshiFlow||{});S.flowT=Date.now();render();}
+ S.flow=combineFlow(agg,S.kalshiFlow||{});S.flowT=Date.now();kbTapeInFlight=false;render();}
 // --- v1.4.1 input parity: multi-exchange BRTI-approx blend, 3-venue
 // funding blend, OKX liquidations, Robinhood divergence (ports of
 // market_data_extras.py + robinhood_feed.py + main() effective-spot rule).
@@ -2143,7 +2144,7 @@ async function robinhoodQuote(){
  return{available:true,price:round(price,2),mark_price:round(price,2),
   source:'Robinhood public web quote (context only; settlement is CF Benchmarks BRTI)'};
 }
-async function pollExtras(){
+async function pollExtras(){if(kbExtrasInFlight)return;kbExtrasInFlight=true;
  const[blend,funding,liq,rh]=await Promise.all([
   spotBlend().catch(()=>null),fundingOi().catch(()=>null),
   liquidationsOkx().catch(()=>null),robinhoodQuote().catch(()=>null)]);
@@ -2151,7 +2152,7 @@ async function pollExtras(){
  if(funding||liq){const score=extrasScore(funding,liq,null);
   S.extras={...score,funding_oi:funding||{},liquidations:liq||{},spot_blend:blend};}
  else S.extras=null;
- S.extrasT=Date.now();render();}
+ S.extrasT=Date.now();kbExtrasInFlight=false;render();}
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const RECORD_URL='https://prophet-record.marquezmcd1.workers.dev/record';
 function calibration(){const r=(S.liveRecord||{}).record||{};
@@ -2801,7 +2802,21 @@ function kbDesk(o){
  kbKdRenderRecord();
 }
 
+let kbLiveSig='';
+function kbLiveTick(){
+ try{
+  const o=kbOwnRecord();
+  const q=kbQueueLoad(),errs=kbErrLoad();
+  const online=('onLine' in navigator)?navigator.onLine:true;
+  const sig=[o.n,o.right,o.settled,o.notRecorded,o.bookN,
+   (typeof kbKdLocal!=='undefined'?Object.keys(kbKdLocal.satOut).length:0),
+   (typeof kbKdLocal!=='undefined'?kbKdLocal.ungraded:0),
+   q.length,q.length?q[q.length-1].at:0,online?1:0,
+   errs.length,errs.length?errs[errs.length-1].at:0].join('|');
+  if(sig!==kbLiveSig){kbLiveSig=sig;renderRecord();kbQueueRender();kbErrRender();}
+ }catch(e){}}
 function render(){
+ kbLiveTick();
  const now=Date.now();
  const ages={market:S.mktT?(now-S.mktT)/1000:null,spot:S.spotT?(now-S.spotT)/1000:null,flow:S.flowT?(now-S.flowT)/1000:null};
  const printAges=[ages.market,ages.spot].filter(v=>v!=null);
@@ -3124,11 +3139,11 @@ $('btnShare').onclick=shareCard;$('btnShare2').onclick=shareCard;
 /* live loops: market self-schedules 2.5s + backoff inside pollMarket */
 pollMarket();pollSpot();pollCandles();pollTape();pollExtras();pollRecord();pollMacro();
 const kbVis=f=>()=>{if(!document.hidden)f();};
-setInterval(kbVis(pollSpot),3000);setInterval(kbVis(pollTape),15000);
-setInterval(kbVis(pollCandles),60000);setInterval(kbVis(pollExtras),60000);
+setInterval(kbVis(pollSpot),3000);setInterval(kbVis(pollTape),5000);
+setInterval(kbVis(pollCandles),30000);setInterval(kbVis(pollExtras),30000);
 setInterval(kbVis(pollRecord),15000);setInterval(kbVis(render),1000);
 setInterval(kbVis(pollMacro),1800000);
-window.__kbRefresh=function(){mktFails=0;pollMarket(true);pollSpot();pollRecord();render();};
+window.__kbRefresh=function(){mktFails=0;pollMarket(true);pollSpot();pollTape();pollCandles();pollExtras();pollRecord();render();};
 
 /* Live ticker labels + 1s chart redraw (display only): every chart
    panel gets a price/clock/print-age ticker, redraws ~1s while the
