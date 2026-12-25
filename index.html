@@ -193,6 +193,70 @@ body:not(.full) .glancehide,body:not(.full) .eq,body:not(.full) #recStrip{displa
 body:not(.full) #heroCard{padding:16px 18px}
 body:not(.full) .kbstate{margin-bottom:12px}
 @media(prefers-reduced-motion:reduce){.dot,#ptr.refreshing img,.eq,img.mood-confident,img.mood-dizzy,img.mood-thinking{animation:none}.probbar .u,.probbar .d,.meter i,.brainwrap .ringfg{transition:none}}
+
+/* Full simplify v2 (owner-approved preview): grouped, collapsible
+   Call / Risk / Charts / Record / Evidence. Display only — grouping,
+   jump chips and remembered open state; no logic/probability change.
+   Condensed is untouched: headers/chips hidden, bodies always shown. */
+#fullNav{display:none}
+body.full #fullNav{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;
+ position:sticky;top:8px;z-index:45;margin:10px 16px 2px;padding:4px 2px;scrollbar-width:none}
+body.full #fullNav::-webkit-scrollbar{display:none}
+#fullNav button{flex:0 0 auto;border:0;border-radius:999px;padding:9px 15px;min-height:40px;
+ background:#fff;color:var(--ink);font-weight:900;font-size:14px;cursor:pointer;
+ box-shadow:0 6px 16px rgba(2,80,120,.16)}
+#fullNav button.on{background:#07304d;color:#fff}
+.fullgroup-head{display:none}
+body.full .fullgroup{margin:14px 0;scroll-margin-top:66px}
+body.full .fullgroup-head{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+ border:0;cursor:pointer;background:#fff;border-radius:24px;padding:14px 16px;min-height:64px;
+ box-shadow:0 12px 30px rgba(2,80,120,.14);color:var(--ink)}
+body.full .fullgroup.open .fullgroup-head{border-radius:24px 24px 8px 8px}
+.fullgroup-num{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:var(--brain);
+ color:#07304d;font-weight:950;font-size:19px;display:flex;align-items:center;justify-content:center}
+.fullgroup-tt{flex:1 1 auto;min-width:0}
+.fullgroup-tt .t{display:block;font-family:Georgia,'Playfair Display','Times New Roman',serif;
+ font-size:26px;font-weight:700;line-height:1.05}
+.fullgroup-tt .s{display:block;font-size:13.5px;color:var(--mut);margin-top:3px;line-height:1.35}
+.fullgroup-pill{flex:0 0 auto;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:900;
+ background:#ecfdf5;color:#065f46;white-space:nowrap}
+.fullgroup[data-fullgroup="risk"] .fullgroup-pill{background:#fff7ed;color:#9a3412}
+.fullgroup[data-fullgroup="charts"] .fullgroup-pill{background:#f0f9ff;color:#0369a1}
+.fullgroup[data-fullgroup="record"] .fullgroup-pill{background:#fff1f2;color:#9f1239}
+.fullgroup[data-fullgroup="evidence"] .fullgroup-pill{background:#e0f2fe;color:#075985}
+.fullgroup-chev{flex:0 0 auto;font-size:20px;font-weight:900;color:var(--deeppink);
+ transition:transform .2s}
+body.full .fullgroup.open .fullgroup-chev{transform:rotate(90deg)}
+body:not(.full) .fullgroup-body{display:block!important}
+body.full .fullgroup:not(.open) .fullgroup-body{display:none}
+body.full .fullgroup-body>.card{margin:10px 0}
+body.full .fullgroup-body>.card:first-child{margin-top:10px}
+/* Preview-v2 hero: dark navy decision card in Full only */
+body.full #heroCard{background:#07304d;color:#fff;border-color:#07304d}
+body.full #heroCard .eyebrow{color:#7dd3fc}
+body.full #heroCard .narr,body.full #heroCard .row b{color:#fff}
+body.full #heroCard .note,body.full #heroCard .row span,body.full #heroCard .plab{color:#bae6fd}
+body.full #heroCard .row{border-top-color:rgba(186,230,253,.25)}
+body.full #heroCard .tile{background:rgba(255,255,255,.09);border-color:rgba(186,230,253,.35)}
+body.full #heroCard .tile .k,body.full #heroCard .tile .s{color:#bae6fd}
+body.full #heroCard .tile .v{color:#fff}
+body.full #heroCard .cps .cp{color:#bae6fd}
+body.full #heroCard .meter{background:rgba(186,230,253,.3)}
+body.full #heroCard .chartLegend{color:#bae6fd}
+/* Preview-v2 accent tiles in the light sections */
+body.full .fullgroup-body .tile{border-left:5px solid var(--sky)}
+body.full .fullgroup-body .tile:nth-child(2n){border-left-color:var(--amber)}
+body.full .fullgroup-body .tile:nth-child(3n){border-left-color:var(--deeppink)}
+body.full .fullgroup-body .tile:nth-child(4n){border-left-color:var(--coral)}
+body.full #recStrip{top:60px}
+@media(max-width:420px){.fullgroup-tt .t{font-size:22px}
+ .fullgroup-pill{font-size:10px;padding:5px 8px}
+ .fullgroup-num{width:36px;height:36px;font-size:16px}}
+@media(max-width:350px){.fullgroup-pill{display:none}}
+@media(orientation:landscape) and (min-width:700px){
+ body.full section.tab.on{display:block}
+ body.full .fullgroup-body>.card{margin:10px 0}}
+@media(prefers-reduced-motion:reduce){.fullgroup-chev{transition:none}}
 </style></head><body>
 <div id="ptr" role="status" aria-label="Pull to refresh"><img src="brain.png" alt=""></div>
 <div id="offlineBar" role="alert"></div>
@@ -2734,6 +2798,120 @@ Object.keys(LEGENDS).forEach(function(id){
  var el=document.getElementById(id);if(!el||!el.parentNode)return;
  var extra=(el.classList&&el.classList.contains('glancehide'))?'glancehide':'';
  el.parentNode.insertBefore(build(LEGENDS[id],extra),el.nextSibling);});
+})();
+</script>
+<script>
+/* KnxwledgeBot Full simplify v2 (owner-approved preview).
+   Reorganizes Full into collapsible Call / Risk / Charts / Record /
+   Evidence sections with jump chips; open state is remembered on
+   this phone. Display only: existing cards are moved, never rebuilt,
+   so every id, handler, feed and probability is unchanged. Condensed
+   hides the headers/chips and always shows the bodies (glance rules
+   inside still apply). Evidence starts collapsed. */
+(function(){
+'use strict';
+var KEY='kbFullOpenV2';
+var state={call:true,risk:true,charts:true,record:true,evidence:false};
+try{var saved=JSON.parse(localStorage.getItem(KEY)||'null');
+ if(saved&&typeof saved==='object')Object.keys(state).forEach(function(k){
+  if(typeof saved[k]==='boolean')state[k]=saved[k];});}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function byId(id){return document.getElementById(id);}
+function cardOf(id){var el=byId(id);return el?el.closest('.card'):null;}
+function apply(key){
+ document.querySelectorAll('.fullgroup[data-fullgroup="'+key+'"]').forEach(function(g){
+  g.classList.toggle('open',!!state[key]);
+  var head=g.querySelector('.fullgroup-head');
+  if(head)head.setAttribute('aria-expanded',String(!!state[key]));});}
+function setOpen(key,open){state[key]=!!open;save();apply(key);
+ if(open){try{if(typeof render==='function')render();}catch(e){}
+  try{if(typeof renderRecord==='function')renderRecord();}catch(e){}}}
+function makeGroup(key,uid,num,title,sub,pill,nodes){
+ var g=document.createElement('div');
+ g.className='fullgroup';g.dataset.fullgroup=key;g.id='full-'+uid;
+ var head=document.createElement('button');
+ head.type='button';head.className='fullgroup-head';
+ head.setAttribute('aria-expanded',String(!!state[key]));
+ head.setAttribute('aria-controls','fullbody-'+uid);
+ head.setAttribute('aria-label',title+' section, tap to '+(state[key]?'collapse':'expand'));
+ head.innerHTML='<span class="fullgroup-num" aria-hidden="true">'+num+'</span>'
+  +'<span class="fullgroup-tt"><span class="t">'+title+'</span>'
+  +'<span class="s">'+sub+'</span></span>'
+  +'<span class="fullgroup-pill">'+pill+'</span>'
+  +'<span class="fullgroup-chev" aria-hidden="true">›</span>';
+ head.onclick=function(){setOpen(key,!state[key]);
+  head.setAttribute('aria-label',title+' section, tap to '+(state[key]?'collapse':'expand'));};
+ var body=document.createElement('div');
+ body.className='fullgroup-body';body.id='fullbody-'+uid;
+ (nodes||[]).forEach(function(n){if(n)body.appendChild(n);});
+ g.appendChild(head);g.appendChild(body);
+ g.classList.toggle('open',!!state[key]);
+ return g;}
+var callTab=byId('tab-call'),chartTab=byId('tab-chart'),
+    recordTab=byId('tab-record'),moreTab=byId('tab-more');
+if(!callTab||!chartTab||!recordTab||!moreTab)return;
+callTab.appendChild(makeGroup('call','call','1','Call',
+ 'Decision first — why, distance, checkpoints','PAPER ONLY',
+ [byId('recStrip'),byId('heroCard')]));
+callTab.appendChild(makeGroup('risk','risk','2','Risk',
+ 'Rug check, warnings, pressure — visible, not buried','RUG CHECK',
+ [byId('kdCard'),cardOf('riskRows'),byId('prophetInfoCard')]));
+callTab.appendChild(makeGroup('evidence','evidence','›','Evidence / raw audit',
+ 'Engines, gates, contract depth — collapsed until you want it','RAW AUDIT',
+ [cardOf('engines'),cardOf('contractGrid')]));
+chartTab.appendChild(makeGroup('charts','charts','3','Charts',
+ 'White price, EMAs, VWAP, target — legend on every chart','● LIVE 1s',
+ [cardOf('chPrice')]));
+recordTab.appendChild(makeGroup('record','record','4','Record',
+ 'Public record — wins, losses, $5 book, streak','LOSSES IN'));
+recordTab.querySelector('.fullgroup-body').appendChild(cardOf('recHead'));
+recordTab.querySelector('.fullgroup-body').appendChild(cardOf('kdSatOut'));
+recordTab.appendChild(makeGroup('evidence','evidence-record','›','Evidence / raw audit',
+ 'Paper book, ledger, calibration, settled windows','RAW AUDIT',
+ [cardOf('paperRows'),cardOf('ledgerDetailRows'),cardOf('calRows'),
+  cardOf('ledgerHonestyRows'),cardOf('ledgerRows')]));
+moreTab.appendChild(makeGroup('evidence','evidence-more','›','Evidence / raw audit',
+ 'Live desk detail, disagreement, every signal','RAW AUDIT',
+ [cardOf('desk'),cardOf('disagree'),cardOf('signalsFull')]));
+var settings=cardOf('btnHaptic');
+if(settings)moreTab.appendChild(settings);
+Object.keys(state).forEach(apply);
+/* Jump chips: 1 Call / 2 Risk / 3 Charts / 4 Record / Evidence */
+var seg=document.querySelector('.seg');
+var nav=document.createElement('div');
+nav.id='fullNav';nav.setAttribute('role','navigation');
+nav.setAttribute('aria-label','Full sections');
+var JUMPS=[['call','1 Call','call','full-call'],
+ ['risk','2 Risk','call','full-risk'],
+ ['charts','3 Charts','chart','full-charts'],
+ ['record','4 Record','record','full-record'],
+ ['evidence','Evidence','call','full-evidence']];
+JUMPS.forEach(function(j){
+ var b=document.createElement('button');
+ b.type='button';b.textContent=j[1];b.dataset.fulljump=j[0];
+ if(j[0]==='call')b.classList.add('on');
+ b.onclick=function(){
+  var tab=j[2],targetId=j[3];
+  if(j[0]==='evidence'){
+   var cur=document.querySelector('section.tab.on');
+   if(cur&&cur.id==='tab-record'){tab='record';targetId='full-evidence-record';}
+   else if(cur&&cur.id==='tab-more'){tab='more';targetId='full-evidence-more';}}
+  setOpen(j[0],true);
+  nav.querySelectorAll('button').forEach(function(x){
+   x.classList.toggle('on',x===b);});
+  var tabBtn=document.querySelector('#tabs button[data-tab="'+tab+'"]');
+  var curTab=document.querySelector('section.tab.on');
+  if(tabBtn&&(!curTab||curTab.id!=='tab-'+tab))tabBtn.click();
+  setTimeout(function(){var t=byId(targetId);
+   if(t)t.scrollIntoView({behavior:'smooth',block:'start'});},60);};
+ nav.appendChild(b);});
+if(seg&&seg.parentNode)seg.parentNode.insertBefore(nav,seg.nextSibling);
+var TABCHIP={call:'call',chart:'charts',record:'record',more:'evidence'};
+document.querySelectorAll('#tabs button').forEach(function(b){
+ b.addEventListener('click',function(){
+  var key=TABCHIP[b.dataset.tab];
+  nav.querySelectorAll('button').forEach(function(x){
+   x.classList.toggle('on',x.dataset.fulljump===key);});});});
 })();
 </script>
 </body></html>
