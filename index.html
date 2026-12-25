@@ -73,6 +73,7 @@ nav button .ic{display:block;font-size:20px;line-height:1.1}
 nav button.on{color:var(--ink);background:#fff;box-shadow:0 6px 18px rgba(2,80,120,.22)}
 .tf{display:flex;gap:8px;margin:10px 0}.tf button{border:2px solid #bae6fd;background:#fff;border-radius:999px;padding:7px 16px;font-weight:800;color:var(--skydeep);cursor:pointer}
 .tf button.on{background:var(--deeppink);border-color:var(--deeppink);color:#fff}
+.liveTick{font-size:12.5px;font-weight:700;color:#0369a1;margin:2px 0 4px;font-variant-numeric:tabular-nums}
 canvas.chart{width:100%;height:150px;background:#f8fdff;border:1px solid #e0f2fe;border-radius:16px}
 .plab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:800;margin:14px 0 6px}
 .dots{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0;padding:10px;border-radius:16px;background:linear-gradient(90deg,rgba(135,206,235,.25),rgba(249,168,201,.25));position:relative}
@@ -1298,6 +1299,21 @@ function recordReading(m,r,market,mins){
   +' '+rev.reversal_prob_pct+'% · persistence '+rev.persistence:'No reversal advisory this window.';
  $('quiet').textContent=r.flip.flip_risk_pct>=45?'Not quiet — flip risk is high.':'Quiet-zone check: flip risk '+r.flip.flip_risk_pct.toFixed(1)+'%, grade '+r.signal_strength.grade+'.';
 }
+/* Live chart tickers (display only): charts redraw ~1s while visible
+   with the in-progress candle updated from the live spot print. This
+   works on a COPY — S.candles1m/15 fed to the frozen model are never
+   mutated, so probabilities/gates/decisions are untouched. */
+const kbSpotHist=[]; // 1s device samples {t,p} while open, no backfill
+function kbSampleSpot(){if(S.spot>0){const n=Date.now(),l=kbSpotHist[kbSpotHist.length-1];
+ if(!l||n-l.t>=900){kbSpotHist.push({t:n,p:S.spot});if(kbSpotHist.length>900)kbSpotHist.shift();}}}
+function kbLiveCandles(arr,periodSec){const c=(arr||[]).slice();
+ if(!c.length||!(S.spot>0))return c;
+ const bucket=Math.floor(Date.now()/1000/periodSec)*periodSec,last=c[c.length-1];
+ if(last.ts>=bucket)c[c.length-1]={...last,close:S.spot,
+  high:Math.max(last.high,S.spot),low:Math.min(last.low,S.spot)};
+ else if(bucket-last.ts<=periodSec*2)c.push({ts:bucket,open:last.close,close:S.spot,
+  high:Math.max(last.close,S.spot),low:Math.min(last.close,S.spot),volume:0});
+ return c;}
 function lineChart(cv,series,target){
  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
  const all=series.flatMap(s=>s.data).filter(v=>v!=null&&isFinite(v));
@@ -1315,10 +1331,13 @@ function lineChart(cv,series,target){
  const last=series[0].data.filter(v=>v!=null).pop();
  if(last!=null)ctx.fillText(Number(last).toLocaleString(undefined,{maximumFractionDigits:2}),24,34);}
 function renderCharts(market){
- const tf=S.tf||'1m';
- const src=tf==='15m'?S.candles15:S.candles1m;
- const step=tf==='5m'?5:1;
- const candles=src.filter((c,i)=>i%step===0).slice(-120);
+ const tf=S.tf||'1m';kbSampleSpot();
+ let candles;
+ if(tf==='1s'&&kbSpotHist.length>=2)
+  candles=kbSpotHist.slice(-300).map(h=>({close:h.p,volume:0}));
+ else if(tf==='15m')candles=kbLiveCandles(S.candles15,900).slice(-120);
+ else if(tf==='5m')candles=kbAgg(kbLiveCandles(S.candles1m,60),5).slice(-120);
+ else candles=kbLiveCandles(S.candles1m,60).slice(-120);
  const closes=candles.map(c=>c.close);
  const vwap=[];let pv=0,vv=0;
  candles.forEach(c=>{pv+=c.close*(c.volume||0);vv+=(c.volume||0);vwap.push(vv?pv/vv:null);});
@@ -1446,7 +1465,7 @@ function kbAgg(candles,step){const out=[];
  return out;}
 function kbDrawCandles(market){
  const cv=$('vbCandles');if(!cv)return;
- const c=(S.candles1m||[]).slice(-30),x=cv.getContext('2d'),W=cv.width,H=cv.height;
+ const c=kbLiveCandles(S.candles1m||[],60).slice(-30),x=cv.getContext('2d'),W=cv.width,H=cv.height;
  x.clearRect(0,0,W,H);
  if(c.length<3){x.fillStyle='#47657d';x.font='28px sans-serif';
   x.fillText('Collecting 1m candles…',24,60);return;}
@@ -1905,10 +1924,71 @@ $('btnShare').onclick=shareCard;$('btnShare2').onclick=shareCard;
  b.onclick=()=>{kbHaptic=!kbHaptic;try{localStorage.setItem('kbHaptic',kbHaptic?'1':'0');}catch(e){}paint();kbTap();};})();
 /* live loops: market self-schedules 2.5s + backoff inside pollMarket */
 pollMarket();pollSpot();pollCandles();pollTape();pollExtras();pollRecord();
-setInterval(pollSpot,3000);setInterval(pollTape,15000);
-setInterval(pollCandles,60000);setInterval(pollExtras,60000);
-setInterval(pollRecord,15000);setInterval(render,1000);
+const kbVis=f=>()=>{if(!document.hidden)f();};
+setInterval(kbVis(pollSpot),3000);setInterval(kbVis(pollTape),15000);
+setInterval(kbVis(pollCandles),60000);setInterval(kbVis(pollExtras),60000);
+setInterval(kbVis(pollRecord),15000);setInterval(kbVis(render),1000);
 window.__kbRefresh=function(){mktFails=0;pollMarket(true);pollSpot();pollRecord();render();};
+
+/* Live ticker labels + 1s chart redraw (display only): every chart
+   panel gets a price/clock/print-age ticker, redraws ~1s while the
+   tab is visible, pauses hidden, resumes instantly on return.
+   Tape data still polls at its model cadence; its age ticks honestly. */
+(function(){
+ const panels=[['chPrice','Price'],['chRsi','RSI'],['chMacd','MACD'],
+  ['chVol','Volume'],['vbCandles','Candles 1m'],['eeg','Prob path'],['tape','Tape']];
+ const labs={};
+ panels.forEach(([id,name])=>{const el=$(id);if(!el||!el.parentNode)return;
+  const d=document.createElement('div');
+  d.className='liveTick '+String(el.className||'').replace(/\b(chart|vbcandle|note)\b/g,'');
+  d.id='lt-'+id;d.setAttribute('aria-hidden','true');d.textContent=name+' · waiting…';
+  el.parentNode.insertBefore(d,el);labs[id]={d,name};});
+ const clock=()=>new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',
+  hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true}).format(new Date())+' ET';
+ function panelVal(id){
+  try{
+   if(id==='eeg'){const k=S.lastResult&&S.lastResult.kb;
+    return k?'UP '+k.up.toFixed(1)+'%':'—';}
+   if(id==='tape'){const a=S.flow&&S.flow.aggregated_spot;
+    return a?'imbalance '+Number(a.imbalance).toFixed(3):'unavailable';}
+   const closes=kbLiveCandles(S.candles1m,60).map(c=>c.close);
+   if(id==='chRsi'&&closes.length>15){let g=0,l=0;
+    for(let i=closes.length-14;i<closes.length;i++){const d=closes[i]-closes[i-1];
+     if(d>0)g+=d;else l-=d;}
+    return 'RSI '+(l===0?100:100-100/(1+g/l)).toFixed(1);}
+   if(id==='chMacd'&&closes.length>26){
+    const m=emaSeries(closes,12).pop()-emaSeries(closes,26).pop();
+    return 'MACD '+(m>=0?'+':'')+m.toFixed(2);}
+   if(id==='chVol'){const c=kbLiveCandles(S.candles1m,60),v=c.length?c[c.length-1].volume:0;
+    return 'in-progress vol '+(v||0).toFixed(2)+' BTC (partial)';}
+  }catch(e){}
+  return S.spot>0?fmt$(S.spot):'—';}
+ function tick(){
+  if(document.hidden)return;
+  kbSampleSpot();
+  const now=Date.now(),age=S.spotT?(now-S.spotT)/1000:null;
+  const state=age==null?'WAITING':age>10?'DELAYED':'LIVE';
+  panels.forEach(([id])=>{const L=labs[id];if(!L)return;
+   const a=id==='tape'?(S.flowT?(now-S.flowT)/1000:null):age;
+   L.d.textContent='● '+state+' '+L.name+' · '+panelVal(id)+' · '+clock()
+    +' · '+(id==='tape'?'tape ':'print ')+(a==null?'—':a.toFixed(0)+'s ago')
+    +' · ~1s while visible';});
+  const lr=S.lastResult;
+  if(lr&&lr.market){try{renderCharts(lr.market);}catch(e){}
+   try{kbDrawCandles(lr.market);}catch(e){}
+   if(lr.kb)try{drawEeg(lr.kb.conf,lr.kb.flip);}catch(e){}}
+ }
+ let lastResumePoll=0;
+ function resume(){if(document.hidden)return;kbSampleSpot();render();tick();
+  const n=Date.now();if(n-lastResumePoll>10000){lastResumePoll=n;
+   try{pollCandles();}catch(e){}try{pollTape();}catch(e){}}}
+ document.addEventListener('visibilitychange',resume);
+ addEventListener('pageshow',resume);addEventListener('focus',resume);
+ addEventListener('online',resume);
+ setInterval(tick,1000);tick();
+ window.__kbLiveCharts={tick:tick,_test:{hist:function(){return kbSpotHist;},
+  liveCandles:kbLiveCandles}};
+})();
 /* pull-to-refresh */
 (function(){const el=$('ptr');let y0=null,pull=0,refreshing=false;
  addEventListener('touchstart',e=>{if(scrollY<=0)y0=e.touches[0].clientY;},{passive:true});
