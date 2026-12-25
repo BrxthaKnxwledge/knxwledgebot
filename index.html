@@ -187,7 +187,7 @@ body:not(.full) #heroCard{padding:16px 18px}
 body:not(.full) .kbstate{margin-bottom:12px}
 @media(prefers-reduced-motion:reduce){.dot,#ptr.refreshing img,.eq,img.mood-confident,img.mood-dizzy,img.mood-thinking{animation:none}.probbar .u,.probbar .d,.meter i,.brainwrap .ringfg{transition:none}}
 </style></head><body>
-<div id="ptr" role="status" aria-label="Pull to refresh"><img src="brain.png" alt="">Pull to refresh</div>
+<div id="ptr" role="status" aria-label="Pull to refresh"><img src="brain.png" alt=""></div>
 <div id="offlineBar" role="alert"></div>
 <header>
  <span class="eq" aria-hidden="true" style="right:12%;top:16px;font-size:30px">π</span>
@@ -1998,7 +1998,7 @@ window.__kbRefresh=function(){mktFails=0;pollMarket(true);pollSpot();pollRecord(
    el.lastChild.textContent=pull>78?'Release to refresh':'Pull to refresh';}},{passive:true});
  addEventListener('touchend',()=>{if(y0==null)return;
   if(pull>78&&!refreshing){refreshing=true;el.style.top='14px';el.classList.add('refreshing');
-   el.lastChild.textContent='Refreshing… brain spinning';
+   el.lastChild.textContent='';
    kbTap();
    window.__kbRefresh();
    setTimeout(()=>{refreshing=false;el.classList.remove('refreshing');el.style.top='-60px';},900);}
