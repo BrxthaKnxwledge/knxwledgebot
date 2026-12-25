@@ -183,6 +183,7 @@ nav button{min-width:0}.livebar .pill{max-width:100%;overflow-wrap:anywhere}
 canvas.vbcandle{width:100%;height:190px;background:#f8fdff;border:1px solid #e0f2fe;border-radius:16px}
 /* Condensed = true glance (KnxwledgeBot only); Full keeps everything */
 body:not(.full) .glancehide,body:not(.full) .eq,body:not(.full) #recStrip{display:none!important}
+.glanceextras{margin-top:12px}.glanceextras .narr{font-size:15px;margin:4px 0 0}
 body:not(.full) #heroCard{padding:16px 18px}
 body:not(.full) .kbstate{margin-bottom:12px}
 @media(prefers-reduced-motion:reduce){.dot,#ptr.refreshing img,.eq,img.mood-confident,img.mood-dizzy,img.mood-thinking{animation:none}.probbar .u,.probbar .d,.meter i,.brainwrap .ringfg{transition:none}}
@@ -236,6 +237,11 @@ body:not(.full) .kbstate{margin-bottom:12px}
   <p class="note glancehide" id="variantNote">Chart-weighted shadow variant — stronger chart weighting + price-blind decision: always PAPER TRADE the chart direction. Ask/max information only. Evidence restarts for this variant; Prophet record/books unchanged.</p>
   <canvas class="glancehide" id="eeg" width="700" height="60" role="img" aria-label="Brainwave of the live probability"></canvas>
   <div class="probbar" id="probBar" role="img" aria-label="Probability: waiting"><div class="u" id="barU" style="width:50%"><span id="labU">UP —%</span></div><div class="d" id="barD" style="width:50%"><span id="labD">DOWN —%</span></div></div>
+  <div class="condonly glanceextras" id="callGlance">
+   <div id="callGlanceRows"><div class="row"><span>Distance to target</span><b>waiting for live feed</b></div></div>
+   <div class="plab">One thing to watch</div><p class="narr" id="oneThingCall">Waiting for the live feed.</p>
+   <p class="denshint">Condensed glance: call, distance and the one risk. Switch to Full for evidence, chart read and the warning checklist.</p>
+  </div>
   <div class="plab glancehide" style="margin-top:12px">Thinking meter · flip strain</div>
   <div class="meter glancehide" role="img" id="thinkMeter" aria-label="Thinking meter: waiting"><i id="thinkFill"></i></div>
   <div class="note glancehide" id="thinkTxt">Flip strain loads with the live call.</div>
@@ -297,8 +303,8 @@ body:not(.full) .kbstate{margin-bottom:12px}
   <p class="note glancehide" id="recSub">Loading live record…</p><div class="plab glancehide">Neuron streak · last graded synapses</div><div class="dots" id="recDots" role="img" aria-label="Recent graded results"></div>
   <p class="note" id="recStreak"></p>
   <p class="note glancehide"><b>Chart-weighted shadow variant:</b> its evidence count restarts from this change. The lifetime record above is the unchanged Prophet ledger, shown for reference — it is not this variant’s evidence.</p>
-  <div class="condonly glancehide"><div id="recMini"></div></div>
-  <p class="denshint condonly">Condensed glance: record, streak and dots. Switch to Full for ledger, books, Brier and export.</p>
+  <div class="condonly glanceextras"><div id="recMini"></div></div>
+  <p class="denshint condonly">Condensed glance: record, streak, dots, $5 book and previous window. Switch to Full for the ledger, book detail, Brier and export.</p>
   <div class="fullonly">
   <button type="button" class="btn" id="btnShare2" aria-label="Share KnxwledgeBot record card">Share card 🧠</button><button type="button" class="btn" id="btnExport">Export</button><button type="button" class="btn ghost" id="btnClear">Clear</button>
   <button type="button" class="btn" id="btnSettled">Settled window</button>
@@ -318,8 +324,8 @@ body:not(.full) .kbstate{margin-bottom:12px}
   <div class="tf glancehide" id="tf"><button type="button" data-tf="1s" aria-pressed="false" aria-label="1s chart timeframe">1s</button><button type="button" data-tf="1m" class="on" aria-pressed="true" aria-label="1m chart timeframe">1m</button><button type="button" data-tf="5m" aria-pressed="false" aria-label="5m chart timeframe">5m</button><button type="button" data-tf="15m" aria-pressed="false" aria-label="15m chart timeframe">15m</button></div>
   <p class="note glancehide" id="tfNote">Panels are device-sampled from live feeds; no backfilled history is invented.</p>
   <div class="plab">Price · EMA 9/21/50/200 · VWAP · target</div><canvas class="chart" id="chPrice" role="img" aria-label="Price chart with EMA, VWAP and target" width="700" height="300"></canvas>
-  <div class="condonly glancehide"><div id="chartMini"></div></div>
-  <p class="denshint condonly">Condensed glance: price only. Switch to Full for RSI, MACD, volume, candles, ticker and tape.</p>
+  <div class="condonly glanceextras"><div class="vbchips" role="group" aria-label="Chart glance chips"><span class="vbchip" id="cgEma">EMA —</span><span class="vbchip" id="cgVwap">VWAP —</span><span class="vbchip" id="cgRsi">RSI —</span></div><div id="chartMini"></div></div>
+  <p class="denshint condonly">Condensed glance: price, EMA/VWAP/RSI chips and target. Switch to Full for MACD, volume, candles, ticker detail and tape.</p>
   <div class="fullonly">
   <div class="plab">RSI</div><canvas class="chart" id="chRsi" role="img" aria-label="RSI chart" width="700" height="300"></canvas>
   <div class="plab">MACD</div><canvas class="chart" id="chMacd" role="img" aria-label="MACD chart" width="700" height="300"></canvas>
@@ -336,8 +342,9 @@ body:not(.full) .kbstate{margin-bottom:12px}
 <section class="tab" id="tab-more" aria-label="More">
  <div class="card"><h2 class="serif">Live desk</h2><p class="narr" id="desk">Waiting for the live feed…</p><div class="glancehide" id="deskRows"></div>
   <div class="condonly"><div class="plab">One thing to watch</div><p class="narr" id="oneThingMore">Waiting for the live feed.</p></div>
+  <div class="condonly glanceextras"><div id="moreGlanceRows"><div class="row"><span>Disagreement</span><b>signals load with the live call</b></div></div></div>
   <div class="fullonly"><div class="plab">Desk detail</div><div id="deskFull"></div></div>
-  <p class="denshint condonly">Condensed glance: desk headline + One Thing. Switch to Full for desk detail, disagreement, settings and all signals.</p></div>
+  <p class="denshint condonly">Condensed glance: desk headline, One Thing, disagreement count and mode. Switch to Full for desk detail, every signal and settings.</p></div>
  <div class="card glancehide"><h2 class="serif">Disagreement</h2>
   <div class="condonly" id="disagreeMini"><p class="note">Signals load with the live call.</p></div>
   <div class="fullonly" id="disagree"><p class="note">Signals load with the live call.</p></div></div>
@@ -1803,6 +1810,11 @@ function render(){
   ['EV at the ask (info only)',jobs.ev_at_ask_cents==null?'—':(jobs.ev_at_ask_cents>=0?'+':'')+jobs.ev_at_ask_cents.toFixed(1)+'¢ per contract · ignored for decision'],
   ['Flip risk (chart-weighted)',kb.flip.toFixed(1)+'%']]);
  $('oneThing').textContent=oneThing(rD,market,mins,stale,ctx);{const om=$('oneThingMore');if(om)om.textContent=$('oneThing').textContent;}
+ // Condensed Call glance extras only: distance + One Thing (evidence/chart-read stay Full).
+ rows($('callGlanceRows'),[
+  ['Distance to target',(dist>=0?'+':'−')+fmt$(Math.abs(dist))+' '+(dist>=0?'above':'below')],
+  ['Flip needs',fmt$(Math.abs(dist))+' '+(dist>=0?'down':'up')+' in '+mins.toFixed(1)+' min']]);
+ $('oneThingCall').textContent=$('oneThing').textContent;
  $('engines').innerHTML=[
   ['Frozen base',kb.frozenSide+' '+Math.max(kb.frozenUp,100-kb.frozenUp).toFixed(1)+'%','v1.4.1 unchanged'],
   ['Chart-weighted',side+' '+kb.conf.toFixed(1)+'%','adj '+(kb.adj>=0?'+':'')+kb.adj.toFixed(1)+'pp · shadow'],
@@ -1818,6 +1830,10 @@ function render(){
   nCon=inds.filter(i=>i.relation==='contradicting').length,
   nNeu=inds.length-nSup-nCon;
  // Condensed More: agreement headline + who disagrees, nothing else.
+ // Condensed More glance extras only: disagreement count + mode (names/signals stay Full).
+ rows($('moreGlanceRows'),[
+  ['Disagreement',nSup+' supporting · '+nCon+' contradicting · '+nNeu+' neutral'],
+  ['Mode',kbVbMode==='patient'?'🧠 Patient — only LOCKED counts':'⚡ Early — acts on the lean']]);
  rows($('disagreeMini'),[
   ['Agreement',r.disagreement.agreement_score.toFixed(2)+' · '+inds.length+' signals'],
   ['Supporting / contradicting / neutral',nSup+' / '+nCon+' / '+nNeu],
@@ -1857,10 +1873,21 @@ function render(){
   +kbNum(agg.sell_volume_btc,3)+' BTC ('+(agg.sell_trades??'—')+') · imbalance '+kbNum(agg.imbalance,3)
   +' · venues: '+(agg.exchanges||[]).join(', '):'Tape unavailable right now.';
  // Condensed Chart glance + Full ticker/tape detail.
+ {const ind=(ctx.live&&ctx.live.indicators)||{};
+  const emaTxt=ind.ema_9!=null&&ind.ema_21!=null?'EMA9 '+(ind.ema_9>ind.ema_21?'>':'<')+' EMA21':'EMA —';
+  $('cgEma').textContent=emaTxt;$('cgEma').className='vbchip '+(ind.ema_9!=null&&ind.ema_21!=null?(ind.ema_9>ind.ema_21?'up':'down'):'');
+  $('cgEma').setAttribute('aria-label','EMA trend chip: '+emaTxt);
+  const vwapPct=ind.vwap?((effSpot-ind.vwap)/ind.vwap*100):null;
+  const vwapTxt=vwapPct==null?'VWAP —':'VWAP '+(vwapPct>=0?'+':'')+vwapPct.toFixed(2)+'%';
+  $('cgVwap').textContent=vwapTxt;$('cgVwap').className='vbchip '+(vwapPct==null?'':vwapPct>=0?'up':'down');
+  $('cgVwap').setAttribute('aria-label','VWAP chip: spot '+vwapTxt+' versus VWAP');
+  const rsiG=ind.rsi_14;
+  const rsiTxt=rsiG==null?'RSI —':'RSI '+rsiG.toFixed(1)+' · '+(rsiG>=70?'overbought':rsiG<=30?'oversold':'neutral');
+  $('cgRsi').textContent=rsiTxt;$('cgRsi').className='vbchip '+(rsiG==null?'':rsiG>=70?'down':rsiG<=30?'up':'');
+  $('cgRsi').setAttribute('aria-label','RSI chip: '+rsiTxt+', reading not a signal');}
  rows($('chartMini'),[
   ['Spot / estimate',fmt$(S.spot)+' / '+fmt$(effSpot)],
-  ['Target',fmt$(market.target)+' · '+(dist>=0?'+':'−')+fmt$(Math.abs(dist))],
-  ['UP / DOWN ask',(market.yes_ask*100).toFixed(1)+'¢ / '+(market.no_ask*100).toFixed(1)+'¢']]);
+  ['Target',fmt$(market.target)+' · '+(dist>=0?'+':'−')+fmt$(Math.abs(dist))]]);
  rows($('tickerRows'),[
   ['Spot (Coinbase print)',fmt$(S.spot)],
   ['Estimate used',fmt$(effSpot)+(S.blend?' · blend of '+S.blend.n_inliers+' venues (BRTI approx)':' · Coinbase only')],
@@ -1882,6 +1909,7 @@ function render(){
   :[['Tape','unavailable right now']]);
  recordReading(m,rD,market,mins);
  try{kbVanderbrink({m,kb,kbState,market,mins,effSpot,dist,stale,ctx,flow,r,askC});}catch(e){}
+ $('oneThingCall').textContent=$('oneThing').textContent;
  renderCharts(market);
 }
 /* tabs + density */
