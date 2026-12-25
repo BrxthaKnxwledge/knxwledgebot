@@ -48,7 +48,7 @@ section.tab{display:none}section.tab.on{display:block}
 .tagpill.edge{border-color:#bae6fd;color:var(--skydeep);background:#f0f9ff}
 .donot{color:var(--amberink);font-weight:800;font-size:17px}
 .probbar{height:28px;border-radius:999px;overflow:hidden;display:flex;background:#ffe4e6;margin-top:8px;position:relative}
-.probbar .u{background:var(--up);transition:width .6s}.probbar .d{background:var(--down);transition:width .6s}
+.probbar .u{background:var(--up);transition:none}.probbar .d{background:var(--down);transition:none}
 .probbar .u,.probbar .d{display:flex;align-items:center;overflow:hidden;white-space:nowrap;color:#fff;font-weight:900;font-size:13px}
 .probbar .u{justify-content:flex-start;padding-left:12px}.probbar .d{justify-content:flex-end;padding-right:12px}
 .problab{display:flex;justify-content:space-between;font-weight:800;margin-top:6px}
@@ -307,9 +307,9 @@ body.full #rugRisk{top:66px}
 .kbArcWrap svg{width:100%;height:auto;display:block;overflow:visible}
 .kbArcBg{fill:none;stroke:rgba(255,255,255,.16);stroke-width:17;stroke-linecap:round}
 .kbArcFill{fill:none;stroke:url(#kbArcGrad);stroke-width:17;stroke-linecap:round;
- stroke-dasharray:251.3;stroke-dashoffset:251.3;transition:stroke-dashoffset .6s}
+ stroke-dasharray:251.3;stroke-dashoffset:251.3;transition:none}
 .kbTick65{stroke:#fff;stroke-width:3;stroke-linecap:round}
-#kbNeedle{transform-origin:100px 105px;transition:transform .6s}
+#kbNeedle{transform-origin:100px 105px;transition:none}
 #kbNeedle line{stroke:#fff;stroke-width:3;stroke-linecap:round}
 #kbNeedle circle{fill:#f9a8c9;stroke:#fff;stroke-width:2.5}
 .kbArcVal{position:absolute;left:0;right:0;top:37%;font-size:42px;font-weight:950;color:#f9a8c9;line-height:1}
@@ -323,14 +323,14 @@ body.full #rugRisk{top:66px}
  background:linear-gradient(90deg,#22c55e,#f59e0b 58%,#ef4444)}
 .kbFlipGate{position:absolute;left:58.3%;top:-3px;bottom:-3px;width:3px;background:#fff;border-radius:2px}
 .kbFlipMarker{position:absolute;left:0;top:-4px;width:5px;height:21px;background:#fff;border-radius:3px;
- box-shadow:0 0 0 2px #07304d;transform:translateX(-50%);transition:left .6s}
+ box-shadow:0 0 0 2px #07304d;transform:translateX(-50%);transition:none}
 .kbGaugeRows{margin-top:10px}
 .kbGaugeRow{display:flex;justify-content:space-between;gap:12px;padding:9px 1px;
  border-bottom:1px solid rgba(186,230,253,.28);font-size:15px;font-weight:750;color:#e0f2fe}
 .kbGaugeRow b{font-size:17px;font-weight:950;color:#fff;white-space:nowrap}
 .kbFlowVerdict{font-size:19px;font-weight:950;color:#f9a8c9;margin:7px 0 2px}
 .kbSplit{display:flex;height:15px;border-radius:999px;overflow:hidden;margin-top:8px;background:#fecdd3}
-.kbSplit .buy{background:linear-gradient(90deg,#059669,#34d399);width:50%;transition:width .6s}
+.kbSplit .buy{background:linear-gradient(90deg,#059669,#34d399);width:50%;transition:none}
 .kbSplit .sell{background:linear-gradient(90deg,#fb7185,#e11d48);flex:1}
 .kbGaugeLab{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:900;color:#bae6fd;margin-top:4px}
 .kbGauges .note{color:#bae6fd}
@@ -362,10 +362,10 @@ body.kbReduceMotion *,body.kbReduceMotion *::before,body.kbReduceMotion *::after
 .kbFcSub{font-size:14px;line-height:1.45;color:#bae6fd;font-weight:750;margin:4px 0}
 .kbCone{position:relative;height:34px;margin:16px 2px 6px;border-radius:999px;
  background:rgba(255,255,255,.12);border:1px solid rgba(186,230,253,.45)}
-.kbCone80,.kbCone50{position:absolute;top:50%;transform:translateY(-50%);border-radius:999px;transition:left .6s,width .6s}
+.kbCone80,.kbCone50{position:absolute;top:50%;transform:translateY(-50%);border-radius:999px;transition:none}
 .kbCone80{height:22px;background:linear-gradient(90deg,rgba(56,189,248,.45),rgba(249,168,201,.55),rgba(255,138,122,.45))}
 .kbCone50{height:12px;background:linear-gradient(90deg,#38bdf8,#f9a8c9,#ff8a7a)}
-.kbConeMark{position:absolute;top:-5px;bottom:-5px;width:4px;border-radius:3px;transform:translateX(-50%);transition:left .6s}
+.kbConeMark{position:absolute;top:-5px;bottom:-5px;width:4px;border-radius:3px;transform:translateX(-50%);transition:none}
 .kbConeTarget{background:#facc15;box-shadow:0 0 0 2px #07304d}
 .kbConeSpot{background:#fff;box-shadow:0 0 0 2px #07304d}
 .kbConeFc{width:7px;background:#f9a8c9;box-shadow:0 0 0 2px #fff,0 0 12px rgba(249,168,201,.95)}
@@ -378,7 +378,7 @@ body.kbReduceMotion *,body.kbReduceMotion *::before,body.kbReduceMotion *::after
  background:linear-gradient(90deg,#fb7185,#e0f2fe 50%,#34d399)}
 .kbDivZero{position:absolute;left:50%;top:-3px;bottom:-3px;width:3px;background:#fff;border-radius:2px;transform:translateX(-50%)}
 .kbDivMarker{position:absolute;left:50%;top:-4px;width:6px;height:22px;background:#07304d;border:2px solid #fff;
- border-radius:3px;transform:translateX(-50%);transition:left .6s}
+ border-radius:3px;transform:translateX(-50%);transition:none}
 .kbDual{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .kbDualCard{border:2px solid rgba(125,211,252,.55);border-radius:18px;padding:12px;background:rgba(255,255,255,.08);min-width:0}
 .kbDualCard.on{border-color:#f9a8c9;background:rgba(249,168,201,.16);box-shadow:0 0 0 2px rgba(249,168,201,.35)}
@@ -2442,7 +2442,7 @@ async function pollExtras(){if(kbExtrasInFlight)return;kbExtrasInFlight=true;
  const[blend,funding,liq,rh]=await Promise.all([
   spotBlend().catch(()=>null),fundingOi().catch(()=>null),
   liquidationsOkx().catch(()=>null),robinhoodQuote().catch(()=>null)]);
- S.blend=blend;S.robinhood=rh;
+ S.blend=blend;S.blendSpot=S.spot;S.robinhood=rh;
  if(funding||liq){const score=extrasScore(funding,liq,null);
   S.extras={...score,funding_oi:funding||{},liquidations:liq||{},spot_blend:blend};}
  else S.extras=null;
@@ -3133,7 +3133,9 @@ function render(){
  const ctx=btcContextMath(S.spot,S.candles15,S.candles1m,now/1000);
  ctx.live.spot_age_s=ages.spot;ctx.live.spot_stale=ages.spot>90;
  let effSpot=S.spot;
- if(S.blend&&S.blend.blend_price&&Math.abs(S.blend.blend_price-S.spot)/S.spot<0.005)effSpot=S.blend.blend_price;
+ if(S.blend&&S.blend.blend_price&&Math.abs(S.blend.blend_price-S.spot)/S.spot<0.005){
+  const anchor=S.blend.coinbase_only_price||S.blendSpot||S.blend.blend_price;
+  effSpot=S.blend.blend_price+(S.spot-anchor);} /* live-anchored: gauge moves every spot tick */
  S.effSpot=effSpot;
  let rhBlock={available:false};
  if(S.robinhood&&S.robinhood.price){
@@ -3435,7 +3437,15 @@ pollMarket();pollSpot();pollCandles();pollTape();pollExtras();pollRecord();pollM
 const kbVis=f=>()=>{if(!document.hidden)f();};
 setInterval(kbVis(pollSpot),3000);setInterval(kbVis(pollTape),5000);
 setInterval(kbVis(pollCandles),30000);setInterval(kbVis(pollExtras),30000);
-setInterval(kbVis(pollRecord),15000);setInterval(kbVis(render),1000);
+setInterval(kbVis(pollRecord),15000);setInterval(kbVis(render),250);
+/* Spot-tick repaint: coalesced to at most every 250ms, trailing edge
+   kept so the last tick always paints. No transition lag on gauges. */
+let kbFastLast=0,kbFastTimer=null;
+window.__kbFastRender=function(){if(document.hidden)return;
+ const wait=250-(Date.now()-kbFastLast);
+ if(wait<=0){kbFastLast=Date.now();try{render();}catch(e){}return;}
+ if(!kbFastTimer)kbFastTimer=setTimeout(()=>{kbFastTimer=null;
+  if(document.hidden)return;kbFastLast=Date.now();try{render();}catch(e){}},wait);};
 setInterval(kbVis(pollMacro),1800000);
 window.__kbRefresh=function(){mktFails=0;pollMarket(true);pollSpot();pollTape();pollCandles();pollExtras();pollRecord();render();};
 
@@ -3538,6 +3548,7 @@ function accept(src,price){
   if(S.spotT&&t-S.spotT<250&&S.spotSrc&&S.spotSrc!==src)return;
   if(S.spotSrc&&S.spotSrc!==src)H.switches++;
   S.spot=price;S.spotT=t;S.spotSrc=src;
+  if(window.__kbFastRender)window.__kbFastRender();
   if(S.feedErr)delete S.feedErr.spot;
   try{localStorage.setItem('prophet.lastSpot',JSON.stringify({spot:price,t:t}));}catch(e){}
   if(S.mkt&&S.settleSamples){var mins=(new Date(S.mkt.close_time)-t)/60000;
