@@ -391,6 +391,128 @@ body.kbReduceMotion *,body.kbReduceMotion *::before,body.kbReduceMotion *::after
 body.kbLargeText .kbFcSub,body.kbLargeText .kbDualVerdict{font-size:16px}
 @media(max-width:380px){.kbFcBig{font-size:31px}.kbDualGrid .v{font-size:17px}.kbDual{gap:8px}.kbDualCard{padding:10px}}
 @media(forced-colors:active){.kbForecast,.kbDualCard{border:2px solid ButtonText}}
+
+/* UI upgrades pass (KnxwledgeBot only, display only): bigger same-brain
+   hero, sticky live call bar, forecast cone chart, dark navy theme,
+   widget preview, record sparkline, landscape split, pull-refresh
+   polish. Brain artwork/branding unchanged; no probability change. */
+.brainwrap{width:118px;height:118px}
+.brainwrap img{width:102px;height:102px;left:8px;top:8px}
+.brainwrap circle{stroke-width:4}
+.hrow{gap:18px}
+h1{font-size:46px}
+.heroCall{font-size:72px}
+@media(max-width:420px){.brainwrap{width:94px;height:94px}.brainwrap img{width:80px;height:80px;left:7px;top:7px}h1{font-size:34px}.heroCall{font-size:58px}}
+@media(max-width:350px){.brainwrap{width:82px;height:82px}.brainwrap img{width:70px;height:70px;left:6px;top:6px}.heroCall{font-size:50px}}
+/* Sticky live call bar: always in Call, Condensed + Full, ~250ms ticks. */
+#kbStickyCall{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:44;
+ display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:8px 10px 8px 12px;
+ background:rgba(7,48,77,.94);color:#fff;border:2px solid rgba(249,168,201,.75);
+ border-radius:999px;box-shadow:0 14px 34px rgba(7,48,77,.38);backdrop-filter:blur(14px);
+ -webkit-backdrop-filter:blur(14px)}
+body.full #kbStickyCall{top:calc(62px + env(safe-area-inset-top))}
+#kbStickyCall img{width:42px;height:42px;border-radius:50%;background:#87ceeb;flex:0 0 auto}
+#kbStickyCall .kbStickyMain{flex:1 1 auto;min-width:0}
+#kbStickySide{display:block;font-size:17px;font-weight:950;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#kbStickyMeta{display:block;font-size:12px;font-weight:800;color:#bae6fd;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#kbStickyPct{flex:0 0 auto;font-size:24px;font-weight:950;color:#f9a8c9;font-variant-numeric:tabular-nums}
+#kbStickyTop{flex:0 0 auto;min-width:44px;min-height:44px;border:1px solid #7dd3fc;border-radius:999px;
+ background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:900;cursor:pointer;padding:8px 12px}
+#kbStickyCall.locked{border-color:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.28),0 14px 34px rgba(7,48,77,.38)}
+#kbStickyCall.stale{border-color:#ff8a7a}
+#rugRisk{top:calc(76px + env(safe-area-inset-top))}
+body.full #rugRisk{top:calc(130px + env(safe-area-inset-top))}
+body.full #recStrip{top:calc(130px + env(safe-area-inset-top))}
+@media(max-width:380px){#kbStickyPct{font-size:20px}#kbStickySide{font-size:15px}#kbStickyCall img{width:36px;height:36px}}
+/* Forecast cone chart (canvas, redrawn on every live render). */
+#kbConeChart{display:block;width:100%;height:150px;margin-top:10px;border-radius:16px;
+ background:rgba(4,28,48,.55);border:1px solid rgba(186,230,253,.4)}
+.kbConeChartLab{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;
+ font-size:11px;font-weight:900;color:#bae6fd;margin-top:5px}
+/* Record sparkline: cumulative win % over recorded graded windows. */
+#kbRecSpark{display:block;width:100%;height:86px;margin-top:8px;border-radius:16px;
+ background:linear-gradient(180deg,#f0f9ff,#fff1f2);border:1px solid #bae6fd}
+#kbRecSparkTxt{margin-top:6px}
+/* Widget preview: live values, honest preview-only label. */
+.kbWidgetSeg{display:flex;gap:6px;background:#e0f2fe;border-radius:999px;padding:4px;margin:10px 0}
+.kbWidgetSeg button{flex:1;border:0;background:transparent;border-radius:999px;padding:9px;
+ min-height:44px;font:inherit;font-weight:900;color:var(--mut);cursor:pointer}
+.kbWidgetSeg button.on{background:#07304d;color:#fff}
+#kbWidgetPreview{margin:12px auto;width:min(100%,340px);border-radius:30px;padding:16px;color:#fff;
+ background:linear-gradient(145deg,#0284c7,#38bdf8 42%,#f9a8c9 82%,#ff8a7a);
+ box-shadow:0 18px 40px rgba(2,80,120,.32);transition:width .2s}
+#kbWidgetPreview.small{width:min(100%,210px)}
+#kbWidgetPreview .kbWidgetTop{display:flex;align-items:center;gap:10px}
+#kbWidgetPreview img{width:54px;height:54px;border-radius:16px;background:#fff;flex:0 0 auto}
+#kbWidgetPreview.small img{width:44px;height:44px}
+#kbWidgetState{font-size:12px;font-weight:950;letter-spacing:.08em;color:#07304d}
+#kbWidgetSide{font-size:30px;font-weight:950;line-height:1.05;text-shadow:0 2px 12px rgba(7,48,77,.35)}
+#kbWidgetPreview.small #kbWidgetSide{font-size:24px}
+#kbWidgetMeta,#kbWidgetRecord,#kbWidgetForecast{font-size:13px;font-weight:850;line-height:1.4;margin-top:7px}
+#kbWidgetPreview.small #kbWidgetForecast{display:none}
+.kbWidgetFlip{height:9px;border-radius:999px;background:rgba(7,48,77,.35);overflow:hidden;margin-top:10px}
+#kbWidgetFlipFill{display:block;height:100%;width:50%;border-radius:999px;
+ background:linear-gradient(90deg,#22c55e,#f59e0b,#ef4444);transition:none}
+/* Pull-to-refresh polish: wordless spinning brain, progress + ready ring. */
+#ptr{top:-76px;width:58px;height:58px;padding:5px;justify-content:center;border-radius:50%;
+ background:rgba(7,48,77,.92);border:2px solid rgba(249,168,201,.8);
+ box-shadow:0 14px 34px rgba(7,48,77,.4);opacity:0;pointer-events:none;transition:opacity .15s,border-color .15s,box-shadow .15s}
+#ptr img{width:44px;height:44px;border-radius:50%;background:#87ceeb}
+#ptr.ready{border-color:#34d399;box-shadow:0 0 0 5px rgba(52,211,153,.3),0 14px 34px rgba(7,48,77,.4)}
+#ptr.refreshing{opacity:1!important}
+#ptr.refreshing img{animation:ptrspin .75s linear infinite}
+/* Dark navy theme toggle: same brain, same pink/coral accents. */
+body.kbNavy{--ink:#e0f2fe;--mut:#bae6fd;color:#e0f2fe;
+ background:linear-gradient(180deg,#041c30 0,#07304d 260px,#06263f 62%,#041c30 100%)}
+body.kbNavy header{background:linear-gradient(120deg,#041c30 0%,#07304d 42%,#7a2b4d 82%,#ff8a7a 125%)}
+body.kbNavy header::after{background:#06263f}
+body.kbNavy .card,body.kbNavy .kdModeTop,body.kbNavy body.full .fullgroup-head,
+body.full.kbNavy .fullgroup-head{background:#0a3555;color:#e0f2fe;border-color:rgba(125,211,252,.35)}
+body.kbNavy .tile{background:rgba(255,255,255,.07);border-color:rgba(125,211,252,.35)}
+body.kbNavy .row{border-top-color:rgba(125,211,252,.25)}
+body.kbNavy .note,body.kbNavy .denshint,body.kbNavy .tile .s,
+body.kbNavy .fullgroup-tt .s,body.kbNavy .cps .cp{color:#bae6fd}
+body.kbNavy nav{background:rgba(7,48,77,.86);border-color:rgba(125,211,252,.4)}
+body.kbNavy nav button{color:#bae6fd}
+body.kbNavy nav button.on{background:#0e4a73;color:#fff}
+body.kbNavy .kdseg,body.kbNavy .kbWidgetSeg{background:rgba(125,211,252,.18)}
+body.kbNavy .kdseg button,body.kbNavy .kbWidgetSeg button{color:#bae6fd}
+body.kbNavy .kdseg button.on,body.kbNavy .kbWidgetSeg button.on{background:#f9a8c9;color:#07304d}
+body.kbNavy canvas.chart,body.kbNavy canvas.kdcandle{background:#06263f;border-color:rgba(125,211,252,.35)}
+body.kbNavy #kbRecSpark{background:linear-gradient(180deg,#06263f,#123a6b);border-color:rgba(125,211,252,.4)}
+body.kbNavy #fullNav button{background:#0a3555;color:#e0f2fe}
+body.kbNavy #fullNav button.on{background:#f9a8c9;color:#07304d}
+body.kbNavy .btn.ghost{background:transparent;color:#fda4af}
+body.kbNavy .tf button{background:#0a3555;color:#7dd3fc}
+body.kbNavy .tf button.on{background:var(--deeppink);color:#fff}
+body.kbNavy footer{color:#bae6fd}
+body.kbNavy .disc{background:rgba(249,168,201,.9);color:#07304d}
+body.kbNavy .winpill{background:#0a3555;color:#e0f2fe}
+body.kbNavy .kdchip{background:rgba(125,211,252,.14);color:#e0f2fe;border-color:rgba(125,211,252,.45)}
+body.kbNavy .kdchip.up{background:rgba(5,150,105,.25);color:#a7f3d0}
+body.kbNavy .kdchip.down{background:rgba(225,29,72,.25);color:#fecdd3}
+body.kbNavy .kdchip.warn{background:rgba(245,158,11,.22);color:#fde68a}
+/* Landscape split: call summary full width, gauges | forecast side by
+   side, Full groups in two columns, chart full width. */
+@media(orientation:landscape) and (min-width:700px){
+ main{max-width:1280px;margin:0 auto}
+ header{padding-top:14px;padding-bottom:66px}
+ .brainwrap{width:94px;height:94px}.brainwrap img{width:80px;height:80px;left:7px;top:7px}
+ h1{font-size:38px}.heroCall{font-size:56px}
+ nav{left:18%;right:18%}
+ #kbStickyCall,.kdModeTop,#tab-call>#heroCard{grid-column:1/-1}
+ #tab-chart>.card,#tab-chart>.fullgroup{grid-column:1/-1}
+ #heroCard{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;align-items:start}
+ #heroCard>*{grid-column:1/-1;min-width:0}
+ #heroCard>.kbGauges{grid-column:1}
+ #heroCard>.kbForecast{grid-column:2}
+ body.full .fullgroup.open .fullgroup-body{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+ body.full .fullgroup-body>.card{margin:0;min-width:0}
+ body.full .fullgroup-body>#heroCard,body.full .fullgroup-body>#recStrip{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){#ptr.refreshing img{animation:none}#kbWidgetPreview{transition:none}}
+body.kbReduceMotion #ptr.refreshing img{animation:none}
+@media(forced-colors:active){#kbStickyCall,#kbWidgetPreview,#kbConeChart,#kbRecSpark{border:2px solid ButtonText}}
 </style></head><body>
 <a class="skipLink" href="#main">Skip to KnxwledgeBot call</a>
 <div class="sr" id="kbAnnouncer" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -421,6 +543,13 @@ body.kbLargeText .kbFcSub,body.kbLargeText .kbDualVerdict{font-size:16px}
    <button type="button" id="kdEarly" aria-pressed="true">⚡ Early</button>
    <button type="button" id="kdPatient" aria-pressed="false">🧠 Patient</button></div>
   <p class="note" id="kdModeNote">Early: act on the chart lean. Patient: only LOCKED counts — everything else is a sit-out, disclosed.</p>
+ </div>
+ <div id="kbStickyCall" role="status" aria-label="Live call summary: waiting for feed">
+  <img src="brain.png" alt="" aria-hidden="true">
+  <div class="kbStickyMain"><span id="kbStickySide">⏳ WAIT · KnxwledgeBot</span>
+  <span id="kbStickyMeta">Waiting for the live feed — nothing guessed</span></div>
+  <span id="kbStickyPct">—</span>
+  <button type="button" id="kbStickyTop" aria-label="Scroll to top of Call">Top</button>
  </div>
  <div class="glancehide" id="recStrip" role="status" aria-label="KnxwledgeBot record since creation"><span id="recStripTxt">🧠 Record since Dec 25, 2026 · collecting</span><button type="button" id="btnShare" aria-label="Share KnxwledgeBot record card">Share 🧠</button></div>
  <div class="card" id="heroCard">
@@ -514,6 +643,8 @@ body.kbLargeText .kbFcSub,body.kbLargeText .kbDualVerdict{font-size:16px}
     <i class="kbConeMark kbConeFc" id="kbConeFc" aria-hidden="true"></i>
    </div>
    <div class="kbConeLab"><span id="kbConeLo">80% cone —</span><span>🟡 target · ⚪ spot now · 🩷 forecast</span><span id="kbConeHi">—</span></div>
+   <canvas id="kbConeChart" width="700" height="300" role="img" aria-label="Forecast cone chart: waiting for live forecast"></canvas>
+   <div class="kbConeChartLab"><span>now · spot ⚪</span><span>cone widens to close</span><span>close · forecast 🩷</span></div>
    <div class="kbGaugeRows kbFcRows">
     <div class="kbGaugeRow"><span>50% cone (likely range)</span><b id="kbFc50">—</b></div>
     <div class="kbGaugeRow"><span>80% cone (wider range)</span><b id="kbFc80">—</b></div>
@@ -620,6 +751,9 @@ body.kbLargeText .kbFcSub,body.kbLargeText .kbDualVerdict{font-size:16px}
  <div class="card"><h2 class="serif">Record</h2><div id="recHead" class="big">—</div>
   <p class="note glancehide" id="recSub">KnxwledgeBot own record · started Dec 25, 2026 (creation day)</p><div class="plab glancehide">Neuron streak · last graded synapses</div><div class="dots" id="recDots" role="img" aria-label="Recent graded results"></div>
   <p class="note" id="recStreak"></p>
+  <div class="plab">Record sparkline · cumulative win %</div>
+  <canvas id="kbRecSpark" width="700" height="172" role="img" aria-label="Record sparkline: collecting"></canvas>
+  <p class="note" id="kbRecSparkTxt">Collecting — sparkline starts after 2 recorded graded windows. Nothing backfilled.</p>
   <p class="note glancehide">This is KnxwledgeBot's own record, restarted from its creation on Dec 25, 2026. Windows whose exact KnxwledgeBot call was not recorded are disclosed as not recorded — never backfilled from another bot.</p>
   <div class="condonly glanceextras"><div id="recMini"></div></div>
   <p class="denshint condonly">Condensed glance: record, streak, dots, $5 book and previous window. Switch to Full for book detail, Brier and export.</p>
@@ -666,12 +800,28 @@ body.kbLargeText .kbFcSub,body.kbLargeText .kbDualVerdict{font-size:16px}
   <div class="condonly glanceextras"><div id="moreGlanceRows"><div class="row"><span>Disagreement</span><b>signals load with the live call</b></div></div></div>
   <div class="fullonly"><div class="plab">Desk detail</div><div id="deskFull"></div></div>
   <p class="denshint condonly">Condensed glance: desk headline, One Thing, disagreement count and mode. Switch to Full for desk detail, every signal and settings.</p></div>
+ <div class="card" id="kbWidgetCard"><div class="eyebrow">WIDGET PREVIEW · LIVE</div>
+  <h2 class="serif">Home-screen brain.</h2>
+  <div class="kbWidgetSeg" role="group" aria-label="Widget preview size">
+   <button type="button" id="kbWidgetSmall" aria-pressed="false">Small</button>
+   <button type="button" id="kbWidgetMedium" class="on" aria-pressed="true">Medium</button></div>
+  <div id="kbWidgetPreview" role="img" aria-label="KnxwledgeBot widget preview: waiting for live call">
+   <div class="kbWidgetTop"><img src="brain.png" alt="">
+    <div><div id="kbWidgetState">⏳ WAIT · LIVE</div><div id="kbWidgetSide">KnxwledgeBot</div></div></div>
+   <div id="kbWidgetMeta">Waiting for the live feed — nothing guessed.</div>
+   <div class="kbWidgetFlip" aria-hidden="true"><i id="kbWidgetFlipFill"></i></div>
+   <div id="kbWidgetForecast">Forecast end — · paper only</div>
+   <div id="kbWidgetRecord">Own record · collecting · losses included</div>
+  </div>
+  <p class="note">Preview only, with live values while the app is open. A real iOS Home Screen widget needs the native app build — this does not fake one.</p></div>
  <div class="card glancehide"><h2 class="serif">Disagreement</h2>
   <div class="condonly" id="disagreeMini"><p class="note">Signals load with the live call.</p></div>
   <div class="fullonly" id="disagree"><p class="note">Signals load with the live call.</p></div></div>
  <div class="card glancehide"><h2 class="serif">Settings</h2>
-  <div class="row"><span>Haptic tab taps</span><b><button type="button" class="btn" id="btnHaptic" aria-pressed="false" aria-label="Toggle haptic tab taps">Off</button></b></div>
-  <p class="note">Off by default. When on, switching tabs gives a short tap vibration where the phone supports it.</p>
+  <div class="row"><span>Haptic taps + LOCKED buzz</span><b><button type="button" class="btn" id="btnHaptic" aria-pressed="false" aria-label="Toggle haptic taps and LOCKED buzz">Off</button></b></div>
+  <p class="note">Off by default. When on, tab taps give a short vibration and entering 🔒 LOCKED buzzes once per window, where the phone supports it.</p>
+  <div class="row"><span>Dark navy theme</span><b><button type="button" class="btn" id="btnNavy" aria-pressed="false" aria-label="Toggle dark navy theme">Off</button></b></div>
+  <p class="note">Same brain, same pink/coral — navy background for night. Saved on this phone.</p>
   <div class="row"><span>Local alerts (LOCKED / flip / reversal / rug risk)</span><b><button type="button" class="btn" id="btnAlerts" aria-pressed="false" aria-label="Toggle local alerts">Off</button></b></div>
   <p class="note" id="alertNote">Off by default. On = this phone alerts once per window for 🔒 LOCKED, a flip vs the signaled side, a confirmed reversal advisory, high/severe rug risk, or a stale feed. Honest limit: local alerts only fire while the app is open — there is no push server behind KnxwledgeBot yet, so a closed phone gets nothing and nothing is promised.</p>
   <div class="plab">Accessibility</div>
@@ -1427,6 +1577,39 @@ function kbNormInv(p){
  q=p-0.5;r=q*q;
  return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/
   (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);}
+
+function kbDrawConeChart(o){
+ const cv=$('kbConeChart');if(!cv)return;
+ const{median,lo50,hi50,lo80,hi80,target,effSpot,side,conf,mins,stale}=o;
+ const c=cv.getContext('2d'),W=cv.width,H=cv.height;c.clearRect(0,0,W,H);
+ const pad=Math.max((hi80-lo80)*0.18,1);
+ const lo=Math.min(lo80,target,effSpot)-pad,hi=Math.max(hi80,target,effSpot)+pad;
+ const X0=54,X1=W-54,Y=v=>24+(hi-v)/Math.max(hi-lo,1)*(H-64);
+ c.strokeStyle='rgba(186,230,253,.22)';c.lineWidth=1;
+ for(let i=0;i<4;i++){const y=24+i*(H-64)/3;c.beginPath();c.moveTo(X0,y);c.lineTo(X1,y);c.stroke();}
+ const cone=(a,b,fill)=>{c.fillStyle=fill;c.beginPath();
+  c.moveTo(X0,Y(effSpot));c.lineTo(X1,Y(b));c.lineTo(X1,Y(a));c.closePath();c.fill();};
+ cone(lo80,hi80,'rgba(56,189,248,.28)');
+ cone(lo50,hi50,'rgba(249,168,201,.5)');
+ c.strokeStyle='#facc15';c.lineWidth=3;c.setLineDash([10,7]);
+ c.beginPath();c.moveTo(X0,Y(target));c.lineTo(X1,Y(target));c.stroke();c.setLineDash([]);
+ c.strokeStyle='#f9a8c9';c.lineWidth=4;c.lineCap='round';
+ c.beginPath();c.moveTo(X0,Y(effSpot));c.lineTo(X1,Y(median));c.stroke();
+ const dot=(x,y,fill,r)=>{c.beginPath();c.arc(x,y,r,0,Math.PI*2);
+  c.fillStyle=fill;c.fill();c.strokeStyle='#07304d';c.lineWidth=3;c.stroke();};
+ dot(X0,Y(effSpot),'#ffffff',8);dot(X1,Y(median),'#f9a8c9',9);dot(X1,Y(target),'#facc15',6);
+ c.font='800 22px sans-serif';c.fillStyle='#bae6fd';c.textAlign='left';
+ c.fillText('spot '+fmt$(effSpot),X0,22);
+ c.textAlign='right';c.fillStyle='#f9a8c9';
+ c.fillText('forecast '+fmt$(median),X1,22);
+ c.fillStyle='#facc15';c.fillText('target '+fmt$(target),X1,H-10);
+ c.textAlign='left';c.fillStyle='#bae6fd';
+ c.fillText('80% '+fmt$(lo80)+'–'+fmt$(hi80),X0,H-10);
+ cv.setAttribute('aria-label','Forecast cone chart: spot now '+fmt$(effSpot)
+  +', median forecast end '+fmt$(median)+' ('+side+' '+conf.toFixed(1)+' percent, '
+  +mins.toFixed(1)+' minutes left), 50 percent cone '+fmt$(lo50)+' to '+fmt$(hi50)
+  +', 80 percent cone '+fmt$(lo80)+' to '+fmt$(hi80)+', target '+fmt$(target)
+  +(stale?', stale feed labeled':'')+'. Estimate only, never guaranteed.');}
 function kbRenderForecast(o){
  const{kb,market,mins,effSpot,ctx,stale,jobs}=o;
  if(!kb||!market||!market.target||!effSpot)return;
@@ -1474,6 +1657,7 @@ function kbRenderForecast(o){
  $('kbConeTarget').style.left=pos(market.target)+'%';
  $('kbConeSpot').style.left=pos(effSpot)+'%';
  $('kbConeFc').style.left=pos(median)+'%';
+ try{kbDrawConeChart({median,lo50,hi50,lo80,hi80,target:market.target,effSpot,side:kb.side,conf:kb.conf,mins,stale});}catch(e){}
  $('kbCone').setAttribute('aria-label','Forecast cone: median end '+fmt$(median)
   +', 50 percent range '+fmt$(lo50)+' to '+fmt$(hi50)
   +', 80 percent range '+fmt$(lo80)+' to '+fmt$(hi80)
@@ -1557,6 +1741,32 @@ function kbMoodFor(kb,kbState,rug,stale){
   kbDownload('knxwledgebot-errors.json',JSON.stringify(kbErrLoad(),null,2),'application/json');
  const ex=$('btnErrClear');if(ex)ex.onclick=()=>{kbStore.set(KB_ERR_KEY,[]);kbErrRender();kbToast('Error log cleared.');};
  const sg=$('btnShareGauges');if(sg)sg.onclick=()=>kbShareText(false);
+ /* Dark navy theme + widget preview size, saved on this phone. */
+ let kbNavy=false;try{kbNavy=localStorage.getItem('kbNavy')==='1';}catch(e){}
+ const paintNavy=()=>{document.body.classList.toggle('kbNavy',kbNavy);
+  const b=$('btnNavy');if(b){b.textContent=kbNavy?'On':'Off';
+   b.setAttribute('aria-pressed',String(kbNavy));}
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.setAttribute('content',kbNavy?'#07304d':'#87ceeb');};
+ paintNavy();
+ const bn=$('btnNavy');if(bn)bn.onclick=()=>{kbNavy=!kbNavy;
+  try{localStorage.setItem('kbNavy',kbNavy?'1':'0');}catch(e){}
+  paintNavy();kbToast('Dark navy '+(kbNavy?'on — same brain, night mode':'off')+'.');};
+ let kbWidgetSize='medium';
+ try{kbWidgetSize=localStorage.getItem('kbWidgetSize')==='small'?'small':'medium';}catch(e){}
+ const paintWidget=()=>{const pv=$('kbWidgetPreview');
+  if(pv)pv.classList.toggle('small',kbWidgetSize==='small');
+  const sm=$('kbWidgetSmall'),md=$('kbWidgetMedium');
+  if(sm){sm.classList.toggle('on',kbWidgetSize==='small');
+   sm.setAttribute('aria-pressed',String(kbWidgetSize==='small'));}
+  if(md){md.classList.toggle('on',kbWidgetSize==='medium');
+   md.setAttribute('aria-pressed',String(kbWidgetSize==='medium'));}};
+ paintWidget();
+ const setWidget=sz=>{kbWidgetSize=sz;
+  try{localStorage.setItem('kbWidgetSize',sz);}catch(e){}paintWidget();};
+ const ws=$('kbWidgetSmall');if(ws)ws.onclick=()=>setWidget('small');
+ const wm=$('kbWidgetMedium');if(wm)wm.onclick=()=>setWidget('medium');
+ const st=$('kbStickyTop');if(st)st.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
  const rp=$('rugPill');if(rp)rp.onclick=()=>{
   const open=rp.getAttribute('aria-expanded')!=='true';
   kbRugUi.expandedFor=open?kbRugUi.ticker:null;
@@ -2486,6 +2696,81 @@ function kbOwnRecord(){
   bookWins:withAsk.filter(g=>g.right).length,bookLosses:withAsk.filter(g=>!g.right).length,
   bookN:withAsk.length,pnl:withAsk.length?pnl:null,brier,meanConf,settled,notRecorded,
   previous:entries.length?entries[entries.length-1]:null};}
+
+function kbDrawRecordSpark(o){
+ const cv=$('kbRecSpark'),txt=$('kbRecSparkTxt');if(!cv)return;
+ const c=cv.getContext('2d'),W=cv.width,H=cv.height;c.clearRect(0,0,W,H);
+ const pts=[];let r=0;
+ o.entries.forEach((g,i)=>{if(g.right)r++;pts.push(100*r/(i+1));});
+ c.strokeStyle='rgba(2,132,199,.35)';c.lineWidth=2;c.setLineDash([8,6]);
+ c.beginPath();c.moveTo(28,H/2);c.lineTo(W-28,H/2);c.stroke();c.setLineDash([]);
+ c.font='800 20px sans-serif';c.fillStyle='#47657d';c.textAlign='left';
+ c.fillText('50%',28,24);
+ if(pts.length<2){
+  c.font='700 24px sans-serif';c.fillStyle='#47657d';c.textAlign='center';
+  c.fillText(pts.length?'1 recorded window — collecting':'Collecting — no recorded windows yet',W/2,H/2+8);
+  cv.setAttribute('aria-label','Record sparkline: collecting, '+pts.length+' recorded graded window(s)');
+  if(txt)txt.textContent='Collecting — sparkline starts after 2 recorded graded windows. Nothing backfilled.';
+  return;}
+ const X=i=>34+i*(W-68)/Math.max(pts.length-1,1),Y=v=>18+(100-v)/100*(H-42);
+ const grad=c.createLinearGradient(0,0,W,0);
+ grad.addColorStop(0,'#38bdf8');grad.addColorStop(.6,'#f9a8c9');grad.addColorStop(1,'#ff8a7a');
+ c.beginPath();pts.forEach((v,i)=>i?c.lineTo(X(i),Y(v)):c.moveTo(X(i),Y(v)));
+ c.lineTo(X(pts.length-1),H-18);c.lineTo(X(0),H-18);c.closePath();
+ c.fillStyle='rgba(249,168,201,.28)';c.fill();
+ c.beginPath();pts.forEach((v,i)=>i?c.lineTo(X(i),Y(v)):c.moveTo(X(i),Y(v)));
+ c.strokeStyle=grad;c.lineWidth=5;c.lineJoin='round';c.lineCap='round';c.stroke();
+ o.entries.forEach((g,i)=>{c.beginPath();c.arc(X(i),Y(pts[i]),6,0,Math.PI*2);
+  c.fillStyle=g.right?'#059669':'#e11d48';c.fill();
+  c.strokeStyle='#ffffff';c.lineWidth=2;c.stroke();});
+ const last=pts[pts.length-1];
+ c.font='900 24px sans-serif';c.fillStyle='#17324a';c.textAlign='right';
+ c.fillText(last.toFixed(1)+'%',W-28,28);
+ cv.setAttribute('aria-label','Record sparkline: cumulative win percent over '
+  +pts.length+' recorded graded windows, now '+last.toFixed(1)+' percent, '
+  +o.right+' right, '+o.wrong+' wrong, oldest to newest');
+ if(txt)txt.textContent='Cumulative win % over '+pts.length+' recorded graded windows · now '
+  +last.toFixed(1)+'% · green dot = right, red = wrong · dashed = 50%.';}
+function kbUpdateSticky(o){
+ const bar=$('kbStickyCall');if(!bar)return;
+ if(!o){bar.className='stale';$('kbStickySide').textContent='⏳ WAIT · KnxwledgeBot';
+  $('kbStickyMeta').textContent='Waiting for the live feed — nothing guessed';
+  $('kbStickyPct').textContent='—';
+  bar.setAttribute('aria-label','Live call summary: waiting for feed');return;}
+ const{kb,kbState,mins,leftTxt,stale}=o,fc=S.lastForecast;
+ bar.className=(kbState.key.startsWith('locked')?'locked ':'')+(stale?'stale':'');
+ $('kbStickySide').textContent=kbState.label+' · '+kb.side;
+ $('kbStickyMeta').textContent=leftTxt+' left · flip '+kb.flip.toFixed(1)+'%'
+  +(fc?' · forecast '+fmt$(fc.median):'')+(stale?' · DELAYED':' · LIVE');
+ $('kbStickyPct').textContent=kb.conf.toFixed(1)+'%';
+ bar.setAttribute('aria-label','Live call summary: '+kbState.label+', '+kb.side+' '
+  +kb.conf.toFixed(1)+' percent, flip risk '+kb.flip.toFixed(1)+' percent, '
+  +mins.toFixed(1)+' minutes left'+(fc?', forecast end '+fmt$(fc.median):'')
+  +(stale?', delayed feed':', live'));}
+function kbUpdateWidget(){
+ const pv=$('kbWidgetPreview');if(!pv)return;
+ const o=kbOwnRecord(),lr=S.lastResult,fc=S.lastForecast;
+ $('kbWidgetRecord').textContent='Own record '+o.right+'R / '+o.wrong+'W'
+  +(o.n?' · '+o.winPct.toFixed(1)+'%':' · collecting')+' · 🔥 '+o.cur+' · losses included';
+ if(!lr||!lr.kb||!lr.kbState){
+  $('kbWidgetState').textContent='⏳ WAIT · LIVE';
+  $('kbWidgetSide').textContent='KnxwledgeBot';
+  $('kbWidgetMeta').textContent='Waiting for the live feed — nothing guessed.';
+  $('kbWidgetForecast').textContent='Forecast end — · paper only';
+  $('kbWidgetFlipFill').style.width='50%';
+  pv.setAttribute('aria-label','KnxwledgeBot widget preview: waiting for live call, record '
+   +o.right+' right, '+o.wrong+' wrong');return;}
+ const kb=lr.kb,mins=lr.market?lr.market.minutes_left:null;
+ $('kbWidgetState').textContent=lr.kbState.label+' · LIVE';
+ $('kbWidgetSide').textContent=kb.side+' '+kb.conf.toFixed(1)+'%';
+ $('kbWidgetMeta').textContent='Flip '+kb.flip.toFixed(1)+'%'
+  +(mins!=null?' · '+mins.toFixed(1)+'m left':'')+' · PAPER TRADE '+kb.side;
+ $('kbWidgetForecast').textContent=fc?'Forecast end '+fmt$(fc.median)
+  +' · 50% cone '+fmt$(fc.lo50)+'–'+fmt$(fc.hi50):'Forecast end — · paper only';
+ $('kbWidgetFlipFill').style.width=clamp(kb.flip,0,100)+'%';
+ pv.setAttribute('aria-label','KnxwledgeBot widget preview: '+lr.kbState.label+', '
+  +kb.side+' '+kb.conf.toFixed(1)+' percent, flip risk '+kb.flip.toFixed(1)+' percent'
+  +(fc?', forecast end '+fmt$(fc.median):'')+', record '+o.right+' right, '+o.wrong+' wrong');}
 function renderRecord(){
  const o=kbOwnRecord();
  const money=v=>v==null||isNaN(v)?'—':(Number(v)<0?'−$':'$')+Math.abs(Number(v)).toFixed(2);
@@ -2540,6 +2825,8 @@ function renderRecord(){
   ['Previous recorded window',prevTxt],
   ['Not recorded',o.notRecorded+' of '+o.settled+' settled windows since creation'],
   ['Paper only','no orders, no real money, no guaranteed calls']]);
+ try{kbDrawRecordSpark(o);}catch(e){}
+ try{kbUpdateWidget();}catch(e){}
 }
 function oneThing(r,market,mins,stale,ctx){
  if(stale)return 'Stale feed — the call on screen may not match the market. Wait for fresh data.';
@@ -2662,6 +2949,14 @@ function renderCharts(market){
 /* --- display-only UI chrome: mood, ring, EEG, offline, share --- */
 let kbHaptic=false;try{kbHaptic=localStorage.getItem('kbHaptic')==='1';}catch(e){}
 function kbTap(){if(kbHaptic){try{navigator.vibrate&&navigator.vibrate(8);}catch(e){}}}
+let kbLockedBuzzed='';
+function kbLockedHaptic(ticker,kbState){
+ if(!kbState||!kbState.key.startsWith('locked'))return;
+ const key=ticker+':'+kbState.key;
+ if(kbLockedBuzzed===key)return;kbLockedBuzzed=key;
+ /* Once per window on entering LOCKED. Respects the haptic toggle
+    (default off); local alerts vibrate separately when enabled. */
+ if(kbHaptic&&!kbAlerts){try{navigator.vibrate&&navigator.vibrate([35,45,90]);}catch(e){}}}
 function setMood(kind,label){const img=$('brainImg');if(img)img.className='mood-'+kind;
  const t=$('moodTxt');if(t)t.textContent='Brain mood: '+label;}
 function setRing(minsLeft){const ring=$('brainRing');if(!ring)return;
@@ -2689,38 +2984,74 @@ addEventListener('offline',()=>updateOffline(false,null));
 addEventListener('online',()=>{updateOffline(false,null);window.__kbRefresh&&window.__kbRefresh();});
 async function shareCard(fromQueue){
  if(!fromQueue&&('onLine' in navigator)&&!navigator.onLine){kbQueueAdd('share','Share record card');return;}
- const o=kbOwnRecord(),lr=S.lastResult;
- const cv=document.createElement('canvas');cv.width=1080;cv.height=1080;const c=cv.getContext('2d');
- const g=c.createLinearGradient(0,0,1080,1080);g.addColorStop(0,'#38bdf8');g.addColorStop(.55,'#87ceeb');
- g.addColorStop(.82,'#f9a8c9');g.addColorStop(1,'#ff8a7a');c.fillStyle=g;c.fillRect(0,0,1080,1080);
- c.fillStyle='rgba(255,255,255,.92)';c.beginPath();if(c.roundRect)c.roundRect(60,60,960,960,64);else c.rect(60,60,960,960);c.fill();
- c.fillStyle='#17324a';c.textAlign='center';
- c.font='700 84px Georgia,serif';c.fillText('KnxwledgeBot',540,300);
- c.font='600 40px sans-serif';c.fillStyle='#47657d';
- c.fillText("It thinks so you don't guess.",540,362);c.fillText('Knxwledge is power 🧠',540,416);
- c.fillStyle='#17324a';c.font='900 96px sans-serif';
- c.fillText(o.n?o.right+'R / '+o.wrong+'W · '+o.winPct.toFixed(1)+'%':'0R / 0W · collecting',540,580);
- c.font='700 44px sans-serif';c.fillStyle='#d6336c';
- c.fillText(lr&&lr.kb?'Chart signaled '+lr.kb.side+' '+lr.kb.conf.toFixed(1)+'%':lr?'Signaled '+lr.r.prediction.direction+' '+lr.r.prediction.confidence_pct.toFixed(1)+'%':'BTC 15-minute analyzer',540,680);
- c.font='600 36px sans-serif';c.fillStyle='#47657d';
- c.fillText(lr&&lr.kbState?lr.kbState.label+' · PAPER TRADE '+lr.kb.side:'Paper only',540,745);
- {const g=S.lastGauges;if(g){c.font='700 38px sans-serif';c.fillStyle='#17324a';
-  c.fillText('Flip index '+g.flipIndex.toFixed(0)+'/100 · target-touch '+g.touch.toFixed(1)
-   +'% · agreement '+g.agree.toFixed(0)+'%',540,800);
-  c.fillText('Buyers '+g.buyPct.toFixed(0)+'% / sellers '+(100-g.buyPct).toFixed(0)+'%'
-   +(lr&&lr.rug&&lr.rug.level!=='low'?' · 🧶 rug '+lr.rug.level+' '+lr.rug.score+'/100':''),540,845);}}
- c.font='600 36px sans-serif';c.fillStyle='#47657d';
- c.fillText('Own record since Dec 25, 2026 · paper only · losses included',540,895);
- c.fillText(new Date().toLocaleString(),540,945);
+ const o=kbOwnRecord(),lr=S.lastResult,g=S.lastGauges,fc=S.lastForecast;
+ const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const c=cv.getContext('2d');
+ const bg=c.createLinearGradient(0,0,1080,1350);
+ bg.addColorStop(0,'#07304d');bg.addColorStop(.48,'#0b4a73');
+ bg.addColorStop(.8,'#7a2b4d');bg.addColorStop(1,'#ff8a7a');
+ c.fillStyle=bg;c.fillRect(0,0,1080,1350);
+ c.fillStyle='rgba(255,255,255,.08)';
+ for(let i=0;i<26;i++){c.beginPath();
+  c.arc((i*173)%1080,(i*211)%1350,3+(i%4)*2,0,Math.PI*2);c.fill();}
+ const rr=(x,y,w,h,r,fill)=>{c.beginPath();
+  if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);
+  c.fillStyle=fill;c.fill();};
+ rr(54,54,972,1242,64,'rgba(255,255,255,.96)');
+ c.textAlign='center';c.fillStyle='#17324a';
+ c.font='700 82px Georgia,serif';c.fillText('KnxwledgeBot',540,392);
+ c.font='600 38px sans-serif';c.fillStyle='#47657d';
+ c.fillText("It thinks so you don't guess.",540,448);
+ c.fillText('Knxwledge is power 🧠',540,500);
+ const side=lr&&lr.kb?lr.kb.side:null,conf=lr&&lr.kb?lr.kb.conf:null;
+ const state=lr&&lr.kbState?lr.kbState.label:'BTC 15-MINUTE ANALYZER';
+ rr(240,536,600,74,37,state.startsWith('🔒')?'#ecfdf5':'#f0f9ff');
+ c.font='900 38px sans-serif';
+ c.fillStyle=state.startsWith('🔒')?'#065f46':'#0369a1';
+ c.fillText(state,540,586);
+ c.font='950 112px sans-serif';
+ c.fillStyle=side==='DOWN'?'#e11d48':'#059669';
+ c.fillText(side?side+' '+conf.toFixed(1)+'%':'Paper only',540,716);
+ if(lr&&lr.kb){c.font='700 40px sans-serif';c.fillStyle='#17324a';
+  c.fillText('Flip '+lr.kb.flip.toFixed(1)+'% · PAPER TRADE '+side,540,772);}
+ /* Confidence arc v2 */
+ if(conf!=null){const cx=540,cy=920,R=118;
+  c.lineWidth=26;c.lineCap='round';
+  c.strokeStyle='#e0f2fe';c.beginPath();c.arc(cx,cy,R,Math.PI,0);c.stroke();
+  const ag=c.createLinearGradient(cx-R,cy,cx+R,cy);
+  ag.addColorStop(0,'#38bdf8');ag.addColorStop(.6,'#f9a8c9');ag.addColorStop(1,'#ff8a7a');
+  c.strokeStyle=ag;c.beginPath();
+  c.arc(cx,cy,R,Math.PI,Math.PI+Math.PI*clamp(conf,0,100)/100);c.stroke();
+  c.font='950 54px sans-serif';c.fillStyle='#d6336c';
+  c.fillText(conf.toFixed(1)+'%',cx,cy-8);
+  c.font='800 26px sans-serif';c.fillStyle='#47657d';
+  c.fillText('LIVE BRAIN CONFIDENCE',cx,cy+34);}
+ c.font='700 38px sans-serif';c.fillStyle='#17324a';
+ c.fillText(o.n?o.right+'R / '+o.wrong+'W · '+o.winPct.toFixed(1)+'% · 🔥 '+o.cur
+  :'0R / 0W · collecting',540,1018);
+ c.font='600 34px sans-serif';c.fillStyle='#47657d';
+ if(fc)c.fillText('Forecast end '+fmt$(fc.median)+' · 50% cone '
+  +fmt$(fc.lo50)+'–'+fmt$(fc.hi50),540,1072);
+ if(g)c.fillText('Flip index '+g.flipIndex.toFixed(0)+'/100 · touch '
+  +g.touch.toFixed(1)+'% · agreement '+g.agree.toFixed(0)+'%',540,1122);
+ if(g){rr(240,1148,600,26,13,'#fecdd3');
+  rr(240,1148,600*clamp(g.buyPct,0,100)/100,26,13,'#059669');
+  c.font='700 28px sans-serif';c.fillStyle='#47657d';
+  c.fillText('Buyers '+g.buyPct.toFixed(0)+'% / sellers '
+   +(100-g.buyPct).toFixed(0)+'%',540,1212);}
+ if(lr&&lr.rug&&lr.rug.level!=='low'){
+  c.font='800 32px sans-serif';c.fillStyle='#9a3412';
+  c.fillText('🧶 Rug risk '+lr.rug.level+' '+lr.rug.score+'/100 — NOT LOCKED',540,1252);}
+ c.font='600 30px sans-serif';c.fillStyle='#47657d';
+ c.fillText('Own record since Dec 25, 2026 · paper only · losses included',540,1290);
  const img=new Image();
  await new Promise(res=>{img.onload=res;img.onerror=res;img.src='brain.png';});
- if(img.width)c.drawImage(img,440,90,200,200);
+ if(img.width)c.drawImage(img,430,84,220,220);
  const blob=await new Promise(res=>cv.toBlob(res,'image/png'));
  const file=new File([blob],'knxwledgebot-card.png',{type:'image/png'});
  if(navigator.canShare&&navigator.canShare({files:[file]})){
   try{await navigator.share({files:[file],title:'KnxwledgeBot'});return;}catch(e){if(e&&e.name==='AbortError')return;}}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='knxwledgebot-card.png';a.click();
- kbToast('Share card saved — gauges and record included.');}
+ kbToast('Share card v2 saved — gauges, forecast and record included.');}
 
 /* ===== Knxwledge Desk UI layer (KnxwledgeBot only, display) =====
    15 features: signal-price accountability, choppiness, quiet zone,
@@ -3123,7 +3454,7 @@ function render(){
   $('winTxt').textContent='waiting · '+missing;
   $('narr').textContent='Waiting for the live feed. Still missing: '+missing+'. No call is shown until both land — dashes mean “not in yet,” never a guess.'
    +(Object.keys(S.feedErr).length?' '+Object.values(S.feedErr).join('; ')+'.':'')+' Retrying automatically.';
-  setMood(('onLine' in navigator)&&!navigator.onLine?'sleepy':'thinking',(('onLine' in navigator)&&!navigator.onLine?'sleepy — offline, waiting to reconnect':'thinking… waiting for feed'));setRing(null);drawEeg(null,null);return;}
+  setMood(('onLine' in navigator)&&!navigator.onLine?'sleepy':'thinking',(('onLine' in navigator)&&!navigator.onLine?'sleepy — offline, waiting to reconnect':'thinking… waiting for feed'));setRing(null);drawEeg(null,null);try{kbUpdateSticky(null);kbUpdateWidget();}catch(e){}return;}
  const m=S.mkt,close=new Date(m.close_time),open=new Date(m.open_time);
  const mins=Math.max(0,(close-now)/60000);
  const market={minutes_left:mins,target:parseFloat(m.floor_strike),
@@ -3175,6 +3506,7 @@ function render(){
  $('kbStateTxt').textContent=kbState.label;
  $('kbStateWhy').textContent=kbState.why;
  $('kbState').setAttribute('aria-label','Call state '+kbState.label+'. '+kbState.why);
+ try{kbLockedHaptic(m.ticker,kbState);}catch(e){}
  kbRenderRug(rug,kb,m.ticker);
  const rankedNoTrade=kbRankedNoTrade({kb,kbState,rug,zero,askC,maxC,jobs,stale,mins,dist,
   alignedZ:kbAlignedZ,
@@ -3385,6 +3717,7 @@ function render(){
  try{kbDesk({m,kb,kbState,market,mins,effSpot,dist,stale,ctx,flow,r,askC,rug,zero,ranked:rankedNoTrade});}catch(e){}
  try{kbProphetInfo({m,r,kb,kbState,market,mins,askC,maxC,kbGuide,stale,rug,zero});}catch(e){}
  $('oneThingCall').textContent=$('oneThing').textContent;
+ try{kbUpdateSticky({kb,kbState,mins,leftTxt,stale});kbUpdateWidget();}catch(e){}
  renderCharts(market);
 }
 /* tabs + density */
@@ -3508,21 +3841,39 @@ window.__kbRefresh=function(){mktFails=0;pollMarket(true);pollSpot();pollTape();
  window.__kbLiveCharts={tick:tick,_test:{hist:function(){return kbSpotHist;},
   liveCandles:kbLiveCandles}};
 })();
-/* pull-to-refresh */
-(function(){const el=$('ptr');let y0=null,pull=0,refreshing=false;
- addEventListener('touchstart',e=>{if(scrollY<=0)y0=e.touches[0].clientY;},{passive:true});
+/* pull-to-refresh: wordless brain only (owner rule), progress ring,
+   ready haptic once, spin while refreshing, touchcancel safe. */
+(function(){const el=$('ptr'),img=el.querySelector('img');
+ let y0=null,pull=0,refreshing=false,readyBuzzed=false;
+ const paint=()=>{const p=clamp(pull/78,0,1);
+  el.style.top=(Math.min(pull*0.55,92)-70)+'px';
+  el.style.opacity=String(clamp(p*1.4,0,1));
+  el.classList.toggle('ready',pull>78&&!refreshing);
+  if(img&&!refreshing)img.style.transform=
+   'rotate('+(pull*2.2)+'deg) scale('+(0.82+p*0.28)+')';};
+ const reset=()=>{y0=null;pull=0;readyBuzzed=false;
+  el.classList.remove('ready');el.style.top='-76px';el.style.opacity='0';
+  if(img)img.style.transform='';};
+ addEventListener('touchstart',e=>{
+  if(scrollY<=0&&e.touches.length===1)y0=e.touches[0].clientY;},{passive:true});
  addEventListener('touchmove',e=>{if(y0==null||refreshing)return;
   pull=e.touches[0].clientY-y0;
-  if(pull>0&&scrollY<=0){el.style.top=Math.min(pull*0.55,86)-60+'px';
-   el.lastChild.textContent='';}},{passive:true});
- addEventListener('touchend',()=>{if(y0==null)return;
-  if(pull>78&&!refreshing){refreshing=true;el.style.top='14px';el.classList.add('refreshing');
-   el.lastChild.textContent='';
-   kbTap();
+  if(pull>0&&scrollY<=0){paint();
+   if(pull>78&&!readyBuzzed){readyBuzzed=true;kbTap();}}},{passive:true});
+ const end=()=>{if(y0==null)return;
+  if(pull>78&&!refreshing){refreshing=true;
+   el.style.top='calc(14px + env(safe-area-inset-top))';
+   el.style.opacity='1';el.classList.remove('ready');
+   el.classList.add('refreshing');
+   if(img)img.style.transform='';
+   el.setAttribute('aria-label','Refreshing KnxwledgeBot');
    window.__kbRefresh();
-   setTimeout(()=>{refreshing=false;el.classList.remove('refreshing');el.style.top='-60px';},900);}
-  else el.style.top='-60px';
-  y0=null;pull=0;},{passive:true});})();
+   setTimeout(()=>{refreshing=false;el.classList.remove('refreshing');
+    el.setAttribute('aria-label','Pull to refresh');reset();},900);
+   y0=null;pull=0;readyBuzzed=false;}
+  else reset();};
+ addEventListener('touchend',end,{passive:true});
+ addEventListener('touchcancel',()=>{if(!refreshing)reset();},{passive:true});})();
 /* Anti-stale feed layer (owner approved 2026-12-25, all 6):
    1 WebSocket streaming (Coinbase + Kraken public) w/ REST polling fallback
    2 Dual feeds, freshest print wins, automatic failover
@@ -3823,6 +4174,14 @@ JUMPS.forEach(function(j){
    if(t)t.scrollIntoView({behavior:'smooth',block:'start'});},60);};
  nav.appendChild(b);});
 if(seg&&seg.parentNode)seg.parentNode.insertBefore(nav,seg.nextSibling);
+[['Expand all',true],['Collapse all',false]].forEach(function(j){
+ var b=document.createElement('button');
+ b.type='button';b.textContent=j[0];
+ b.setAttribute('aria-label',j[0]+' Full sections');
+ b.onclick=function(){Object.keys(state).forEach(function(k){setOpen(k,j[1]);});
+  nav.querySelectorAll('button').forEach(function(x){x.classList.remove('on');});
+  b.classList.add('on');};
+ nav.appendChild(b);});
 var TABCHIP={call:'call',chart:'charts',record:'record',more:'evidence'};
 document.querySelectorAll('#tabs button').forEach(function(b){
  b.addEventListener('click',function(){
