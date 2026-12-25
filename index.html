@@ -180,6 +180,10 @@ nav button{min-width:0}.livebar .pill{max-width:100%;overflow-wrap:anywhere}
 .vbwarn{font-size:14px;padding:6px 0;border-top:1px solid #e0f2fe;display:flex;justify-content:space-between;gap:12px}
 .vbwarn b{text-align:right}.vbwarn .ok{color:var(--up)}.vbwarn .bad{color:var(--down)}.vbwarn .pend{color:var(--amberink)}
 canvas.vbcandle{width:100%;height:190px;background:#f8fdff;border:1px solid #e0f2fe;border-radius:16px}
+/* Condensed = true glance (KnxwledgeBot only); Full keeps everything */
+body:not(.full) .glancehide,body:not(.full) .eq,body:not(.full) #recStrip{display:none!important}
+body:not(.full) #heroCard{padding:16px 18px}
+body:not(.full) .kbstate{margin-bottom:12px}
 @media(prefers-reduced-motion:reduce){.dot,#ptr.refreshing img,.eq,img.mood-confident,img.mood-dizzy,img.mood-thinking{animation:none}.probbar .u,.probbar .d,.meter i,.brainwrap .ringfg{transition:none}}
 </style></head><body>
 <div id="ptr" role="status" aria-label="Pull to refresh"><img src="brain.png" alt="">Pull to refresh</div>
@@ -194,7 +198,7 @@ canvas.vbcandle{width:100%;height:190px;background:#f8fdff;border:1px solid #e0f
   <img id="brainImg" class="mood-thinking" src="brain.png" alt="KnxwledgeBot brain mascot"></div>
   <div><h1 class="serif">KnxwledgeBot</h1><div class="tag">It thinks so you don't guess. Knxwledge is power 🧠</div></div></div>
  <div class="disc">Paper only · chart-weighted shadow variant: charts decide, contract price ignored. Pull down to refresh.</div><br>
- <span class="mood" id="moodTxt">Brain mood: thinking…</span>
+ <span class="mood glancehide" id="moodTxt">Brain mood: thinking…</span>
 </header>
 <div class="livebar">
  <span class="pill" role="status" aria-label="Feed status"><span class="dot wait" id="liveDot"></span><span id="liveTxt">WAITING</span></span>
@@ -203,14 +207,14 @@ canvas.vbcandle{width:100%;height:190px;background:#f8fdff;border:1px solid #e0f
 <div class="seg" role="group" aria-label="View density"><button type="button" id="segC" class="on" aria-pressed="true">Condensed</button><button type="button" id="segF" aria-pressed="false">Full</button></div>
 <main>
 <section class="tab on" id="tab-call" aria-label="Call">
- <div id="recStrip" role="status" aria-label="Lifetime record"><span id="recStripTxt">Record loading…</span><button type="button" id="btnShare" aria-label="Share KnxwledgeBot record card">Share 🧠</button></div>
+ <div class="glancehide" id="recStrip" role="status" aria-label="Lifetime record"><span id="recStripTxt">Record loading…</span><button type="button" id="btnShare" aria-label="Share KnxwledgeBot record card">Share 🧠</button></div>
  <div class="card" id="heroCard">
   <div class="eyebrow" id="eyebrow">QUICK CALL · — LEFT · AUTO</div>
   <div class="heroCall serif" id="heroCall">Signaled —.</div>
   <div class="kbstate wait" id="kbState" role="status" aria-label="Call state: waiting for live feed">
    <div class="st" id="kbStateTxt">⏳ WAIT</div>
    <div class="why" id="kbStateWhy">Waiting for the live feed — no state is guessed.</div>
-   <details><summary>Call-state thresholds</summary>
+   <details class="glancehide"><summary>Call-state thresholds</summary>
     <div>🔒 <b>LOCKED UP/DOWN</b> — ≤5m left, chart confidence ≥80%, flip ≤20%, and spot-vs-target distance confirms (aligned z ≥1.0); or ≥88% / flip ≤12% / aligned z ≥1.25 with ≤7m left.</div>
     <div>▲▼ <b>UP / DOWN</b> — confidence ≥65% and flip ≤35%, distance not against the call, but lock conditions not met yet.</div>
     <div>⏳ <b>WAIT</b> — early window (&gt;10m left) and confidence &lt;60%: too weak to call a state yet.</div>
@@ -218,37 +222,37 @@ canvas.vbcandle{width:100%;height:190px;background:#f8fdff;border:1px solid #e0f
     <div>State is a display label from chart-weighted probability + flip + time + distance only. It does not change the probability or the price-blind paper decision.</div>
    </details>
   </div>
-  <div class="vbseg" role="group" aria-label="Early or Patient mode">
+  <div class="vbseg glancehide" role="group" aria-label="Early or Patient mode">
    <button type="button" id="vbEarly" aria-pressed="true">⚡ Early</button>
    <button type="button" id="vbPatient" aria-pressed="false">🧠 Patient</button></div>
-  <p class="note" id="vbModeNote">Early: act on the chart lean. Patient: only LOCKED counts — everything else is a sit-out, disclosed.</p>
-  <div class="vbchips"><span class="vbchip" id="vbRsi" role="img" aria-label="RSI reading: waiting">RSI — reading, not a signal</span>
+  <p class="note glancehide" id="vbModeNote">Early: act on the chart lean. Patient: only LOCKED counts — everything else is a sit-out, disclosed.</p>
+  <div class="vbchips glancehide"><span class="vbchip" id="vbRsi" role="img" aria-label="RSI reading: waiting">RSI — reading, not a signal</span>
   <span class="vbchip" id="vbMtfMini">1m — · 5m — · 15m —</span></div>
-  <div id="vbQuiet" role="status"></div>
-  <p class="narr" id="narr">Waiting for the live feed. No call is shown until market + spot land — nothing is guessed.</p>
+  <div class="glancehide" id="vbQuiet" role="status"></div>
+  <p class="narr glancehide" id="narr">Waiting for the live feed. No call is shown until market + spot land — nothing is guessed.</p>
   <div class="pills"><span class="tagpill" id="decPill">WAITING</span><span class="tagpill edge" id="edgePill">price ignored for decision</span></div>
-  <div class="donot" id="donot"></div>
-  <p class="note" id="variantNote">Chart-weighted shadow variant — stronger chart weighting + price-blind decision: always PAPER TRADE the chart direction. Ask/max information only. Evidence restarts for this variant; Prophet record/books unchanged.</p>
-  <canvas id="eeg" width="700" height="60" role="img" aria-label="Brainwave of the live probability"></canvas>
+  <div class="donot glancehide" id="donot"></div>
+  <p class="note glancehide" id="variantNote">Chart-weighted shadow variant — stronger chart weighting + price-blind decision: always PAPER TRADE the chart direction. Ask/max information only. Evidence restarts for this variant; Prophet record/books unchanged.</p>
+  <canvas class="glancehide" id="eeg" width="700" height="60" role="img" aria-label="Brainwave of the live probability"></canvas>
   <div class="probbar" id="probBar" role="img" aria-label="Probability: waiting"><div class="u" id="barU" style="width:50%"><span id="labU">UP —%</span></div><div class="d" id="barD" style="width:50%"><span id="labD">DOWN —%</span></div></div>
-  <div class="plab" style="margin-top:12px">Thinking meter · flip strain</div>
-  <div class="meter" role="img" id="thinkMeter" aria-label="Thinking meter: waiting"><i id="thinkFill"></i></div>
-  <div class="note" id="thinkTxt">Flip strain loads with the live call.</div>
-  <div class="plab">Checkpoint timeline · minutes 1 / 3 / 5 / 7 / 11</div>
-  <div class="cps" id="cpDots" role="img" aria-label="Checkpoint timeline: waiting"><div class="cp"><i></i>min 1</div><div class="cp"><i></i>min 3</div><div class="cp"><i></i>min 5</div><div class="cp"><i></i>min 7</div><div class="cp"><i></i>min 11</div></div>
-  <div class="coinflip" id="coinflip"></div>
-  <div class="tiles">
+  <div class="plab glancehide" style="margin-top:12px">Thinking meter · flip strain</div>
+  <div class="meter glancehide" role="img" id="thinkMeter" aria-label="Thinking meter: waiting"><i id="thinkFill"></i></div>
+  <div class="note glancehide" id="thinkTxt">Flip strain loads with the live call.</div>
+  <div class="plab glancehide">Checkpoint timeline · minutes 1 / 3 / 5 / 7 / 11</div>
+  <div class="cps glancehide" id="cpDots" role="img" aria-label="Checkpoint timeline: waiting"><div class="cp"><i></i>min 1</div><div class="cp"><i></i>min 3</div><div class="cp"><i></i>min 5</div><div class="cp"><i></i>min 7</div><div class="cp"><i></i>min 11</div></div>
+  <div class="coinflip glancehide" id="coinflip"></div>
+  <div class="tiles glancehide">
    <div class="tile"><div class="k">SIGNALED</div><div class="v" id="tSig">pending</div><div class="s">minute-1 original</div></div>
    <div class="tile"><div class="k">NOW</div><div class="v" id="tNow">—</div><div class="s" id="tNowS">grade — · flip —</div></div>
    <div class="tile"><div class="k">DECISION · CHART + PRICE-BLIND</div><div class="v up" id="tDec">—</div><div class="s" id="tDecS">ask/max info only</div></div>
   </div>
-  <div class="tile sessionTile"><div class="k">SESSION BASE RATE · HISTORICAL, LABELED</div><div class="v" id="sessV">—</div><div class="s" id="sessS">hourly up-rate loads with the live call</div></div>
-  <div id="evRows"></div><div class="plab">Chart read · stronger weighting (shadow variant)</div><div id="chartReadRows" role="img" aria-label="Chart read breakdown"></div><p class="note">Weights (max pp): EMA 9/21/200 trend 2.5 · RSI 1.25 · MACD 1.25 · VWAP 1.75 · flow imbalance 2.0 · candle structure 1.25 · spot-vs-target distance 2.0 base. Distance is scaled by volatility + time left and weighs more late in the window; chart trend weighs more early. Total adjustment capped ±12pp, renormalized UP+DOWN=100%. Evidence restarts; not promoted.</p>
-  <p class="note" id="sleepNote">This phone may sleep. A window that was not on screen is marked not called. The settlement still shows in the record.</p>
-  <p class="note" id="missNote"></p>
-  <p class="note" id="shadowNote">Chart-weighted + price-blind shadow variant: evidence restarts for this variant. Not promoted; it must earn its own record on identical windows.</p>
+  <div class="tile sessionTile glancehide"><div class="k">SESSION BASE RATE · HISTORICAL, LABELED</div><div class="v" id="sessV">—</div><div class="s" id="sessS">hourly up-rate loads with the live call</div></div>
+  <div class="glancehide" id="evRows"></div><div class="plab glancehide">Chart read · stronger weighting (shadow variant)</div><div class="glancehide" id="chartReadRows" role="img" aria-label="Chart read breakdown"></div><p class="note glancehide">Weights (max pp): EMA 9/21/200 trend 2.5 · RSI 1.25 · MACD 1.25 · VWAP 1.75 · flow imbalance 2.0 · candle structure 1.25 · spot-vs-target distance 2.0 base. Distance is scaled by volatility + time left and weighs more late in the window; chart trend weighs more early. Total adjustment capped ±12pp, renormalized UP+DOWN=100%. Evidence restarts; not promoted.</p>
+  <p class="note glancehide" id="sleepNote">This phone may sleep. A window that was not on screen is marked not called. The settlement still shows in the record.</p>
+  <p class="note glancehide" id="missNote"></p>
+  <p class="note glancehide" id="shadowNote">Chart-weighted + price-blind shadow variant: evidence restarts for this variant. Not promoted; it must earn its own record on identical windows.</p>
  </div>
- <div class="card" id="vbCard"><div class="eyebrow">VANDERBRINK DESK · KNXWLEDGEBOT DISPLAY LAYER</div>
+ <div class="card glancehide" id="vbCard"><div class="eyebrow">VANDERBRINK DESK · KNXWLEDGEBOT DISPLAY LAYER</div>
   <h2 class="serif">State, pressure &amp; patience.</h2>
   <div class="plab">Signal-price accountability</div><div id="vbSignal"><p class="note">Loads with the live call.</p></div>
   <div class="plab">Choppiness · lead changes</div><div id="vbChop"><p class="note">Loads with the live call.</p></div>
@@ -270,7 +274,7 @@ canvas.vbcandle{width:100%;height:190px;background:#f8fdff;border:1px solid #e0f
   <div class="plab">Checkpoints</div><div id="cps" class="note" style="font-size:15px;color:var(--ink)"></div>
   <div class="plab">Reversal advisory</div><div id="rev" class="note" style="font-size:15px;color:var(--ink)">—</div>
   <div class="plab">Quiet zone</div><div id="quiet" class="note" style="font-size:15px;color:var(--ink)">—</div></div>
- <div class="card">
+ <div class="card glancehide">
   <div class="eyebrow">CONTRACT PRICE ACTION</div>
   <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
    <div class="big" id="cpa">UP —¢</div><div class="big" id="cpaLeft">— left</div></div>
@@ -278,7 +282,7 @@ canvas.vbcandle{width:100%;height:190px;background:#f8fdff;border:1px solid #e0f
   <div id="depthRows"></div>
   <div class="grid2" id="contractGrid"></div>
  </div>
- <div class="card">
+ <div class="card glancehide">
   <div class="eyebrow">RISK / REWARD</div>
   <div id="riskRows"></div>
   <h2 class="serif" style="margin-top:16px">One thing to watch.</h2>
@@ -289,16 +293,16 @@ canvas.vbcandle{width:100%;height:190px;background:#f8fdff;border:1px solid #e0f
 </section>
 <section class="tab" id="tab-record" aria-label="Record">
  <div class="card"><h2 class="serif">Record</h2><div id="recHead" class="big">—</div>
-  <p class="note" id="recSub">Loading live record…</p><div class="plab">Neuron streak · last graded synapses</div><div class="dots" id="recDots" role="img" aria-label="Recent graded results"></div>
+  <p class="note glancehide" id="recSub">Loading live record…</p><div class="plab glancehide">Neuron streak · last graded synapses</div><div class="dots" id="recDots" role="img" aria-label="Recent graded results"></div>
   <p class="note" id="recStreak"></p>
-  <p class="note"><b>Chart-weighted shadow variant:</b> its evidence count restarts from this change. The lifetime record above is the unchanged Prophet ledger, shown for reference — it is not this variant’s evidence.</p>
-  <div class="condonly"><div id="recMini"></div>
-   <p class="denshint">Condensed: headline record only. Switch to Full for settled ledger rows, paper/shadow detail, Brier and export.</p></div>
+  <p class="note glancehide"><b>Chart-weighted shadow variant:</b> its evidence count restarts from this change. The lifetime record above is the unchanged Prophet ledger, shown for reference — it is not this variant’s evidence.</p>
+  <div class="condonly glancehide"><div id="recMini"></div></div>
+  <p class="denshint condonly">Condensed glance: record, streak and dots. Switch to Full for ledger, books, Brier and export.</p>
   <div class="fullonly">
   <button type="button" class="btn" id="btnShare2" aria-label="Share KnxwledgeBot record card">Share card 🧠</button><button type="button" class="btn" id="btnExport">Export</button><button type="button" class="btn ghost" id="btnClear">Clear</button>
   <button type="button" class="btn" id="btnSettled">Settled window</button>
   <p class="note">Clear only clears this phone's local session notes — the graded ledger is never rewritten.</p></div></div>
- <div class="card"><h2 class="serif">Sat-outs &amp; record by state</h2>
+ <div class="card glancehide"><h2 class="serif">Sat-outs &amp; record by state</h2>
   <div id="vbSatOut"><p class="note">Local disclosure loads with the live call.</p></div>
   <div class="plab">Record by call state · local, starting now</div>
   <div id="vbByState"><p class="note">No locally graded windows yet — counting starts now, nothing backfilled.</p></div>
@@ -310,11 +314,11 @@ canvas.vbcandle{width:100%;height:190px;background:#f8fdff;border:1px solid #e0f
 </section>
 <section class="tab" id="tab-chart" aria-label="Chart">
  <div class="card"><h2 class="serif">Maxi charts</h2>
-  <div class="tf" id="tf"><button type="button" data-tf="1s" aria-pressed="false" aria-label="1s chart timeframe">1s</button><button type="button" data-tf="1m" class="on" aria-pressed="true" aria-label="1m chart timeframe">1m</button><button type="button" data-tf="5m" aria-pressed="false" aria-label="5m chart timeframe">5m</button><button type="button" data-tf="15m" aria-pressed="false" aria-label="15m chart timeframe">15m</button></div>
-  <p class="note" id="tfNote">Panels are device-sampled from live feeds; no backfilled history is invented.</p>
+  <div class="tf glancehide" id="tf"><button type="button" data-tf="1s" aria-pressed="false" aria-label="1s chart timeframe">1s</button><button type="button" data-tf="1m" class="on" aria-pressed="true" aria-label="1m chart timeframe">1m</button><button type="button" data-tf="5m" aria-pressed="false" aria-label="5m chart timeframe">5m</button><button type="button" data-tf="15m" aria-pressed="false" aria-label="15m chart timeframe">15m</button></div>
+  <p class="note glancehide" id="tfNote">Panels are device-sampled from live feeds; no backfilled history is invented.</p>
   <div class="plab">Price · EMA 9/21/50/200 · VWAP · target</div><canvas class="chart" id="chPrice" role="img" aria-label="Price chart with EMA, VWAP and target" width="700" height="300"></canvas>
-  <div class="condonly"><div id="chartMini"></div>
-   <p class="denshint">Condensed: price panel only. Switch to Full for RSI, MACD, volume, ticker and tape detail.</p></div>
+  <div class="condonly glancehide"><div id="chartMini"></div></div>
+  <p class="denshint condonly">Condensed glance: price only. Switch to Full for RSI, MACD, volume, candles, ticker and tape.</p>
   <div class="fullonly">
   <div class="plab">RSI</div><canvas class="chart" id="chRsi" role="img" aria-label="RSI chart" width="700" height="300"></canvas>
   <div class="plab">MACD</div><canvas class="chart" id="chMacd" role="img" aria-label="MACD chart" width="700" height="300"></canvas>
@@ -322,20 +326,21 @@ canvas.vbcandle{width:100%;height:190px;background:#f8fdff;border:1px solid #e0f
   <div class="plab">Ticker detail</div><div id="tickerRows"></div>
   <div class="plab">Tape detail</div><div id="tapeRows"></div>
   </div>
-  <div class="plab">Candlesticks · 1m · strike line · volume</div>
-  <canvas class="vbcandle" id="vbCandles" role="img" aria-label="Candlestick chart with target strike line and volume" width="700" height="380"></canvas>
-  <div id="vbCandleRows"><p class="note">Candle pattern loads with 1m history.</p></div>
-  <div class="plab">Buyers vs sellers tape</div><div id="tape" class="note" style="font-size:15px;color:var(--ink)">Loading tape…</div>
+  <div class="plab glancehide">Candlesticks · 1m · strike line · volume</div>
+  <canvas class="vbcandle glancehide" id="vbCandles" role="img" aria-label="Candlestick chart with target strike line and volume" width="700" height="380"></canvas>
+  <div class="glancehide" id="vbCandleRows"><p class="note">Candle pattern loads with 1m history.</p></div>
+  <div class="plab glancehide">Buyers vs sellers tape</div><div class="note glancehide" id="tape" style="font-size:15px;color:var(--ink)">Loading tape…</div>
  </div>
 </section>
 <section class="tab" id="tab-more" aria-label="More">
- <div class="card"><h2 class="serif">Live desk</h2><p class="narr" id="desk">Waiting for the live feed…</p><div id="deskRows"></div>
+ <div class="card"><h2 class="serif">Live desk</h2><p class="narr" id="desk">Waiting for the live feed…</p><div class="glancehide" id="deskRows"></div>
+  <div class="condonly"><div class="plab">One thing to watch</div><p class="narr" id="oneThingMore">Waiting for the live feed.</p></div>
   <div class="fullonly"><div class="plab">Desk detail</div><div id="deskFull"></div></div>
-  <p class="denshint condonly">Condensed: desk headline only. Switch to Full for desk detail, every disagreement row and all signals.</p></div>
- <div class="card"><h2 class="serif">Disagreement</h2>
+  <p class="denshint condonly">Condensed glance: desk headline + One Thing. Switch to Full for desk detail, disagreement, settings and all signals.</p></div>
+ <div class="card glancehide"><h2 class="serif">Disagreement</h2>
   <div class="condonly" id="disagreeMini"><p class="note">Signals load with the live call.</p></div>
   <div class="fullonly" id="disagree"><p class="note">Signals load with the live call.</p></div></div>
- <div class="card"><h2 class="serif">Settings</h2>
+ <div class="card glancehide"><h2 class="serif">Settings</h2>
   <div class="row"><span>Haptic tab taps</span><b><button type="button" class="btn" id="btnHaptic" aria-pressed="false" aria-label="Toggle haptic tab taps">Off</button></b></div>
   <p class="note">Off by default. When on, switching tabs gives a short tap vibration where the phone supports it.</p></div>
  <div class="card fullonly"><h2 class="serif">Signals</h2><div id="signalsFull"><p class="note">Signals load with the live call.</p></div></div>
@@ -1613,7 +1618,7 @@ function kbVanderbrink(o){
   txt:'Watch flip risk ('+kb.flip.toFixed(1)+'%) into the close; settlement is the final-minute average.'};
  if(!S.vbWatch||S.vbWatch.k!==watch.k)S.vbWatch={k:watch.k,since:now};
  const watchHeld=Math.max(0,Math.round((now-S.vbWatch.since)/1000));
- $('oneThing').textContent=watch.txt;
+ $('oneThing').textContent=watch.txt;{const om=$('oneThingMore');if(om)om.textContent=watch.txt;}
  rows($('vbWatchRows'),[
   ['Source',watch.src],['Present for',watchHeld+'s on this phone'],
   ['State / mode',kbState.label+' · '+kbVbMode+(patientSit?' · Patient sit-out':'')]]);
@@ -1778,7 +1783,7 @@ function render(){
   ['Max worth paying (info only)',maxC==null?'—':maxC.toFixed(1)+'¢'+(askC>maxC?' · ask above it':' · ask within it')+' · ignored for decision'],
   ['EV at the ask (info only)',jobs.ev_at_ask_cents==null?'—':(jobs.ev_at_ask_cents>=0?'+':'')+jobs.ev_at_ask_cents.toFixed(1)+'¢ per contract · ignored for decision'],
   ['Flip risk (chart-weighted)',kb.flip.toFixed(1)+'%']]);
- $('oneThing').textContent=oneThing(rD,market,mins,stale,ctx);
+ $('oneThing').textContent=oneThing(rD,market,mins,stale,ctx);{const om=$('oneThingMore');if(om)om.textContent=$('oneThing').textContent;}
  $('engines').innerHTML=[
   ['Frozen base',kb.frozenSide+' '+Math.max(kb.frozenUp,100-kb.frozenUp).toFixed(1)+'%','v1.4.1 unchanged'],
   ['Chart-weighted',side+' '+kb.conf.toFixed(1)+'%','adj '+(kb.adj>=0?'+':'')+kb.adj.toFixed(1)+'pp · shadow'],
