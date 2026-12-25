@@ -166,6 +166,20 @@ nav button{min-width:0}.livebar .pill{max-width:100%;overflow-wrap:anywhere}
 .kbstate summary{cursor:pointer;font-weight:900;min-height:32px}
 .kbstate details div{padding:3px 0}
 @media(max-width:420px){.kbstate .st{font-size:25px}}
+.vbseg{display:flex;gap:6px;margin:12px 0 4px;background:#e0f2fe;border-radius:999px;padding:4px}
+.vbseg button{flex:1;border:0;background:transparent;border-radius:999px;padding:9px;font-weight:900;color:var(--mut);cursor:pointer;min-height:44px}
+.vbseg button.on{background:#07304d;color:#fff}
+.vbchips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.vbchip{border:2px solid #bae6fd;background:#f0f9ff;color:var(--ink);border-radius:999px;padding:5px 11px;font-weight:800;font-size:13px}
+.vbchip.up{border-color:#6ee7b7;background:#ecfdf5;color:#065f46}.vbchip.down{border-color:#fda4af;background:#fff1f2;color:#9f1239}
+.vbchip.warn{border-color:var(--amber);background:#fffbeb;color:var(--amberink)}
+#vbQuiet{display:none;margin:10px 0;border:2px dashed var(--amber);background:#fffbeb;color:var(--amberink);border-radius:16px;padding:10px 13px;font-weight:800}
+#vbQuiet.on{display:block}
+.vbgauge{height:16px;border-radius:999px;background:linear-gradient(90deg,#fecdd3,#e0f2fe 50%,#a7f3d0);position:relative;margin:8px 0 4px}
+.vbgauge i{position:absolute;top:-4px;width:6px;height:24px;border-radius:3px;background:#07304d;transition:left .6s}
+.vbwarn{font-size:14px;padding:6px 0;border-top:1px solid #e0f2fe;display:flex;justify-content:space-between;gap:12px}
+.vbwarn b{text-align:right}.vbwarn .ok{color:var(--up)}.vbwarn .bad{color:var(--down)}.vbwarn .pend{color:var(--amberink)}
+canvas.vbcandle{width:100%;height:190px;background:#f8fdff;border:1px solid #e0f2fe;border-radius:16px}
 @media(prefers-reduced-motion:reduce){.dot,#ptr.refreshing img,.eq,img.mood-confident,img.mood-dizzy,img.mood-thinking{animation:none}.probbar .u,.probbar .d,.meter i,.brainwrap .ringfg{transition:none}}
 </style></head><body>
 <div id="ptr" role="status" aria-label="Pull to refresh"><img src="brain.png" alt="">Pull to refresh</div>
@@ -204,6 +218,13 @@ nav button{min-width:0}.livebar .pill{max-width:100%;overflow-wrap:anywhere}
     <div>State is a display label from chart-weighted probability + flip + time + distance only. It does not change the probability or the price-blind paper decision.</div>
    </details>
   </div>
+  <div class="vbseg" role="group" aria-label="Early or Patient mode">
+   <button type="button" id="vbEarly" aria-pressed="true">⚡ Early</button>
+   <button type="button" id="vbPatient" aria-pressed="false">🧠 Patient</button></div>
+  <p class="note" id="vbModeNote">Early: act on the chart lean. Patient: only LOCKED counts — everything else is a sit-out, disclosed.</p>
+  <div class="vbchips"><span class="vbchip" id="vbRsi" role="img" aria-label="RSI reading: waiting">RSI — reading, not a signal</span>
+  <span class="vbchip" id="vbMtfMini">1m — · 5m — · 15m —</span></div>
+  <div id="vbQuiet" role="status"></div>
   <p class="narr" id="narr">Waiting for the live feed. No call is shown until market + spot land — nothing is guessed.</p>
   <div class="pills"><span class="tagpill" id="decPill">WAITING</span><span class="tagpill edge" id="edgePill">price ignored for decision</span></div>
   <div class="donot" id="donot"></div>
@@ -227,6 +248,23 @@ nav button{min-width:0}.livebar .pill{max-width:100%;overflow-wrap:anywhere}
   <p class="note" id="missNote"></p>
   <p class="note" id="shadowNote">Chart-weighted + price-blind shadow variant: evidence restarts for this variant. Not promoted; it must earn its own record on identical windows.</p>
  </div>
+ <div class="card" id="vbCard"><div class="eyebrow">VANDERBRINK DESK · KNXWLEDGEBOT DISPLAY LAYER</div>
+  <h2 class="serif">State, pressure &amp; patience.</h2>
+  <div class="plab">Signal-price accountability</div><div id="vbSignal"><p class="note">Loads with the live call.</p></div>
+  <div class="plab">Choppiness · lead changes</div><div id="vbChop"><p class="note">Loads with the live call.</p></div>
+  <div class="plab">Typical move vs distance</div><div id="vbTypical"><p class="note">Loads with the live call.</p></div>
+  <div class="plab">Chance of losing the lead</div><div id="vbLose"><p class="note">Loads with the live call.</p></div>
+  <div class="plab">Pressure gauge · 20¢ scale</div>
+  <div class="vbgauge" id="vbPressure" role="img" aria-label="Pressure gauge: waiting"><i id="vbPressureNeedle" style="left:50%"></i></div>
+  <div class="note" id="vbPressureTxt">Pressure loads with the live call.</div>
+  <div class="plab">Multi-timeframe agreement</div><div class="vbchips" id="vbMtf"><span class="vbchip">loading…</span></div>
+  <div class="fullonly">
+  <div class="plab">Warning checklist · persistence required (30s)</div><div id="vbWarnings"><p class="note">Loads with the live call.</p></div>
+  <div class="plab">Pattern base rates · measured, not guessed</div><div id="vbPatterns"><p class="note">Loads with candle history.</p></div>
+  </div>
+  <p class="denshint condonly">Condensed: signal price, chop, typical move, lose-lead and pressure. Switch to Full for the warning checklist and pattern base rates.</p>
+  <p class="note">Display/shadow only: none of this moves the chart-weighted probability or the price-blind paper decision. Estimates are labeled; unavailable data is never invented.</p>
+ </div>
  <div class="card fullonly"><h2 class="serif">Engines</h2><div class="grid2" id="engines"></div>
   <div class="plab">Original gates — information only (price ignored for decision)</div><div id="why" class="note" style="font-size:15px;color:var(--ink)"></div>
   <div class="plab">Checkpoints</div><div id="cps" class="note" style="font-size:15px;color:var(--ink)"></div>
@@ -245,6 +283,7 @@ nav button{min-width:0}.livebar .pill{max-width:100%;overflow-wrap:anywhere}
   <div id="riskRows"></div>
   <h2 class="serif" style="margin-top:16px">One thing to watch.</h2>
   <p class="narr" id="oneThing">Waiting for the live feed.</p>
+  <div id="vbWatchRows"></div>
   <p class="note">Ask/max and EV are information only in this shadow variant — price is ignored for the decision, so the call is always PAPER TRADE the signaled direction (paper only).</p>
  </div>
 </section>
@@ -259,6 +298,11 @@ nav button{min-width:0}.livebar .pill{max-width:100%;overflow-wrap:anywhere}
   <button type="button" class="btn" id="btnShare2" aria-label="Share KnxwledgeBot record card">Share card 🧠</button><button type="button" class="btn" id="btnExport">Export</button><button type="button" class="btn ghost" id="btnClear">Clear</button>
   <button type="button" class="btn" id="btnSettled">Settled window</button>
   <p class="note">Clear only clears this phone's local session notes — the graded ledger is never rewritten.</p></div></div>
+ <div class="card"><h2 class="serif">Sat-outs &amp; record by state</h2>
+  <div id="vbSatOut"><p class="note">Local disclosure loads with the live call.</p></div>
+  <div class="plab">Record by call state · local, starting now</div>
+  <div id="vbByState"><p class="note">No locally graded windows yet — counting starts now, nothing backfilled.</p></div>
+  <p class="note">Local to this phone only. A window is graded here from the last spot seen near its close vs target (tie = UP) — an estimate for state tracking, never official settlement and never part of the Prophet ledger. Windows not seen near the close are counted ungraded, disclosed above.</p></div>
  <div class="card fullonly"><h2 class="serif">Paper book</h2><div id="paperRows"></div></div>
  <div class="card fullonly"><h2 class="serif">Shadow book</h2><div id="shadowRows"></div>
   <p class="note">Not promoted. A shadow must beat the ledger Brier on identical graded windows, with enough evidence, before it can move the call.</p></div>
@@ -278,6 +322,9 @@ nav button{min-width:0}.livebar .pill{max-width:100%;overflow-wrap:anywhere}
   <div class="plab">Ticker detail</div><div id="tickerRows"></div>
   <div class="plab">Tape detail</div><div id="tapeRows"></div>
   </div>
+  <div class="plab">Candlesticks · 1m · strike line · volume</div>
+  <canvas class="vbcandle" id="vbCandles" role="img" aria-label="Candlestick chart with target strike line and volume" width="700" height="380"></canvas>
+  <div id="vbCandleRows"><p class="note">Candle pattern loads with 1m history.</p></div>
   <div class="plab">Buyers vs sellers tape</div><div id="tape" class="note" style="font-size:15px;color:var(--ink)">Loading tape…</div>
  </div>
 </section>
@@ -297,8 +344,8 @@ nav button{min-width:0}.livebar .pill{max-width:100%;overflow-wrap:anywhere}
 <footer>KnxwledgeBot · Paper only · chart-weighted + price-blind shadow variant (evidence restarts) · frozen v1.4.1 base + chart layer · No guaranteed calls, losses included.</footer>
 <nav id="tabs" aria-label="KnxwledgeBot tabs">
  <button type="button" data-tab="call" aria-label="Call tab" class="on" aria-current="page"><span class="ic">◆</span>Call</button>
- <button type="button" data-tab="record" aria-label="Record tab"><span class="ic">▤</span>Record</button>
  <button type="button" data-tab="chart" aria-label="Chart tab"><span class="ic">∿</span>Chart</button>
+ <button type="button" data-tab="record" aria-label="Record tab"><span class="ic">▤</span>Record</button>
  <button type="button" data-tab="more" aria-label="More tab"><span class="ic">•••</span>More</button>
 </nav>
 <script>
@@ -1336,6 +1383,263 @@ async function shareCard(){const r=(S.liveRecord||{}).record||{},lr=S.lastResult
  if(navigator.canShare&&navigator.canShare({files:[file]})){
   try{await navigator.share({files:[file],title:'KnxwledgeBot'});return;}catch(e){if(e&&e.name==='AbortError')return;}}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='knxwledgebot-card.png';a.click();}
+
+/* ===== Vanderbrink UI layer (KnxwledgeBot only, display/shadow) =====
+   15 features: signal-price accountability, choppiness, quiet zone,
+   typical-move, One Thing to Watch (source+persistence), candlesticks,
+   Early/Patient modes, lose-lead horizons, pressure gauge, persistent
+   warning checklist, multi-timeframe strip, measured pattern base
+   rates, RSI reading chip, sat-out WAIT disclosure, local record by
+   state. Nothing here moves the probability or the paper decision.
+   Local tracking starts now; nothing is backfilled or invented. */
+let kbVbMode='early';try{kbVbMode=localStorage.getItem('kbVbMode')==='patient'?'patient':'early';}catch(e){}
+const kbVbLoad=()=>{try{return JSON.parse(localStorage.getItem('kbVbLocal')||'null')||{}}catch(e){return{}}};
+const kbVbSave=d=>{try{localStorage.setItem('kbVbLocal',JSON.stringify(d));}catch(e){}};
+let kbVbLocal=kbVbLoad();
+if(!kbVbLocal.startedAt){kbVbLocal={startedAt:Date.now(),satOut:{},byState:{},graded:{},ungraded:0};kbVbSave(kbVbLocal);}
+kbVbLocal.satOut=kbVbLocal.satOut||{};kbVbLocal.byState=kbVbLocal.byState||{};
+kbVbLocal.graded=kbVbLocal.graded||{};kbVbLocal.ungraded=kbVbLocal.ungraded||0;
+const kbVbStateBucket=k=>k.startsWith('locked')?'LOCKED':k.startsWith('lean')?'UP/DOWN lean':k==='wait'?'WAIT':'NOT LOCKED';
+const kbPhi=z=>{const t=1/(1+0.2316419*Math.abs(z));
+ const d=0.3989423*Math.exp(-z*z/2);
+ const p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));
+ return z>=0?1-p:p;};
+function kbPattern(c){
+ if(!c||c.length<2)return{name:'none',detail:'not enough candles'};
+ const a=c[c.length-2],b=c[c.length-1];
+ const body=Math.abs(b.close-b.open),rng=Math.max(b.high-b.low,1e-9);
+ const upW=b.high-Math.max(b.open,b.close),dnW=Math.min(b.open,b.close)-b.low;
+ if(body/rng<0.1)return{name:'doji',detail:'body under 10% of range — indecision'};
+ if(b.close>b.open&&a.close<a.open&&b.close>=a.open&&b.open<=a.close)
+  return{name:'bullish engulfing',detail:'green body engulfs prior red body'};
+ if(b.close<b.open&&a.close>a.open&&b.close<=a.open&&b.open>=a.close)
+  return{name:'bearish engulfing',detail:'red body engulfs prior green body'};
+ if(dnW>body*2&&upW<body*0.5)return{name:'hammer',detail:'long lower wick — buyers defended lows'};
+ if(upW>body*2&&dnW<body*0.5)return{name:'shooting star',detail:'long upper wick — sellers rejected highs'};
+ if(b.high<=a.high&&b.low>=a.low)return{name:'inside bar',detail:'range inside prior candle — compression'};
+ return{name:b.close>=b.open?'green candle':'red candle',detail:'no named pattern — labeled plainly'};}
+function kbPatternRates(){
+ // Measured from the 15m candle history already on this phone (~26h):
+ // pattern on candle i, did candle i+1 close up? Small n, labeled.
+ const c=S.candles15||[];const tally={};
+ for(let i=1;i<c.length-1;i++){const nm=kbPattern(c.slice(0,i+1)).name;
+  tally[nm]=tally[nm]||{n:0,up:0};tally[nm].n++;
+  if(c[i+1].close>c[i].close)tally[nm].up++;}
+ return tally;}
+function kbTrend(candles){
+ if(!candles||candles.length<22)return null;
+ const closes=candles.map(c=>c.close);
+ const e9=emaSeries(closes,9).pop(),e21=emaSeries(closes,21).pop(),last=closes[closes.length-1];
+ if(e9==null||e21==null)return null;
+ const rel=(e9-e21)/last;
+ return Math.abs(rel)<0.0002?'FLAT':e9>e21?'UP':'DOWN';}
+function kbAgg(candles,step){const out=[];
+ for(let i=0;i<candles.length;i+=step){const w=candles.slice(i,i+step);if(!w.length)continue;
+  out.push({open:w[0].open,close:w[w.length-1].close,
+   high:Math.max(...w.map(c=>c.high)),low:Math.min(...w.map(c=>c.low)),
+   volume:w.reduce((a,c)=>a+(c.volume||0),0)});}
+ return out;}
+function kbDrawCandles(market){
+ const cv=$('vbCandles');if(!cv)return;
+ const c=(S.candles1m||[]).slice(-30),x=cv.getContext('2d'),W=cv.width,H=cv.height;
+ x.clearRect(0,0,W,H);
+ if(c.length<3){x.fillStyle='#47657d';x.font='28px sans-serif';
+  x.fillText('Collecting 1m candles…',24,60);return;}
+ const target=market?market.target:null;
+ let lo=Math.min(...c.map(k=>k.low)),hi=Math.max(...c.map(k=>k.high));
+ if(target!=null){lo=Math.min(lo,target);hi=Math.max(hi,target);}
+ const pad=(hi-lo)*0.08||1;hi+=pad;lo-=pad;
+ const priceH=H*0.78,volTop=H*0.82,volH=H*0.15;
+ const vmax=Math.max(...c.map(k=>k.volume||0),1e-9);
+ const bw=(W-40)/c.length,Y=v=>10+(hi-v)/(hi-lo)*(priceH-20);
+ if(target!=null){x.strokeStyle='#f59e0b';x.lineWidth=3;x.setLineDash([10,7]);
+  x.beginPath();x.moveTo(0,Y(target));x.lineTo(W,Y(target));x.stroke();x.setLineDash([]);
+  x.fillStyle='#92400e';x.font='700 22px sans-serif';
+  x.fillText('target '+fmt$(target),24,Math.max(26,Y(target)-8));}
+ c.forEach((k,i)=>{const cx=20+bw*i+bw/2,up=k.close>=k.open;
+  x.strokeStyle=up?'#059669':'#e11d48';x.fillStyle=up?'#059669':'#e11d48';x.lineWidth=3;
+  x.beginPath();x.moveTo(cx,Y(k.high));x.lineTo(cx,Y(k.low));x.stroke();
+  const y1=Y(Math.max(k.open,k.close)),y2=Y(Math.min(k.open,k.close));
+  x.fillRect(cx-bw*0.32,y1,Math.max(bw*0.64,3),Math.max(y2-y1,3));
+  x.globalAlpha=0.45;const vh=(k.volume||0)/vmax*volH;
+  x.fillRect(cx-bw*0.32,volTop+volH-vh,Math.max(bw*0.64,3),vh);x.globalAlpha=1;});
+ const pat=kbPattern(c);
+ cv.setAttribute('aria-label','Candlesticks: last '+c.length+' one-minute candles, target '
+  +(target!=null?fmt$(target):'unknown')+', latest pattern '+pat.name);}
+function kbVbRenderRecord(){
+ const so=Object.keys(kbVbLocal.satOut).length;
+ const since=new Date(kbVbLocal.startedAt).toLocaleDateString();
+ rows($('vbSatOut'),[
+  ['WAIT / sat-out windows (local)',so+' disclosed · counting since '+since],
+  ['Locally graded windows',Object.keys(kbVbLocal.graded).length],
+  ['Ungraded (not seen near close)',kbVbLocal.ungraded+' · disclosed, never guessed']]);
+ const buckets=['LOCKED','UP/DOWN lean','WAIT','NOT LOCKED'];
+ rows($('vbByState'),buckets.map(b=>{const v=kbVbLocal.byState[b]||{r:0,w:0};
+  const n=v.r+v.w;
+  return[b,n?v.r+'R / '+v.w+'W · '+(100*v.r/n).toFixed(1)+'% · n='+n:'no graded windows yet · n=0'];}));}
+function kbVbGradePrev(prev){
+ if(!prev||kbVbLocal.graded[prev.ticker])return;
+ const closeMs=prev.closeMs;
+ const seenNear=prev.lastAt>=closeMs-120000&&prev.lastAt<=closeMs+180000;
+ if(!seenNear||prev.lastSpot==null||prev.target==null){kbVbLocal.ungraded++;}
+ else{const outcome=prev.lastSpot>=prev.target?'UP':'DOWN';
+  const right=outcome===prev.side;
+  const b=kbVbStateBucket(prev.stateKey);
+  kbVbLocal.byState[b]=kbVbLocal.byState[b]||{r:0,w:0};
+  if(right)kbVbLocal.byState[b].r++;else kbVbLocal.byState[b].w++;
+  kbVbLocal.graded[prev.ticker]={side:prev.side,state:b,outcome,right,t:Date.now()};}
+ kbVbSave(kbVbLocal);}
+function kbVanderbrink(o){
+ const{m,kb,kbState,market,mins,effSpot,dist,stale,ctx,flow,r,askC}=o;
+ const side=kb.side,now=Date.now(),ticker=m.ticker;
+ const ind=(ctx&&ctx.live&&ctx.live.indicators)||{};
+ const sigma=(ctx&&ctx.sigma)||0.002;
+ const typFull=effSpot*sigma,typLeft=typFull*Math.sqrt(Math.max(mins,0.1)/15);
+ const distMult=typLeft?Math.abs(dist)/typLeft:0;
+ const quiet=distMult<0.25;
+ // 1) signal-price accountability (first seen on this phone, labeled)
+ if(!S.vbSignal||S.vbSignal.ticker!==ticker)
+  S.vbSignal={ticker,side,conf:kb.conf,spot:effSpot,askC,t:now,mins};
+ const sg=S.vbSignal,sgDelta=effSpot-sg.spot,sgPct=sg.spot?sgDelta/sg.spot*100:0;
+ rows($('vbSignal'),[
+  ['Signaled (first seen here)',sg.side+' '+sg.conf.toFixed(1)+'% · spot '+fmt$(sg.spot)+' · ask '+sg.askC.toFixed(1)+'¢'],
+  ['Now',side+' '+kb.conf.toFixed(1)+'% · spot '+fmt$(effSpot)+' · ask '+askC.toFixed(1)+'¢'],
+  ['Since signal',(sgDelta>=0?'+':'−')+fmt$(Math.abs(sgDelta))+' ('+(sgPct>=0?'+':'')+sgPct.toFixed(3)+'%) · '
+   +Math.max(0,(now-sg.t)/60000).toFixed(1)+'m ago'+(sg.mins<13?' · app opened mid-window, not minute 1':'')]]);
+ // 2) choppiness: lead changes this window, 10s persistence debounce
+ if(!S.vbLead||S.vbLead.ticker!==ticker)S.vbLead={ticker,side,changes:0,pending:null,pendingSince:0};
+ const ld=S.vbLead;
+ if(side!==ld.side){
+  if(ld.pending!==side){ld.pending=side;ld.pendingSince=now;}
+  else if(now-ld.pendingSince>=10000){ld.changes++;ld.side=side;ld.pending=null;}
+ }else ld.pending=null;
+ const chopTxt=ld.changes===0?'clean lead — no flips yet'
+  :ld.changes<=2?'some chop — lead changed '+ld.changes+'×, size the lean honestly'
+  :'choppy — lead changed '+ld.changes+'×, Patient mode territory; flips are the story';
+ rows($('vbChop'),[['Lead changes',ld.changes+' this window'],['Coaching',chopTxt]]);
+ // 3) quiet zone + 7) Early/Patient
+ const q=$('vbQuiet');
+ if(quiet){q.className='on';
+  q.textContent='🤫 QUIET ZONE — spot is only '+fmt$(Math.abs(dist))+' from target ('
+   +distMult.toFixed(2)+'× the typical move left). Too close for a strong call'
+   +(kbVbMode==='patient'?'; Patient mode sits this out unless it LOCKs.':'; Early mode still leans '+side+'.');}
+ else{q.className='';q.textContent='';}
+ const patientSit=kbVbMode==='patient'&&!kbState.key.startsWith('locked');
+ $('vbModeNote').textContent=kbVbMode==='patient'
+  ?(patientSit?'🧠 Patient: '+kbState.label+' is not LOCKED — sit-out (disclosed in Record). Paper lean stays '+side+' '+kb.conf.toFixed(1)+'%.'
+    :'🧠 Patient: LOCKED '+side+' — the one state Patient acts on, paper only.')
+  :'⚡ Early: act on the chart lean ('+side+' '+kb.conf.toFixed(1)+'%). Patient would wait for LOCKED.';
+ // 14) sat-out disclosure: WAIT state, or Patient sit-out, once per window
+ if((kbState.key==='wait'||patientSit)&&!kbVbLocal.satOut[ticker]){
+  kbVbLocal.satOut[ticker]={state:kbState.label,mode:kbVbMode,t:now};kbVbSave(kbVbLocal);}
+ // 4) typical move
+ rows($('vbTypical'),[
+  ['Typical 15m move','±'+fmt$(typFull)+' (volatility estimate)'],
+  ['Typical move left','±'+fmt$(typLeft)+' in '+mins.toFixed(1)+'m'],
+  ['Distance vs typical',fmt$(Math.abs(dist))+' = '+distMult.toFixed(2)+'× typical-left'
+   +(quiet?' · quiet zone':distMult>=1?' · beyond one typical move':'')]]);
+ // 8) chance of losing the lead (distance/volatility estimate, labeled)
+ const lose=h=>{const hh=Math.min(h,Math.max(mins,0.01));
+  const z=Math.abs(dist)/(effSpot*sigma*Math.sqrt(Math.max(hh,0.01)/15));
+  return clamp(kbPhi(-z)*100,0.1,99.9);};
+ rows($('vbLose'),[0.5,1,2].map(h=>['Lose lead within '+(h===0.5?'30s':h+'m'),
+  lose(h).toFixed(1)+'%'+(h>mins?' · window ends first, capped at time left':'')+' · estimate']));
+ // 9) pressure gauge: side ask vs 50¢ on a 20¢ scale + distance pressure
+ const pressureC=askC-50;
+ const needle=clamp(50+pressureC/20*50,2,98);
+ $('vbPressureNeedle').style.left=needle+'%';
+ $('vbPressureTxt').textContent=side+' pressure '+(pressureC>=0?'+':'')+pressureC.toFixed(1)
+  +'¢ vs 50¢ (20¢ = full scale) · ask '+askC.toFixed(1)+'¢ · distance pressure '
+  +distMult.toFixed(2)+'× typical-left. Information only — price ignored for decision.';
+ $('vbPressure').setAttribute('aria-label','Pressure gauge: '+side+' ask '+askC.toFixed(1)
+  +' cents, pressure '+(pressureC>=0?'+':'')+pressureC.toFixed(1)+' cents on a 20 cent scale');
+ // 11) multi-timeframe strip
+ const t1=kbTrend(S.candles1m),t5=kbTrend(kbAgg(S.candles1m||[],5)),t15=kbTrend(S.candles15);
+ const chip=(lab,v)=>'<span class="vbchip '+(v==='UP'?'up':v==='DOWN'?'down':'warn')+'">'
+  +lab+' '+(v||'—')+'</span>';
+ $('vbMtf').innerHTML=chip('1m',t1)+chip('5m',t5)+chip('15m',t15)
+  +'<span class="vbchip">'+([t1,t5,t15].filter(v=>v===side).length)+'/3 agree with '+side+'</span>';
+ $('vbMtfMini').textContent='1m '+(t1||'—')+' · 5m '+(t5||'—')+' · 15m '+(t15||'—');
+ $('vbMtfMini').className='vbchip '+([t1,t5,t15].filter(v=>v===side).length>=2
+  ?(side==='UP'?'up':'down'):'warn');
+ // 13) RSI reading chip
+ const rsi=ind.rsi_14;
+ const rsiLab=rsi==null?'RSI — reading, not a signal'
+  :'RSI '+rsi.toFixed(1)+' · '+(rsi>=70?'overbought reading':rsi<=30?'oversold reading':'neutral reading')
+   +' · not a signal';
+ $('vbRsi').textContent=rsiLab;
+ $('vbRsi').className='vbchip '+(rsi==null?'':rsi>=70?'down':rsi<=30?'up':'');
+ $('vbRsi').setAttribute('aria-label',rsiLab);
+ // 10) warning checklist with 30s persistence
+ const flowScore=flow&&flow.score!=null?Number(flow.score):0;
+ const spreadC=Math.abs((side==='UP'?market.yes_ask-market.yes_bid:market.no_ask-market.no_bid)*100);
+ const warns=[
+  ['Flip risk over 35%',kb.flip>35,kb.flip.toFixed(1)+'%'],
+  ['Distance fights the call',(side==='UP'?dist<0:dist>0),fmt$(Math.abs(dist))+(dist>=0?' above':' below')+' target'],
+  ['Flow against the call',side==='UP'?flowScore<-0.1:flowScore>0.1,'score '+(flowScore>=0?'+':'')+flowScore.toFixed(2)],
+  ['RSI extreme against',rsi!=null&&(side==='UP'?rsi>=75:rsi<=25),rsi==null?'RSI unavailable':'RSI '+rsi.toFixed(1)],
+  ['MACD against',ind.macd!=null&&(side==='UP'?ind.macd<0:ind.macd>0),ind.macd==null?'MACD unavailable':'MACD '+ind.macd.toFixed(2)],
+  ['EMA trend against',t5!=null&&t5!=='FLAT'&&t5!==side,'5m trend '+(t5||'—')],
+  ['Chop: 3+ lead changes',ld.changes>=3,ld.changes+' changes'],
+  ['Wide spread over 6¢',spreadC>6,spreadC.toFixed(1)+'¢'],
+  ['Stale feed',!!stale,stale?'stale — never lock on old data':'fresh']];
+ S.vbWarn=S.vbWarn||{};
+ $('vbWarnings').innerHTML=warns.map(w=>{
+  const key=w[0];
+  if(w[1]){if(!S.vbWarn[key])S.vbWarn[key]=now;}
+  else delete S.vbWarn[key];
+  const held=w[1]?(now-S.vbWarn[key])/1000:0;
+  const confirmed=w[1]&&(held>=30||key==='Stale feed');
+  const cls=!w[1]?'ok':confirmed?'bad':'pend';
+  const tag=!w[1]?'clear':confirmed?'⚠ confirmed '+Math.round(held)+'s':'watching '+Math.round(held)+'s/30s';
+  return '<div class="vbwarn"><span>'+esc(key)+'</span><b class="'+cls+'">'
+   +esc(w[2])+' · '+tag+'</b></div>';}).join('');
+ // 5) One Thing to Watch: strongest opposing risk, source + persistence
+ const rev=S.lastReversal;
+ let watch=null;
+ if(stale)watch={k:'stale',src:'feed freshness',txt:'Stale feed — the call on screen may not match the market.'};
+ else if(rev&&rev.strength==='confirmed')watch={k:'reversal',src:'reversal advisory',
+  txt:'Confirmed reversal advisory against the original — original not rewritten, risk is real.'};
+ else if(kb.flip>=45)watch={k:'flip',src:'chart-weighted flip risk',
+  txt:'Flip risk '+kb.flip.toFixed(1)+'% — near coin flip; distance can vanish in one candle.'};
+ else if(quiet)watch={k:'quiet',src:'quiet zone (distance vs typical move)',
+  txt:'Quiet zone: only '+fmt$(Math.abs(dist))+' from target with '+mins.toFixed(1)+'m left.'};
+ else if(ld.changes>=3)watch={k:'chop',src:'lead-change counter',
+  txt:'Chop: lead changed '+ld.changes+'× this window — state can flip again.'};
+ else if(warns.some(w=>w[1]&&w[0]!=='Stale feed')){
+  const w=warns.find(w=>w[1]&&w[0]!=='Stale feed');
+  watch={k:'warn:'+w[0],src:'warning checklist',txt:w[0]+' ('+w[2]+') against the '+side+' lean.'};}
+ else watch={k:'flipwatch',src:'chart-weighted flip risk',
+  txt:'Watch flip risk ('+kb.flip.toFixed(1)+'%) into the close; settlement is the final-minute average.'};
+ if(!S.vbWatch||S.vbWatch.k!==watch.k)S.vbWatch={k:watch.k,since:now};
+ const watchHeld=Math.max(0,Math.round((now-S.vbWatch.since)/1000));
+ $('oneThing').textContent=watch.txt;
+ rows($('vbWatchRows'),[
+  ['Source',watch.src],['Present for',watchHeld+'s on this phone'],
+  ['State / mode',kbState.label+' · '+kbVbMode+(patientSit?' · Patient sit-out':'')]]);
+ // 6) candlesticks + pattern; 12) measured base rates
+ kbDrawCandles(market);
+ const pat=kbPattern((S.candles1m||[]).slice(-30));
+ rows($('vbCandleRows'),[
+  ['Latest 1m pattern',pat.name+' · '+pat.detail],
+  ['Strike line','target '+fmt$(market.target)+' · spot '+(dist>=0?'+':'−')+fmt$(Math.abs(dist))],
+  ['Volume','bars under candles · last 30×1m, device-sampled']]);
+ const rates=kbPatternRates();
+ const rateRows=Object.entries(rates).sort((a,b)=>b[1].n-a[1].n).slice(0,6)
+  .map(([nm,v])=>[nm,v.n>=10?(100*v.up/v.n).toFixed(1)+'% next 15m up · n='+v.n+' measured'
+    :'base rate unavailable · n='+v.n+' too small, not guessed']);
+ rows($('vbPatterns'),rateRows.length?rateRows
+  :[['Pattern base rates','unavailable — candle history not in yet, not guessed']]);
+ // 15) record by state: track current window, grade previous on rollover
+ const prev=S.vbPrev||kbVbLocal.prev||null;
+ if(prev&&prev.ticker!==ticker){kbVbGradePrev(prev);S.vbPrev=null;kbVbLocal.prev=null;}
+ S.vbPrev={ticker,target:market.target,closeMs:new Date(m.close_time).getTime(),
+  side,stateKey:kbState.key,lastSpot:effSpot,lastAt:now};
+ kbVbLocal.prev=S.vbPrev;
+ if(!S.vbPrevSavedAt||now-S.vbPrevSavedAt>10000){S.vbPrevSavedAt=now;kbVbSave(kbVbLocal);}
+ kbVbRenderRecord();
+}
+
 function render(){
  const now=Date.now();
  const ages={market:S.mktT?(now-S.mktT)/1000:null,spot:S.spotT?(now-S.spotT)/1000:null,flow:S.flowT?(now-S.flowT)/1000:null};
@@ -1553,6 +1857,7 @@ function render(){
   ['Taker imbalance',S.kalshiFlow&&S.kalshiFlow.trade_imbalance!=null?S.kalshiFlow.trade_imbalance:'—']]
   :[['Tape','unavailable right now']]);
  recordReading(m,rD,market,mins);
+ try{kbVanderbrink({m,kb,kbState,market,mins,effSpot,dist,stale,ctx,flow,r,askC});}catch(e){}
  renderCharts(market);
 }
 /* tabs + density */
@@ -1580,6 +1885,15 @@ $('btnClear').onclick=()=>{if(confirm('Clear this phone\u2019s local session not
  try{localStorage.removeItem('prophetSession');}catch(e){}S.session=[];alert('Local session notes cleared.');}};
 $('btnSettled').onclick=()=>{document.querySelector('[data-tab="record"]').click();
  const r=(S.liveRecord||{}).record||{};alert('Previous settled window: '+(r.previous_window||'loading…'));};
+(function(){const paint=()=>{
+  $('vbEarly').classList.toggle('on',kbVbMode==='early');
+  $('vbPatient').classList.toggle('on',kbVbMode==='patient');
+  $('vbEarly').setAttribute('aria-pressed',String(kbVbMode==='early'));
+  $('vbPatient').setAttribute('aria-pressed',String(kbVbMode==='patient'));};
+ paint();
+ const set=mode=>{kbVbMode=mode;try{localStorage.setItem('kbVbMode',mode);}catch(e){}paint();kbTap();render();};
+ $('vbEarly').onclick=()=>set('early');$('vbPatient').onclick=()=>set('patient');})();
+try{kbVbRenderRecord();}catch(e){}
 $('btnShare').onclick=shareCard;$('btnShare2').onclick=shareCard;
 (function(){const b=$('btnHaptic');const paint=()=>{b.textContent=kbHaptic?'On':'Off';
  b.setAttribute('aria-pressed',String(kbHaptic));};paint();
