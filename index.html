@@ -167,6 +167,10 @@ nav button{min-width:0}.livebar .pill{max-width:100%;overflow-wrap:anywhere}
 .kbstate summary{cursor:pointer;font-weight:900;min-height:32px}
 .kbstate details div{padding:3px 0}
 @media(max-width:420px){.kbstate .st{font-size:25px}}
+.kdModeTop{background:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:10px;margin:2px 0 12px;box-shadow:0 12px 30px rgba(2,80,120,.14)}
+.kdModeTop .kdseg{margin:0}
+.kdModeTop #kdModeNote{margin:8px 4px 2px}
+@media(orientation:landscape) and (min-width:700px){.kdModeTop{grid-column:1/-1}}
 .kdseg{display:flex;gap:6px;margin:12px 0 4px;background:#e0f2fe;border-radius:999px;padding:4px}
 .kdseg button{flex:1;border:0;background:transparent;border-radius:999px;padding:9px;font-weight:900;color:var(--mut);cursor:pointer;min-height:44px}
 .kdseg button.on{background:#07304d;color:#fff}
@@ -349,6 +353,12 @@ body.kbReduceMotion *,body.kbReduceMotion *::before,body.kbReduceMotion *::after
 <div class="seg" role="group" aria-label="View density"><button type="button" id="segC" class="on" aria-pressed="true">Condensed</button><button type="button" id="segF" aria-pressed="false">Full</button></div>
 <main id="main" tabindex="-1" aria-label="KnxwledgeBot">
 <section class="tab on" id="tab-call" aria-label="Call">
+ <div class="kdModeTop">
+  <div class="kdseg" role="group" aria-label="Early or Patient mode">
+   <button type="button" id="kdEarly" aria-pressed="true">⚡ Early</button>
+   <button type="button" id="kdPatient" aria-pressed="false">🧠 Patient</button></div>
+  <p class="note" id="kdModeNote">Early: act on the chart lean. Patient: only LOCKED counts — everything else is a sit-out, disclosed.</p>
+ </div>
  <div class="glancehide" id="recStrip" role="status" aria-label="KnxwledgeBot record since creation"><span id="recStripTxt">🧠 Record since Dec 25, 2026 · collecting</span><button type="button" id="btnShare" aria-label="Share KnxwledgeBot record card">Share 🧠</button></div>
  <div class="card" id="heroCard">
   <div class="eyebrow" id="eyebrow">QUICK CALL · — LEFT · AUTO</div>
@@ -367,10 +377,6 @@ body.kbReduceMotion *,body.kbReduceMotion *::before,body.kbReduceMotion *::after
    </details>
   </div>
   <div id="rugRisk" role="alert" aria-label="Rug risk: waiting"></div>
-  <div class="kdseg glancehide" role="group" aria-label="Early or Patient mode">
-   <button type="button" id="kdEarly" aria-pressed="true">⚡ Early</button>
-   <button type="button" id="kdPatient" aria-pressed="false">🧠 Patient</button></div>
-  <p class="note glancehide" id="kdModeNote">Early: act on the chart lean. Patient: only LOCKED counts — everything else is a sit-out, disclosed.</p>
   <div class="kdchips glancehide"><span class="kdchip" id="kdRsi" role="img" aria-label="RSI reading: waiting">RSI — reading, not a signal</span>
   <span class="kdchip" id="kdMtfMini">1m — · 5m — · 15m —</span></div>
   <div class="glancehide" id="kdQuiet" role="status"></div>
