@@ -16,16 +16,16 @@ background:linear-gradient(180deg,#6ec6ee 0,#87ceeb 220px,#e0f2fe 60%,#f0f9ff 10
 #ptr{position:fixed;top:-60px;left:50%;transform:translateX(-50%);z-index:60;background:#fff;border-radius:999px;
 padding:8px 16px 8px 8px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 24px rgba(2,80,120,.25);font-weight:700;font-size:14px;transition:top .15s}
 #ptr img{width:34px;height:34px;border-radius:50%}
-header{position:relative;background:linear-gradient(135deg,#38bdf8 0%,#87ceeb 38%,#f9a8c9 78%,#ff8a7a 100%);
-padding:26px 20px 64px;color:#fff;overflow:hidden}
-header::after{content:'';position:absolute;left:-20%;right:-20%;bottom:-58px;height:110px;background:#e0f2fe;border-radius:50%}
+header{position:relative;background:linear-gradient(120deg,#0284c7 0%,#38bdf8 30%,#87ceeb 48%,#f9a8c9 80%,#ff8a7a 100%);
+padding:26px 20px 88px;color:#fff;overflow:hidden}
+header::after{content:'';position:absolute;left:-25%;right:-25%;bottom:-86px;height:150px;background:#e0f2fe;border-radius:50%;transform:rotate(-4deg)}
 .hrow{display:flex;gap:14px;align-items:center;position:relative;z-index:2}
 .hrow img{width:74px;height:74px;border-radius:20px;background:#fff;box-shadow:0 10px 24px rgba(0,60,100,.3)}
 h1{margin:0;font-size:40px;line-height:1;text-shadow:0 2px 14px rgba(0,60,100,.35)}
 .tag{color:#fff;opacity:.95;margin-top:6px;font-size:15px}
 .disc{position:relative;z-index:2;margin-top:14px;font-size:14px;font-weight:600;color:#07304d;background:rgba(255,255,255,.55);
 display:inline-block;padding:6px 12px;border-radius:999px}
-.livebar{position:relative;z-index:3;margin:-34px 16px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.livebar{position:relative;z-index:3;margin:-52px 16px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .pill{display:inline-flex;align-items:center;gap:6px;background:#07304d;color:#fff;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:800}
 .dot{width:9px;height:9px;border-radius:50%;background:#35d07f;animation:pulse 1.4s infinite}
 .dot.wait{background:var(--amber)}.dot.delayed{background:var(--coral)}
@@ -39,7 +39,7 @@ section.tab{display:none}section.tab.on{display:block}
 .card{background:#fff;border-radius:26px;padding:20px;margin:14px 0;box-shadow:0 12px 30px rgba(2,80,120,.14);border:1px solid rgba(255,255,255,.8)}
 .card h2{margin:0 0 10px;font-size:24px}
 .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--skydeep);font-weight:800}
-.heroCall{font-size:56px;line-height:1.02;margin:8px 0}
+.heroCall{font-size:66px;letter-spacing:-.01em;line-height:1.02;margin:8px 0}
 .heroCall .up{color:var(--up)}.heroCall .down{color:var(--down)}
 .narr{font-size:17px;line-height:1.45}
 .pills{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
@@ -47,34 +47,37 @@ section.tab{display:none}section.tab.on{display:block}
 .tagpill.paper{border-color:var(--up);color:var(--up);background:#ecfdf5}
 .tagpill.edge{border-color:#bae6fd;color:var(--skydeep);background:#f0f9ff}
 .donot{color:var(--amberink);font-weight:800;font-size:17px}
-.probbar{height:20px;border-radius:999px;overflow:hidden;display:flex;background:#ffe4e6;margin-top:14px}
+.probbar{height:28px;border-radius:999px;overflow:hidden;display:flex;background:#ffe4e6;margin-top:8px;position:relative}
 .probbar .u{background:var(--up);transition:width .6s}.probbar .d{background:var(--down);transition:width .6s}
+.probbar .u,.probbar .d{display:flex;align-items:center;overflow:hidden;white-space:nowrap;color:#fff;font-weight:900;font-size:13px}
+.probbar .u{justify-content:flex-start;padding-left:12px}.probbar .d{justify-content:flex-end;padding-right:12px}
 .problab{display:flex;justify-content:space-between;font-weight:800;margin-top:6px}
 .coinflip{color:var(--amberink);font-weight:700;margin-top:8px}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
-.tile{background:#f0f9ff;border:1px solid #bae6fd;border-radius:16px;padding:12px;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:10px;margin:16px 0}
+.tile{background:#f0f9ff;border:1px solid #bae6fd;border-radius:16px;padding:12px;min-width:0;height:100%;display:flex;flex-direction:column}
 .tile .k{font-size:11px;letter-spacing:.12em;color:var(--mut);font-weight:800}
 .tile .v{font-size:19px;font-weight:900;margin:4px 0;overflow-wrap:anywhere}
 .tile .s{font-size:13px;color:var(--mut)}
-.row{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid #e0f2fe;font-size:15px}
+.row{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-top:1px solid #e0f2fe;font-size:15px}
 .row b{text-align:right;overflow-wrap:anywhere}
 .row span{color:var(--mut)}
 .note{font-size:13px;color:var(--mut);line-height:1.45;margin-top:10px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .big{font-size:34px;font-weight:900}
 .up{color:var(--up)}.down{color:var(--down)}.amber{color:var(--amberink)}
-nav{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;
-background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-radius:30px;display:flex;
+nav{position:fixed;left:20px;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:50;
+background:rgba(255,255,255,.72);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border:1px solid rgba(255,255,255,.85);border-radius:30px;display:flex;
 box-shadow:0 16px 40px rgba(2,80,120,.3);padding:8px}
 nav button{flex:1;border:0;background:transparent;font-size:13px;font-weight:700;color:var(--mut);padding:8px 2px;border-radius:22px;cursor:pointer}
 nav button .ic{display:block;font-size:20px;line-height:1.1}
-nav button.on{color:#fff;background:linear-gradient(135deg,var(--deeppink),var(--coral))}
+nav button.on{color:var(--ink);background:#fff;box-shadow:0 6px 18px rgba(2,80,120,.22)}
 .tf{display:flex;gap:8px;margin:10px 0}.tf button{border:2px solid #bae6fd;background:#fff;border-radius:999px;padding:7px 16px;font-weight:800;color:var(--skydeep);cursor:pointer}
 .tf button.on{background:var(--deeppink);border-color:var(--deeppink);color:#fff}
 canvas.chart{width:100%;height:150px;background:#f8fdff;border:1px solid #e0f2fe;border-radius:16px}
 .plab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:800;margin:14px 0 6px}
-.dots{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
-.dots i{width:13px;height:13px;border-radius:50%;background:var(--up)}.dots i.l{background:var(--down)}
+.dots{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0;padding:10px;border-radius:16px;background:linear-gradient(90deg,rgba(135,206,235,.25),rgba(249,168,201,.25));position:relative}
+.dots i{width:13px;height:13px;border-radius:50%;background:var(--up);box-shadow:0 0 0 2px #fff,0 0 10px rgba(5,150,105,.75);position:relative;z-index:1}
+.dots i.l{background:var(--down);box-shadow:0 0 0 2px #fff,0 0 10px rgba(225,29,72,.65)}
 .btn{border:0;border-radius:999px;padding:11px 18px;font-weight:800;background:var(--skydeep);color:#fff;cursor:pointer;margin-right:8px}
 .btn.ghost{background:#fff;color:var(--down);border:2px solid #fecdd3}
 .fullonly{display:none}body.full .fullonly{display:block}
@@ -84,36 +87,100 @@ canvas.chart{width:100%;height:150px;background:#f8fdff;border:1px solid #e0f2fe
 .denshint{font-size:13px;color:var(--mut);margin:8px 0 0}
 .grey{opacity:.55}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 20px}
-@media(max-width:420px){.heroCall{font-size:46px}h1{font-size:34px}.tiles{grid-template-columns:1fr 1fr 1fr}.tile .v{font-size:16px}}
-@media(prefers-reduced-motion:reduce){.dot{animation:none}.probbar .u,.probbar .d{transition:none}}
+@media(max-width:420px){.heroCall{font-size:54px}h1{font-size:34px}.tiles{grid-template-columns:1fr 1fr 1fr}.tile .v{font-size:16px}}
+
+/* --- 24-improvement pass (display only) --- */
+#ptr.refreshing img{animation:ptrspin .8s linear infinite}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
+.brainwrap{position:relative;width:88px;height:88px;flex:0 0 auto}
+.brainwrap img{width:74px;height:74px;position:absolute;left:7px;top:7px}
+.brainwrap svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.brainwrap circle{fill:none;stroke-width:5}
+.brainwrap .ringbg{stroke:rgba(255,255,255,.45)}
+.brainwrap .ringfg{stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.eq{position:absolute;color:rgba(255,255,255,.75);font-family:Georgia,serif;font-weight:700;z-index:1;animation:eqfloat 5s ease-in-out infinite;pointer-events:none}
+@keyframes eqfloat{50%{transform:translateY(-10px) rotate(6deg)}}
+.mood{display:inline-block;margin-top:10px;position:relative;z-index:2;background:rgba(7,48,77,.55);color:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
+img.mood-confident{animation:moodbounce 1.6s ease-in-out infinite}
+img.mood-dizzy{animation:moodwobble .7s ease-in-out infinite}
+img.mood-thinking{animation:moodpulse 2.2s ease-in-out infinite}
+@keyframes moodbounce{50%{transform:translateY(-5px)}}
+@keyframes moodwobble{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@keyframes moodpulse{50%{transform:scale(1.05)}}
+#offlineBar{position:fixed;top:calc(8px + env(safe-area-inset-top));left:14px;right:14px;z-index:70;display:none;background:#7c2d12;color:#fff;border-radius:16px;padding:10px 14px;font-size:14px;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+#offlineBar.on{display:block}
+#recStrip{position:sticky;top:8px;z-index:40;display:flex;justify-content:space-between;gap:10px;align-items:center;background:rgba(7,48,77,.92);backdrop-filter:blur(12px);color:#fff;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:800;margin-top:4px;box-shadow:0 10px 24px rgba(2,80,120,.3)}
+#recStrip button{border:0;background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;font-weight:900;cursor:pointer}
+.cps{display:flex;gap:6px;margin:14px 0 4px}
+.cps .cp{flex:1;text-align:center;font-size:11px;font-weight:800;color:var(--mut)}
+.cps .cp i{display:block;width:18px;height:18px;margin:0 auto 4px;border-radius:50%;border:3px solid #bae6fd;background:#fff;font-style:normal;line-height:12px}
+.cps .cp.done i{background:var(--up);border-color:var(--up);color:#fff}
+.cps .cp.done.down i{background:var(--down);border-color:var(--down)}
+.cps .cp.missed i{background:#fff;border-color:var(--down);color:var(--down)}
+.cps .cp.now i{border-color:var(--amber);box-shadow:0 0 0 4px rgba(245,158,11,.25)}
+.meter{height:14px;border-radius:999px;background:#e0f2fe;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;width:50%;border-radius:999px;background:linear-gradient(90deg,var(--up),var(--amber),var(--down));transition:width .6s}
+#eeg{width:100%;height:30px;display:block;margin-top:12px}
+.sessionTile{margin-top:10px}
+body.full .card{padding:14px 16px;margin:10px 0}
+body.full .row{padding:6px 0;font-size:14px}
+body.full .card h2{font-size:20px;margin-bottom:6px}
+body.full .note{font-size:12.5px}
+body.full .ledger{max-height:540px}
+body.full .tile{padding:9px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--deeppink);outline-offset:2px}
+@media(orientation:landscape) and (min-width:700px){
+ main{padding:12px 20px}
+ section.tab.on{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+ section.tab .card{margin:0}
+ #recStrip{grid-column:1/-1}
+ .heroCall{font-size:52px}
+}
+@media(prefers-reduced-motion:reduce){.dot,#ptr.refreshing img,.eq,img.mood-confident,img.mood-dizzy,img.mood-thinking{animation:none}.probbar .u,.probbar .d,.meter i,.brainwrap .ringfg{transition:none}}
 </style></head><body>
-<div id="ptr"><img src="brain.png" alt="">Pull to refresh</div>
+<div id="ptr" role="status" aria-label="Pull to refresh"><img src="brain.png" alt="">Pull to refresh</div>
+<div id="offlineBar" role="alert"></div>
 <header>
- <div class="hrow"><img src="brain.png" alt="KnxwledgeBot brain mascot">
+ <span class="eq" aria-hidden="true" style="right:12%;top:16px;font-size:30px">π</span>
+ <span class="eq" aria-hidden="true" style="right:26%;top:52px;font-size:22px;animation-delay:.7s">√Σ</span>
+ <span class="eq" aria-hidden="true" style="right:6%;top:70px;font-size:24px;animation-delay:1.3s">∞</span>
+ <span class="eq" aria-hidden="true" style="right:38%;top:12px;font-size:18px;animation-delay:2s">÷×</span>
+ <div class="hrow"><div class="brainwrap" id="brainWrap" role="img" aria-label="KnxwledgeBot brain mascot with countdown ring">
+  <svg viewBox="0 0 88 88" aria-hidden="true"><circle class="ringbg" cx="44" cy="44" r="40"></circle><circle class="ringfg" id="brainRing" cx="44" cy="44" r="40" stroke-dasharray="251.3" stroke-dashoffset="0"></circle></svg>
+  <img id="brainImg" class="mood-thinking" src="brain.png" alt="KnxwledgeBot brain mascot"></div>
   <div><h1 class="serif">KnxwledgeBot</h1><div class="tag">It thinks so you don't guess. Knxwledge is power 🧠</div></div></div>
- <div class="disc">Paper only. Right side, right price, or no trade. Pull down to refresh.</div>
+ <div class="disc">Paper only. Right side, right price, or no trade. Pull down to refresh.</div><br>
+ <span class="mood" id="moodTxt">Brain mood: thinking…</span>
 </header>
 <div class="livebar">
- <span class="pill"><span class="dot wait" id="liveDot"></span><span id="liveTxt">WAITING</span></span>
+ <span class="pill" role="status" aria-label="Feed status"><span class="dot wait" id="liveDot"></span><span id="liveTxt">WAITING</span></span>
  <span class="pill winpill" id="winTxt">— · print —</span>
 </div>
-<div class="seg" role="tablist"><button id="segC" class="on">Condensed</button><button id="segF">Full</button></div>
+<div class="seg" role="group" aria-label="View density"><button id="segC" class="on" aria-pressed="true">Condensed</button><button id="segF" aria-pressed="false">Full</button></div>
 <main>
-<section class="tab on" id="tab-call">
+<section class="tab on" id="tab-call" aria-label="Call">
+ <div id="recStrip" role="status" aria-label="Lifetime record"><span id="recStripTxt">Record loading…</span><button id="btnShare" aria-label="Share KnxwledgeBot record card">Share 🧠</button></div>
  <div class="card" id="heroCard">
   <div class="eyebrow" id="eyebrow">QUICK CALL · — LEFT · AUTO</div>
   <div class="heroCall serif" id="heroCall">Signaled —.</div>
   <p class="narr" id="narr">Waiting for the live feed. No call is shown until market + spot land — nothing is guessed.</p>
   <div class="pills"><span class="tagpill" id="decPill">WAITING</span><span class="tagpill edge" id="edgePill">no clean edge yet</span></div>
   <div class="donot" id="donot"></div>
-  <div class="probbar"><div class="u" id="barU" style="width:50%"></div><div class="d" id="barD" style="width:50%"></div></div>
-  <div class="problab"><span class="up" id="labU">UP —%</span><span class="down" id="labD">DOWN —%</span></div>
+  <canvas id="eeg" width="700" height="60" role="img" aria-label="Brainwave of the live probability"></canvas>
+  <div class="probbar" id="probBar" role="img" aria-label="Probability: waiting"><div class="u" id="barU" style="width:50%"><span id="labU">UP —%</span></div><div class="d" id="barD" style="width:50%"><span id="labD">DOWN —%</span></div></div>
+  <div class="plab" style="margin-top:12px">Thinking meter · flip strain</div>
+  <div class="meter" role="img" id="thinkMeter" aria-label="Thinking meter: waiting"><i id="thinkFill"></i></div>
+  <div class="note" id="thinkTxt">Flip strain loads with the live call.</div>
+  <div class="plab">Checkpoint timeline · minutes 1 / 3 / 5 / 7 / 11</div>
+  <div class="cps" id="cpDots" role="img" aria-label="Checkpoint timeline: waiting"><div class="cp"><i></i>min 1</div><div class="cp"><i></i>min 3</div><div class="cp"><i></i>min 5</div><div class="cp"><i></i>min 7</div><div class="cp"><i></i>min 11</div></div>
   <div class="coinflip" id="coinflip"></div>
   <div class="tiles">
    <div class="tile"><div class="k">SIGNALED</div><div class="v" id="tSig">pending</div><div class="s">minute-1 original</div></div>
    <div class="tile"><div class="k">NOW</div><div class="v" id="tNow">—</div><div class="s" id="tNowS">grade — · flip —</div></div>
    <div class="tile"><div class="k">DECISION</div><div class="v amber" id="tDec">—</div><div class="s" id="tDecS">— vs —</div></div>
   </div>
+  <div class="tile sessionTile"><div class="k">SESSION BASE RATE · HISTORICAL, LABELED</div><div class="v" id="sessV">—</div><div class="s" id="sessS">hourly up-rate loads with the live call</div></div>
   <div id="evRows"></div>
   <p class="note" id="sleepNote">This phone may sleep. A window that was not on screen is marked not called. The settlement still shows in the record.</p>
   <p class="note" id="missNote"></p>
@@ -129,6 +196,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 20px}
   <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
    <div class="big" id="cpa">UP —¢</div><div class="big" id="cpaLeft">— left</div></div>
   <p class="note" id="depthNote">Depth loading…</p>
+  <div id="depthRows"></div>
   <div class="grid2" id="contractGrid"></div>
  </div>
  <div class="card">
@@ -139,14 +207,14 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 20px}
   <p class="note">Ask above max means do not pay. The max is never lowered to force a trade.</p>
  </div>
 </section>
-<section class="tab" id="tab-record">
+<section class="tab" id="tab-record" aria-label="Record">
  <div class="card"><h2 class="serif">Record</h2><div id="recHead" class="big">—</div>
-  <p class="note" id="recSub">Loading live record…</p><div class="dots" id="recDots"></div>
+  <p class="note" id="recSub">Loading live record…</p><div class="plab">Neuron streak · last graded synapses</div><div class="dots" id="recDots" role="img" aria-label="Recent graded results"></div>
   <p class="note" id="recStreak"></p>
   <div class="condonly"><div id="recMini"></div>
    <p class="denshint">Condensed: headline record only. Switch to Full for settled ledger rows, paper/shadow detail, Brier and export.</p></div>
   <div class="fullonly">
-  <button class="btn" id="btnExport">Export</button><button class="btn ghost" id="btnClear">Clear</button>
+  <button class="btn" id="btnShare2" aria-label="Share KnxwledgeBot record card">Share card 🧠</button><button class="btn" id="btnExport">Export</button><button class="btn ghost" id="btnClear">Clear</button>
   <button class="btn" id="btnSettled">Settled window</button>
   <p class="note">Clear only clears this phone's local session notes — the graded ledger is never rewritten.</p></div></div>
  <div class="card fullonly"><h2 class="serif">Paper book</h2><div id="paperRows"></div></div>
@@ -154,39 +222,42 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 20px}
   <p class="note">Not promoted. A shadow must beat the ledger Brier on identical graded windows, with enough evidence, before it can move the call.</p></div>
  <div class="card fullonly"><h2 class="serif">Settled windows</h2><div id="ledgerRows" class="ledger"><p class="note">Previous window loads with the record feed. Full ledger governs; this phone shows the public summary, losses included.</p></div></div>
 </section>
-<section class="tab" id="tab-chart">
+<section class="tab" id="tab-chart" aria-label="Chart">
  <div class="card"><h2 class="serif">Maxi charts</h2>
   <div class="tf" id="tf"><button data-tf="1s">1s</button><button data-tf="1m" class="on">1m</button><button data-tf="5m">5m</button><button data-tf="15m">15m</button></div>
   <p class="note" id="tfNote">Panels are device-sampled from live feeds; no backfilled history is invented.</p>
-  <div class="plab">Price · EMA 9/21/50/200 · VWAP · target</div><canvas class="chart" id="chPrice" width="700" height="300"></canvas>
+  <div class="plab">Price · EMA 9/21/50/200 · VWAP · target</div><canvas class="chart" id="chPrice" role="img" aria-label="Price chart with EMA, VWAP and target" width="700" height="300"></canvas>
   <div class="condonly"><div id="chartMini"></div>
    <p class="denshint">Condensed: price panel only. Switch to Full for RSI, MACD, volume, ticker and tape detail.</p></div>
   <div class="fullonly">
-  <div class="plab">RSI</div><canvas class="chart" id="chRsi" width="700" height="300"></canvas>
-  <div class="plab">MACD</div><canvas class="chart" id="chMacd" width="700" height="300"></canvas>
-  <div class="plab">Volume</div><canvas class="chart" id="chVol" width="700" height="300"></canvas>
+  <div class="plab">RSI</div><canvas class="chart" id="chRsi" role="img" aria-label="RSI chart" width="700" height="300"></canvas>
+  <div class="plab">MACD</div><canvas class="chart" id="chMacd" role="img" aria-label="MACD chart" width="700" height="300"></canvas>
+  <div class="plab">Volume</div><canvas class="chart" id="chVol" role="img" aria-label="Volume chart" width="700" height="300"></canvas>
   <div class="plab">Ticker detail</div><div id="tickerRows"></div>
   <div class="plab">Tape detail</div><div id="tapeRows"></div>
   </div>
   <div class="plab">Buyers vs sellers tape</div><div id="tape" class="note" style="font-size:15px;color:var(--ink)">Loading tape…</div>
  </div>
 </section>
-<section class="tab" id="tab-more">
+<section class="tab" id="tab-more" aria-label="More">
  <div class="card"><h2 class="serif">Live desk</h2><p class="narr" id="desk">Waiting for the live feed…</p><div id="deskRows"></div>
   <div class="fullonly"><div class="plab">Desk detail</div><div id="deskFull"></div></div>
   <p class="denshint condonly">Condensed: desk headline only. Switch to Full for desk detail, every disagreement row and all signals.</p></div>
  <div class="card"><h2 class="serif">Disagreement</h2>
   <div class="condonly" id="disagreeMini"><p class="note">Signals load with the live call.</p></div>
   <div class="fullonly" id="disagree"><p class="note">Signals load with the live call.</p></div></div>
+ <div class="card"><h2 class="serif">Settings</h2>
+  <div class="row"><span>Haptic tab taps</span><b><button class="btn" id="btnHaptic" aria-pressed="false" aria-label="Toggle haptic tab taps">Off</button></b></div>
+  <p class="note">Off by default. When on, switching tabs gives a short tap vibration where the phone supports it.</p></div>
  <div class="card fullonly"><h2 class="serif">Signals</h2><div id="signalsFull"><p class="note">Signals load with the live call.</p></div></div>
 </section>
 </main>
 <footer>KnxwledgeBot · Paper only · v1.4.1 frozen · No guaranteed calls, losses included.</footer>
-<nav id="tabs">
- <button data-tab="call" class="on"><span class="ic">◆</span>Call</button>
- <button data-tab="record"><span class="ic">▤</span>Record</button>
- <button data-tab="chart"><span class="ic">∿</span>Chart</button>
- <button data-tab="more"><span class="ic">•••</span>More</button>
+<nav id="tabs" aria-label="KnxwledgeBot tabs">
+ <button data-tab="call" aria-label="Call tab" class="on" aria-current="page"><span class="ic">◆</span>Call</button>
+ <button data-tab="record" aria-label="Record tab"><span class="ic">▤</span>Record</button>
+ <button data-tab="chart" aria-label="Chart tab"><span class="ic">∿</span>Chart</button>
+ <button data-tab="more" aria-label="More tab"><span class="ic">•••</span>More</button>
 </nav>
 <script>
 'use strict';
@@ -746,7 +817,7 @@ function etNow(){const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_
  return{hour:parseInt(g('hour'))%24,minute:parseInt(g('minute')),weekday:days[g('weekday')]};}
 
 let mktInFlight=false,mktFails=0,mktTimer=null;
-function scheduleMarket(ms){if(mktTimer)clearTimeout(mktTimer);mktTimer=setTimeout(()=>pollMarket(),ms);}
+function scheduleMarket(ms){if(mktTimer)clearTimeout(mktTimer);S.nextRetryAt=Date.now()+ms;mktTimer=setTimeout(()=>pollMarket(),ms);}
 async function pollMarket(force){if(mktInFlight&&!force)return;mktInFlight=true;
  try{
  const d=await jget(PROXY+'/markets');const now=Date.now();
@@ -759,10 +830,15 @@ async function pollMarket(force){if(mktInFlight&&!force)return;mktInFlight=true;
   const ob=book.orderbook_fp||book.orderbook||{};
   const yes=ob.yes_dollars||ob.yes||[],no=ob.no_dollars||ob.no||[];
   const yd=yes.slice(-5).reduce((s,l)=>s+parseFloat(l[1]),0),nd=no.slice(-5).reduce((s,l)=>s+parseFloat(l[1]),0);
+  // Display-only: contracts resting within 1¢ of the best bid, per side.
+  const within1c=lv=>{const p=lv.map(l=>[parseFloat(l[0]),parseFloat(l[1])]).filter(x=>isFinite(x[0])&&isFinite(x[1]));
+   if(!p.length)return null;const best=Math.max(...p.map(x=>x[0]));
+   return Math.round(p.filter(x=>x[0]>=best-0.0101).reduce((a,x)=>a+x[1],0));};
+  const y1c=within1c(yes),n1c=within1c(no);
   let yv=0,nv=0;(trades.trades||[]).forEach(t=>{const c=parseFloat(t.count_fp||t.count||0);
    if(t.taker_side==='yes')yv+=c;else if(t.taker_side==='no')nv+=c;});
   S.kalshiFlow={book_imbalance:round(imbalance(yd,nd),3),yes_bid_depth:Math.round(yd),no_bid_depth:Math.round(nd),
-   trade_imbalance:round(imbalance(yv,nv),3),yes_taker_volume:Math.round(yv),no_taker_volume:Math.round(nv)};
+   trade_imbalance:round(imbalance(yv,nv),3),yes_taker_volume:Math.round(yv),no_taker_volume:Math.round(nv),yes_depth_1c:y1c,no_depth_1c:n1c};
  }catch(e){S.kalshiFlow=S.kalshiFlow||{};}
  scheduleMarket(2500);
 }catch(e){mktFails++;const wait=Math.min(15000,2500*2**Math.min(mktFails-1,3));
@@ -929,6 +1005,9 @@ function renderRecord(){const d=S.liveRecord;if(!d)return;const r=d.record,b=d.f
  const recent=r.recent_results||[];
  const money=v=>v==null||isNaN(v)?'—':(Number(v)<0?'−$':'$')+Math.abs(Number(v)).toFixed(2);
  $('recHead').textContent=r.right+'R / '+r.wrong+'W · '+r.win_pct+'%';
+ $('recStripTxt').textContent='🧠 '+r.right+'R / '+r.wrong+'W · '+r.win_pct+'% · 🔥 '+(r.current_streak||0)+' straight';
+ $('recDots').setAttribute('aria-label','Neuron streak: last '+recent.length+' graded, '
+  +recent.filter(x=>x!=='L').length+' right, '+recent.filter(x=>x==='L').length+' wrong, oldest to newest');
  $('recSub').textContent='Evidence '+r.evidence_windows+' graded windows · Brier '+(r.brier!=null?r.brier:'—')+' · live · updated '+new Date(S.liveRecordT).toLocaleTimeString();
  $('recDots').innerHTML=recent.map(x=>'<i class="'+(x==='L'?'l':'')+'" title="'+x+'"></i>').join('');
  $('recStreak').textContent='🔥 '+(r.current_streak||0)+' straight · best '+(r.best_streak||0)+' · last '+recent.length+' graded shown, oldest → newest';
@@ -988,15 +1067,21 @@ function recordReading(m,r,market,mins){
  const arr=S.readings[ticker];
  if(!arr.length||Date.now()-arr[arr.length-1].t>20000)arr.push(reading);
  S.checkpoints[ticker]=S.checkpoints[ticker]||{};
- for(const cp of[1,3,5,7]){if(elapsed>=cp&&elapsed<cp+1&&!S.checkpoints[ticker][cp])
+ for(const cp of[1,3,5,7,11]){if(elapsed>=cp&&elapsed<cp+1&&!S.checkpoints[ticker][cp])
   S.checkpoints[ticker][cp]={up:r.prediction.up_pct,call:r.prediction.direction,conf:r.prediction.confidence_pct};}
  const sig=S.checkpoints[ticker][1];
  $('tSig').textContent=sig?sig.call+' '+sig.conf.toFixed(1)+'%':'pending';
  const cps=S.checkpoints[ticker];
- $('cps').innerHTML=[1,3,5,7].map(cp=>cps[cp]
+ $('cpDots').innerHTML=[1,3,5,7,11].map(cp=>{const c=cps[cp];
+  const st=c?'done'+(c.call==='DOWN'?' down':''):elapsed>=cp+1?'missed':elapsed>=cp?'now':'';
+  const mark=c?'✓':elapsed>=cp+1?'×':'';
+  return '<div class="cp '+st+'"><i>'+mark+'</i>min '+cp+(c?'<br>'+c.call+' '+c.conf.toFixed(0)+'%':'')+'</div>';}).join('');
+ $('cpDots').setAttribute('aria-label','Checkpoint timeline: '+[1,3,5,7,11].map(cp=>cps[cp]
+  ?'minute '+cp+' '+cps[cp].call+' '+cps[cp].conf.toFixed(1)+'%':elapsed>=cp+1?'minute '+cp+' missed':'minute '+cp+' pending').join(', '));
+ $('cps').innerHTML=[1,3,5,7,11].map(cp=>cps[cp]
   ?'Minute '+cp+': '+cps[cp].call+' '+cps[cp].conf.toFixed(1)+'% (UP '+cps[cp].up.toFixed(1)+'%)'
   :'Minute '+cp+': '+(elapsed>=cp+1?'missed (app not open)':'pending')).join('<br>');
- $('missNote').textContent=[1,3,5,7].filter(cp=>!cps[cp]&&elapsed>=cp+1)
+ $('missNote').textContent=[1,3,5,7,11].filter(cp=>!cps[cp]&&elapsed>=cp+1)
   .map(cp=>'Minute '+cp+' missed. The app was closed.').join(' ');
  const rev=reversalEvaluate(arr.map((x,i)=>({...x,kind:i===0?'original':'checkpoint'})));
  S.lastReversal=rev;
@@ -1041,6 +1126,59 @@ function renderCharts(market){
  lineChart($('chMacd'),[{data:macd,color:'#17324a'},{data:emaSeries(macd,9),color:'#f59e0b'}],0);
  lineChart($('chVol'),[{data:candles.map(c=>c.volume||0),color:'#0284c7'}],null);
 }
+
+/* --- display-only UI chrome: mood, ring, EEG, offline, share --- */
+let kbHaptic=false;try{kbHaptic=localStorage.getItem('kbHaptic')==='1';}catch(e){}
+function kbTap(){if(kbHaptic){try{navigator.vibrate&&navigator.vibrate(8);}catch(e){}}}
+function setMood(kind,label){const img=$('brainImg');if(img)img.className='mood-'+kind;
+ const t=$('moodTxt');if(t)t.textContent='Brain mood: '+label;}
+function setRing(minsLeft){const ring=$('brainRing');if(!ring)return;
+ const frac=minsLeft==null?1:clamp(minsLeft/15,0,1);
+ ring.style.strokeDashoffset=(251.3*(1-frac)).toFixed(1);
+ const w=$('brainWrap');if(w)w.setAttribute('aria-label','KnxwledgeBot brain mascot, '+(minsLeft==null?'waiting for window':minsLeft.toFixed(1)+' minutes left in window'));}
+function drawEeg(conf,flip){const cv=$('eeg');if(!cv)return;const c=cv.getContext('2d');
+ const W=cv.width,H=cv.height;c.clearRect(0,0,W,H);
+ const amp=6+((flip==null?50:flip)/100)*(H/2-8),ph=Date.now()/180;
+ c.strokeStyle='#d6336c';c.lineWidth=3;c.beginPath();
+ for(let x=0;x<=W;x+=4){const y=H/2+Math.sin(x/26+ph)*amp*Math.sin(x/140+ph/2);
+  x===0?c.moveTo(x,y):c.lineTo(x,y);}c.stroke();
+ c.strokeStyle='rgba(2,132,199,.5)';c.lineWidth=2;c.beginPath();
+ for(let x=0;x<=W;x+=4){const y=H/2+Math.cos(x/34+ph)*amp*.55;
+  x===0?c.moveTo(x,y):c.lineTo(x,y);}c.stroke();
+ cv.setAttribute('aria-label','Brainwave: confidence '+(conf==null?'waiting':conf.toFixed(1)+'%')+', flip strain '+(flip==null?'waiting':flip.toFixed(1)+'%'));}
+function updateOffline(stale,age){const bar=$('offlineBar');if(!bar)return;
+ const off=('onLine' in navigator)&&!navigator.onLine;
+ if(off||stale){const retry=S.nextRetryAt?Math.max(0,Math.ceil((S.nextRetryAt-Date.now())/1000)):null;
+  bar.textContent=(off?'📴 Offline':'⚠️ Stale feed')+' — showing last good data, labeled stale. Auto-retry'
+   +(retry!=null?' in ~'+retry+'s':'ing')+'. Nothing here is guessed.';
+  bar.classList.add('on');}
+ else bar.classList.remove('on');}
+addEventListener('offline',()=>updateOffline(false,null));
+addEventListener('online',()=>{updateOffline(false,null);window.__kbRefresh&&window.__kbRefresh();});
+async function shareCard(){const r=(S.liveRecord||{}).record||{},lr=S.lastResult;
+ const cv=document.createElement('canvas');cv.width=1080;cv.height=1080;const c=cv.getContext('2d');
+ const g=c.createLinearGradient(0,0,1080,1080);g.addColorStop(0,'#38bdf8');g.addColorStop(.55,'#87ceeb');
+ g.addColorStop(.82,'#f9a8c9');g.addColorStop(1,'#ff8a7a');c.fillStyle=g;c.fillRect(0,0,1080,1080);
+ c.fillStyle='rgba(255,255,255,.92)';c.beginPath();if(c.roundRect)c.roundRect(60,60,960,960,64);else c.rect(60,60,960,960);c.fill();
+ c.fillStyle='#17324a';c.textAlign='center';
+ c.font='700 84px Georgia,serif';c.fillText('KnxwledgeBot',540,300);
+ c.font='600 40px sans-serif';c.fillStyle='#47657d';
+ c.fillText("It thinks so you don't guess.",540,362);c.fillText('Knxwledge is power 🧠',540,416);
+ c.fillStyle='#17324a';c.font='900 96px sans-serif';
+ c.fillText(r.right!=null?r.right+'R / '+r.wrong+'W · '+r.win_pct+'%':'Record loading',540,580);
+ c.font='700 44px sans-serif';c.fillStyle='#d6336c';
+ c.fillText(lr?'Signaled '+lr.r.prediction.direction+' '+lr.r.prediction.confidence_pct.toFixed(1)+'%':'BTC 15-minute analyzer',540,680);
+ c.font='600 36px sans-serif';c.fillStyle='#47657d';
+ c.fillText('Paper only · losses included · no guaranteed calls',540,780);
+ c.fillText(new Date().toLocaleString(),540,850);
+ const img=new Image();
+ await new Promise(res=>{img.onload=res;img.onerror=res;img.src='brain.png';});
+ if(img.width)c.drawImage(img,440,90,200,200);
+ const blob=await new Promise(res=>cv.toBlob(res,'image/png'));
+ const file=new File([blob],'knxwledgebot-card.png',{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file],title:'KnxwledgeBot'});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='knxwledgebot-card.png';a.click();}
 function render(){
  const now=Date.now();
  const ages={market:S.mktT?(now-S.mktT)/1000:null,spot:S.spotT?(now-S.spotT)/1000:null,flow:S.flowT?(now-S.flowT)/1000:null};
@@ -1049,13 +1187,13 @@ function render(){
  const stale=(ages.spot!=null&&ages.spot>10)||(ages.market!=null&&ages.market>10);
  $('liveDot').className='dot '+(age==null?'wait':stale?'delayed':'');
  $('liveTxt').textContent=age==null?'WAITING':stale?'DELAYED':'LIVE';
- $('heroCard').classList.toggle('grey',!!stale);
+ $('heroCard').classList.toggle('grey',!!stale);updateOffline(stale,age);
  if(!S.mkt||!S.spot){
   const missing=[!S.mkt?'BTC 15-min window':null,!S.spot?'BTC spot':null].filter(Boolean).join(' + ');
   $('winTxt').textContent='waiting · '+missing;
   $('narr').textContent='Waiting for the live feed. Still missing: '+missing+'. No call is shown until both land — dashes mean “not in yet,” never a guess.'
    +(Object.keys(S.feedErr).length?' '+Object.values(S.feedErr).join('; ')+'.':'')+' Retrying automatically.';
-  return;}
+  setMood('thinking','thinking… waiting for feed');setRing(null);drawEeg(null,null);return;}
  const m=S.mkt,close=new Date(m.close_time),open=new Date(m.open_time);
  const mins=Math.max(0,(close-now)/60000);
  const market={minutes_left:mins,target:parseFloat(m.floor_strike),
@@ -1100,6 +1238,21 @@ function render(){
   +(askC>maxC?' Do not pay it.':' Within max.');
  $('barU').style.width=p.up_pct+'%';$('barD').style.width=p.down_pct+'%';
  $('labU').textContent='UP '+p.up_pct.toFixed(1)+'%';$('labD').textContent='DOWN '+p.down_pct.toFixed(1)+'%';
+ $('probBar').setAttribute('aria-label','Probability UP '+p.up_pct.toFixed(1)+'%, DOWN '+p.down_pct.toFixed(1)+'%, signaled '+side);
+ const flipPct=r.flip.flip_risk_pct;
+ $('thinkFill').style.width=clamp(flipPct,0,100)+'%';
+ const strain=flipPct>=45?'max strain — coin-flip territory':flipPct>=35?'strained':flipPct>=25?'thinking hard':'calm';
+ $('thinkTxt').textContent='Flip strain '+flipPct.toFixed(1)+'% · '+strain+' · grade '+r.signal_strength.grade;
+ $('thinkMeter').setAttribute('aria-label','Thinking meter, flip strain '+flipPct.toFixed(1)+'%, '+strain);
+ drawEeg(p.confidence_pct,flipPct);setRing(mins);
+ if(flipPct>=40)setMood('dizzy','dizzy — flip risk '+flipPct.toFixed(1)+'%');
+ else if(p.confidence_pct>=65)setMood('confident','confident — '+side+' '+p.confidence_pct.toFixed(1)+'%');
+ else setMood('thinking','thinking — '+side+' '+p.confidence_pct.toFixed(1)+'%');
+ const hr=session.hour_up_rate!=null?(session.hour_up_rate*100).toFixed(1):null;
+ $('sessV').textContent=hr!=null?hr+'% up this hour':'—';
+ $('sessS').textContent=session.weekday_name+' '+session.session+' ('+session.day_type+') · session up '
+  +(session.session_up_rate!=null?(session.session_up_rate*100).toFixed(1)+'%':'—')
+  +' · n='+(session.n_hour||'—')+' historical windows · context only, capped nudge';
  $('coinflip').textContent=p.confidence_pct<55?'Coin-flip territory. A lean near 50% is not a prophecy.':'';
  $('tNow').textContent=side+' '+p.confidence_pct.toFixed(1)+'%';
  $('tNowS').textContent='grade '+r.signal_strength.grade+' · flip '+r.flip.flip_risk_pct.toFixed(1)+'%';
@@ -1125,6 +1278,15 @@ function render(){
  $('cpaLeft').textContent=leftTxt+' left';
  const depth=S.kalshiFlow?(side==='UP'?S.kalshiFlow.yes_bid_depth:S.kalshiFlow.no_bid_depth):null;
  $('depthNote').textContent=depth!=null?Number(depth).toLocaleString()+' contracts bid depth on the signaled side (top levels).':'Depth loading…';
+ const d1c=S.kalshiFlow?(side==='UP'?S.kalshiFlow.yes_depth_1c:S.kalshiFlow.no_depth_1c):null;
+ const d1cOther=S.kalshiFlow?(side==='UP'?S.kalshiFlow.no_depth_1c:S.kalshiFlow.yes_depth_1c):null;
+ if(!S.askPersist||S.askPersist.ticker!==m.ticker||S.askPersist.ask!==askC)
+  S.askPersist={ticker:m.ticker,ask:askC,since:Date.now()};
+ const persistS=Math.max(0,Math.round((Date.now()-S.askPersist.since)/1000));
+ rows($('depthRows'),[
+  ['Depth within 1¢ ('+side+')',d1c!=null?Number(d1c).toLocaleString()+' contracts':'unavailable — orderbook levels not in yet'],
+  ['Depth within 1¢ (other side)',d1cOther!=null?Number(d1cOther).toLocaleString()+' contracts':'unavailable'],
+  ['Ask persistence',askC.toFixed(1)+'¢ held '+persistS+'s on this phone']]);
  $('contractGrid').innerHTML=[
   ['Distance to target',(dist>=0?'+':'−')+fmt$(Math.abs(dist)),'estimate '+fmt$(effSpot)+' vs target '+fmt$(market.target)],
   ['UP yes ask',(market.yes_ask*100).toFixed(1)+'¢','bid '+(market.yes_bid*100).toFixed(1)+'¢'],
@@ -1216,12 +1378,14 @@ function render(){
  renderCharts(market);
 }
 /* tabs + density */
-document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
- document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{kbTap();
+ document.querySelectorAll('#tabs button').forEach(x=>{x.classList.toggle('on',x===b);
+  if(x===b)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});
  document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+b.dataset.tab));
  window.scrollTo(0,0);render();});
 function setDensity(full){document.body.classList.toggle('full',full);
  $('segC').classList.toggle('on',!full);$('segF').classList.toggle('on',full);
+ $('segC').setAttribute('aria-pressed',String(!full));$('segF').setAttribute('aria-pressed',String(full));
  try{localStorage.setItem('kbDensity',full?'full':'condensed');}catch(e){}render();renderRecord();}
 $('segC').onclick=()=>setDensity(false);$('segF').onclick=()=>setDensity(true);
 try{if(localStorage.getItem('kbDensity')==='full')setDensity(true);}catch(e){}
@@ -1238,6 +1402,10 @@ $('btnClear').onclick=()=>{if(confirm('Clear this phone\u2019s local session not
  try{localStorage.removeItem('prophetSession');}catch(e){}S.session=[];alert('Local session notes cleared.');}};
 $('btnSettled').onclick=()=>{document.querySelector('[data-tab="record"]').click();
  const r=(S.liveRecord||{}).record||{};alert('Previous settled window: '+(r.previous_window||'loading…'));};
+$('btnShare').onclick=shareCard;$('btnShare2').onclick=shareCard;
+(function(){const b=$('btnHaptic');const paint=()=>{b.textContent=kbHaptic?'On':'Off';
+ b.setAttribute('aria-pressed',String(kbHaptic));};paint();
+ b.onclick=()=>{kbHaptic=!kbHaptic;try{localStorage.setItem('kbHaptic',kbHaptic?'1':'0');}catch(e){}paint();kbTap();};})();
 /* live loops: market self-schedules 2.5s + backoff inside pollMarket */
 pollMarket();pollSpot();pollCandles();pollTape();pollExtras();pollRecord();
 setInterval(pollSpot,3000);setInterval(pollTape,15000);
@@ -1252,10 +1420,11 @@ window.__kbRefresh=function(){mktFails=0;pollMarket(true);pollSpot();pollRecord(
   if(pull>0&&scrollY<=0){el.style.top=Math.min(pull*0.55,86)-60+'px';
    el.lastChild.textContent=pull>78?'Release to refresh':'Pull to refresh';}},{passive:true});
  addEventListener('touchend',()=>{if(y0==null)return;
-  if(pull>78&&!refreshing){refreshing=true;el.style.top='14px';el.lastChild.textContent='Refreshing…';
-   try{navigator.vibrate&&navigator.vibrate(12);}catch(e){}
+  if(pull>78&&!refreshing){refreshing=true;el.style.top='14px';el.classList.add('refreshing');
+   el.lastChild.textContent='Refreshing… brain spinning';
+   kbTap();
    window.__kbRefresh();
-   setTimeout(()=>{refreshing=false;el.style.top='-60px';},900);}
+   setTimeout(()=>{refreshing=false;el.classList.remove('refreshing');el.style.top='-60px';},900);}
   else el.style.top='-60px';
   y0=null;pull=0;},{passive:true});})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
