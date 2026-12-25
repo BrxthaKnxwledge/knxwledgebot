@@ -1,0 +1,87 @@
+{
+  "background_color": "#87ceeb",
+  "description": "Paper-only BTC 15-minute probability, pricing and risk analyzer. Thinking hard, one graded call at a time.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "180x180",
+      "src": "apple-touch-icon.png",
+      "type": "image/png"
+    }
+  ],
+  "id": "./",
+  "name": "KnxwledgeBot \u2014 BTC 15-Minute Analyzer",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "KnxwledgeBot",
+  "start_url": "./",
+  "theme_color": "#87ceeb",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "categories": [
+    "finance",
+    "utilities"
+  ],
+  "shortcuts": [
+    {
+      "name": "Quick Call",
+      "short_name": "Quick Call",
+      "description": "Open the Quick Call view",
+      "url": "./?view=quick",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Record",
+      "short_name": "Record",
+      "description": "Open the public record",
+      "url": "./?view=record",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Chart",
+      "short_name": "Chart",
+      "description": "Open the BTC chart",
+      "url": "./?view=chart",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

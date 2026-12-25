@@ -1,0 +1,183 @@
+/* KnxwledgeBot palette — matched to final icon (2026-12-25):
+   sky blue background, actual-brain pink/coral/peach, white arms/legs
+   -> white cloud surfaces. Display-only, zero model weight.
+   Semantic colors stay distinct: UP green, DOWN deep rose (darker than
+   brain pink), NO TRADE amber. Dark slate-blue text on light surfaces. */
+:root,html[data-theme="dark"],html[data-theme="light"]{
+  --kb-sky:#87ceeb;--kb-sky-deep:#0284c7;--kb-sky-pale:#e0f2fe;--kb-sky-mist:#bae6fd;
+  --kb-pink:#f9a8c9;--kb-pink-soft:#fbcfe8;--kb-coral:#ff8a7a;--kb-peach:#ffc4a3;
+  --kb-brain-deep:#d6336c;--kb-white:#ffffff;--kb-ink:#17324a;
+  --bg:#a5ddf5;--acc:#d6336c;--up:#059669;--down:#e11d48;--warn:#b45309;
+  --txt:#17324a;--mut:#47657d;--line:rgba(2,132,199,.30);--card:rgba(255,255,255,.94);
+  --good:var(--up);--bad:var(--down);
+}
+html{background:var(--kb-sky)}
+body{
+  color:var(--txt)!important;
+  background:
+    radial-gradient(420px 150px at 12% 4%,rgba(255,255,255,.95),transparent 70%),
+    radial-gradient(520px 180px at 88% 14%,rgba(255,255,255,.85),transparent 70%),
+    radial-gradient(460px 170px at 20% 62%,rgba(255,255,255,.55),transparent 70%),
+    linear-gradient(180deg,#6ec6ee 0%,var(--kb-sky) 34%,#bde7fa 72%,#e0f2fe 100%)!important;
+  background-attachment:fixed!important;
+}
+body::before{background-image:
+  radial-gradient(90px 34px at 14% 9%,rgba(255,255,255,.9),transparent 70%),
+  radial-gradient(120px 40px at 82% 22%,rgba(255,255,255,.8),transparent 70%),
+  radial-gradient(100px 36px at 30% 78%,rgba(255,255,255,.65),transparent 70%)!important}
+
+/* Header: sky band, brain-pink wave edge, white mascot tile */
+header{position:relative;overflow:hidden;
+  background:linear-gradient(165deg,#bae6fd,#87ceeb 55%,#fbcfe8 130%);
+  border:2px solid rgba(255,255,255,.85);border-radius:30px;
+  padding:18px 16px 20px;margin:0 0 14px;color:var(--kb-ink);
+  box-shadow:0 14px 34px rgba(2,132,199,.28)}
+header h1{font-family:Georgia,'Playfair Display',serif;color:#9d174d!important;
+  letter-spacing:1px;text-shadow:0 2px 0 rgba(255,255,255,.85)!important}
+header .sub,header .tagline{color:#33566e!important}
+header .headMark img{border-radius:24%;border:3px solid #fff;
+  box-shadow:0 8px 22px rgba(2,132,199,.35);background:var(--kb-sky)}
+#kbBrainMood{font-size:12px;font-weight:800;color:#9d174d;margin-top:4px;min-height:16px}
+
+/* 1. Brain reacts live (honest states set by knxwledgebot.js) */
+header .headMark img{transition:filter .4s ease}
+header .headMark img.kb-thinking{animation:kbThink 2.6s ease-in-out infinite;filter:saturate(.92)}
+header .headMark img.kb-smile{animation:kbSmile 1.15s ease-in-out infinite;filter:saturate(1.25) brightness(1.06)}
+header .headMark img.kb-dizzy{animation:kbDizzy .9s ease-in-out infinite;filter:saturate(1.35) hue-rotate(-8deg)}
+@keyframes kbThink{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-3px)}}
+@keyframes kbSmile{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.045)}}
+@keyframes kbDizzy{0%,100%{transform:rotate(-11deg)}25%{transform:rotate(9deg) translateY(-2px)}50%{transform:rotate(-7deg)}75%{transform:rotate(11deg) translateY(2px)}}
+
+/* 2. Equation bubbles floating in header */
+.kbBubble{position:absolute;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:50%;background:rgba(255,255,255,.72);
+  border:1.5px solid rgba(255,255,255,.95);color:#0369a1;
+  font-family:Georgia,serif;font-weight:700;
+  box-shadow:inset -4px -6px 10px rgba(135,206,235,.55),0 4px 10px rgba(2,132,199,.18);
+  animation:kbFloat 7s ease-in-out infinite;z-index:0}
+header .headRow,header .tagline,header .paperBanner,header .density,
+header .themeRow,header #freshness{position:relative;z-index:1}
+@keyframes kbFloat{0%,100%{transform:translateY(6px)}50%{transform:translateY(-12px)}}
+
+/* 3. Cloud cards: white puffs on sky */
+.card{background:
+    radial-gradient(120px 46px at 16% -8px,#fff 62%,transparent 63%),
+    radial-gradient(150px 54px at 78% -12px,#fff 62%,transparent 63%),
+    linear-gradient(180deg,#ffffff,#fdf2f8 135%)!important;
+  border:2px solid rgba(255,255,255,.95)!important;border-radius:30px!important;
+  box-shadow:0 16px 36px rgba(2,132,199,.22),0 4px 0 rgba(249,168,201,.45)!important;
+  color:var(--txt);backdrop-filter:none!important}
+h2{color:#9d174d!important;font-family:Georgia,'Playfair Display',serif}
+h3{color:#0369a1!important}
+.big{font-family:Georgia,'Playfair Display',serif;color:var(--kb-ink)}
+.tile,.blurTeaser{background:linear-gradient(180deg,#f0f9ff,#fdf2f8)!important;
+  border:1.5px solid var(--kb-sky-mist)!important;border-radius:20px!important}
+.tile .lab{color:#0369a1!important}
+canvas{background:linear-gradient(180deg,#f0f9ff,#ffffff)!important;
+  border:1.5px solid var(--kb-sky-mist)!important;border-radius:20px!important}
+.tag{border-color:var(--kb-pink)!important;color:#9d174d!important;background:#fdf2f8}
+button.act{background:#fff!important;color:#0369a1!important;
+  border:2px solid var(--kb-sky-deep)!important;border-radius:999px!important}
+button.act:active{background:var(--kb-sky-pale)!important}
+.density button{background:rgba(255,255,255,.85)!important;color:#33566e!important;
+  border:2px solid #fff!important}
+.density button.on{background:linear-gradient(135deg,var(--kb-brain-deep),var(--kb-coral))!important;
+  color:#fff!important;box-shadow:0 8px 20px rgba(214,51,108,.38)!important}
+#themeToggle,#fxToggle{background:rgba(255,255,255,.9)!important;color:#33566e!important;
+  border:1.5px solid #fff!important}
+#fxToggle.on{color:#fff!important;background:var(--kb-brain-deep)!important;border-color:var(--kb-brain-deep)!important}
+.stickyRecord{background:rgba(255,255,255,.94)!important;color:var(--kb-ink)!important;
+  border:1.5px solid var(--kb-pink)!important;box-shadow:0 8px 20px rgba(2,132,199,.2)}
+#delayedPanel{background:#fdf2f8!important;border-color:var(--kb-pink)!important}
+.ltPill{background:#fff!important;color:#33566e!important;border-color:var(--kb-sky-mist)!important}
+.ltPill.on{background:var(--kb-brain-deep)!important;color:#fff!important}
+.ltBadge{background:var(--kb-sky-pale)!important;color:#0369a1!important;border-color:var(--kb-sky-mist)!important}
+.secToggle{background:#fdf2f8!important;color:#9d174d!important;border-color:var(--kb-pink)!important}
+.stickyNav a{background:rgba(255,255,255,.88);color:#33566e!important;border-color:#fff!important}
+.kbDesk{border-left:6px solid var(--kb-coral)}
+
+/* Semantic states: green UP / deep-rose DOWN / amber NO TRADE */
+.dirUp,.good,.paper{color:var(--up)!important}
+.dirDown,.bad{color:var(--down)!important}
+.notrade,.warn{color:var(--warn)!important}
+.spDecision.paper,.plainVerdict.paper{color:var(--up)!important;text-shadow:none!important}
+.spDecision.notrade,.plainVerdict.notrade{color:#92400e!important;text-shadow:none!important}
+.paperBanner{background:#fef3c7!important;color:#92400e!important;
+  border:2px solid #f59e0b!important;border-radius:999px!important}
+.warnPill{background:#fef3c7!important;border-color:#f59e0b!important;color:#92400e!important}
+.goodPill{background:#d1fae5!important;border-color:var(--up)!important;color:#065f46!important}
+.livePill{background:#d1fae5;border-color:var(--up)!important;color:#065f46!important}
+.liveDot{background:var(--up)!important;box-shadow:0 0 0 4px rgba(5,150,105,.18)!important}
+.liveDot.stale,.liveDot.delayed{background:#f59e0b!important;box-shadow:0 0 0 4px rgba(245,158,11,.2)!important}
+.liveDot.wait{background:#94a3b8!important;box-shadow:none!important}
+.probbar,.mlSplit{border:2px solid #fff!important;box-shadow:0 3px 10px rgba(2,132,199,.2)}
+.probbar .up,.mlSplit .up{background:linear-gradient(90deg,#10b981,#059669)!important}
+.probbar .dn,.mlSplit .dn{background:linear-gradient(90deg,#fb7185,#e11d48)!important}
+.bsbar,.mlTapeBar,.gcTapeBar{border-color:var(--kb-sky-mist)!important}
+#spBuyBar,.mlTapeBar .buy,#gcTapeBuy{background:#10b981!important}
+#spSellBar,.mlTapeBar .sell,#gcTapeSell{background:#e11d48!important}
+.gauge,.bar,.priceBar,.mlPriceBar,.gfAgreeBar{background:#e0f2fe!important;border-color:var(--kb-sky-mist)!important}
+#spConfBar,.bar i,.gfAgreeBar i{background:linear-gradient(90deg,var(--kb-sky-deep),var(--kb-pink))!important}
+#spFlipBar{background:linear-gradient(90deg,#f59e0b,#e11d48)!important}
+.winBar{background:#e0f2fe!important;border-color:var(--kb-sky-mist)!important}
+.winBar i{background:linear-gradient(90deg,#10b981,var(--kb-pink))!important}
+.ballRing .arc{stroke:var(--kb-brain-deep)!important}
+.ballRing .track{stroke:var(--kb-sky-mist)!important}
+#ringLeft{color:#33566e!important}
+#streakFlame{color:#9d174d!important}
+#priceAskLab{color:#92400e!important}#priceAskLab.over{color:var(--down)!important}
+#spReversalAlert.flipPulse{border-color:var(--down)!important;background:#fff1f2!important;color:#881337}
+.flipPulseCard{box-shadow:0 0 0 3px rgba(225,29,72,.45),0 16px 36px rgba(225,29,72,.25)!important}
+.waitbox,.warnbox{background:#fef3c7!important;color:#78350f!important;border-color:#f59e0b!important}
+.badbox{background:#fff1f2!important;color:#881337!important;border-color:#fda4af!important}
+input,select,textarea{background:#fff!important;color:var(--kb-ink)!important;border-color:var(--kb-sky-mist)!important}
+a{color:#0369a1}
+
+/* 4. Brainwave EEG line behind probability bar */
+.kbEegWrap{position:relative;padding:10px 0 2px}
+.kbEeg{position:absolute;left:0;right:0;top:0;width:100%;height:34px;pointer-events:none;opacity:.55}
+.kbEeg polyline{fill:none;stroke:var(--kb-brain-deep);stroke-width:2;stroke-linejoin:round;
+  stroke-dasharray:7 5;animation:kbEegDash 1.6s linear infinite}
+@keyframes kbEegDash{to{stroke-dashoffset:-24}}
+.kbEegWrap .probbar{position:relative;z-index:1}
+
+/* 5. Streak neurons: synapse nodes on a connecting axon */
+#recordSpark{position:relative;gap:7px!important;padding:8px 2px;align-items:center}
+#recordSpark::before{content:"";position:absolute;left:2px;right:2px;top:50%;height:2px;
+  background:repeating-linear-gradient(90deg,var(--kb-pink) 0 6px,transparent 6px 11px);
+  transform:translateY(-50%);opacity:.75}
+#recordSpark i{position:relative;z-index:1;width:12px!important;height:12px!important;
+  border:2px solid #fff;box-shadow:0 2px 6px rgba(2,132,199,.3)}
+#recordSpark i.w{background:radial-gradient(circle at 35% 35%,#a7f3d0,#059669)!important;
+  box-shadow:0 0 0 3px rgba(16,185,129,.22),0 2px 6px rgba(2,132,199,.3)!important}
+#recordSpark i.l{background:radial-gradient(circle at 35% 35%,#fecdd3,#e11d48)!important;opacity:1!important}
+#recordSpark i:last-child{animation:kbSynapse 1.4s ease-in-out infinite}
+@keyframes kbSynapse{0%,100%{transform:scale(1)}50%{transform:scale(1.45)}}
+
+/* 6. Thinking meter: flip-risk strain gauge */
+.kbMeter{margin:10px 0 4px;background:linear-gradient(180deg,#f0f9ff,#fdf2f8);
+  border:1.5px solid var(--kb-sky-mist);border-radius:18px;padding:10px 12px}
+.kbMeterHead{display:flex;justify-content:space-between;gap:8px;font-size:12px;
+  font-weight:800;color:#0369a1;letter-spacing:.4px}
+.kbMeterHead b{color:#9d174d}
+.kbMeterTrack{position:relative;height:16px;border-radius:999px;margin-top:7px;
+  background:linear-gradient(90deg,#10b981,#f59e0b 55%,#e11d48);
+  border:2px solid #fff;box-shadow:inset 0 2px 5px rgba(23,50,74,.25)}
+.kbMeterNeedle{position:absolute;top:-5px;width:6px;height:22px;border-radius:999px;
+  background:#17324a;border:2px solid #fff;transform:translateX(-50%);
+  transition:left .8s ease;box-shadow:0 3px 8px rgba(23,50,74,.35)}
+.kbMeterScale{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut);margin-top:5px}
+
+/* Bottom nav: white cloud pill, brain-pink selected */
+#gfBottomNav{background:rgba(255,255,255,.94)!important;
+  border:2px solid #fff!important;border-radius:999px!important;
+  box-shadow:0 16px 36px rgba(2,132,199,.35)!important;backdrop-filter:blur(10px)}
+#gfBottomNav button{color:#47657d!important}
+#gfBottomNav button.on{background:linear-gradient(135deg,var(--kb-brain-deep),var(--kb-coral))!important;
+  color:#fff!important;box-shadow:0 6px 16px rgba(214,51,108,.4)!important}
+
+@media (prefers-reduced-motion: reduce){
+  .kbBubble,header .headMark img.kb-thinking,header .headMark img.kb-smile,
+  header .headMark img.kb-dizzy,.kbEeg polyline,#recordSpark i:last-child{animation:none!important}
+}
