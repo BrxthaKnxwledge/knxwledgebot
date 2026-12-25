@@ -181,3 +181,57 @@ a{color:#0369a1}
   .kbBubble,header .headMark img.kb-thinking,header .headMark img.kb-smile,
   header .headMark img.kb-dizzy,.kbEeg polyline,#recordSpark i:last-child{animation:none!important}
 }
+
+/* ===== Grok-layout replica: wave header, Condensed|Full, tab panels ===== */
+body{max-width:640px;padding-left:16px;padding-right:16px;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+header{border:none;border-radius:0;margin:-14px -16px 0;padding:calc(22px + env(safe-area-inset-top)) 20px 54px;
+  background:linear-gradient(160deg,#38bdf8 0%,#87ceeb 52%,#f9a8c9 125%);
+  clip-path:ellipse(118% 100% at 50% 0%)}
+header h1{font-size:clamp(38px,11vw,56px);line-height:1.02}
+.kbDisclaimer{position:relative;z-index:1;font-size:13px;font-weight:700;color:#17324a;margin-top:8px}
+.kbHeaderEdge{position:absolute;left:20px;right:20px;bottom:16px;z-index:1;
+  display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:700;color:#17324a}
+.kbLivePill{display:inline-flex;align-items:center;gap:6px;background:#052e22;color:#6ee7b7;
+  border-radius:999px;padding:4px 12px;letter-spacing:1.2px;font-size:11px;font-weight:900}
+.density{margin:14px 0 4px;background:#fff;border:2px solid var(--kb-sky-mist);
+  border-radius:999px;padding:4px;gap:4px}
+.density button{border:none!important;background:transparent!important;border-radius:999px;padding:10px 4px}
+.density button.on{background:linear-gradient(135deg,var(--kb-brain-deep),var(--kb-coral))!important;color:#fff!important}
+.kbPanels .card{border-radius:26px!important;padding:20px}
+body.kb-condensed .kb-full-only{display:none!important}
+.kbEyebrow{font-size:11.5px;font-weight:900;letter-spacing:2px;color:#0369a1;text-transform:uppercase}
+.kbSignaled{font-family:Georgia,'Playfair Display',serif;font-weight:700;
+  font-size:clamp(46px,13vw,64px);line-height:1.04;margin:6px 0 8px;color:var(--kb-ink)}
+.kbNarrative{font-size:16.5px;line-height:1.55;color:var(--kb-ink);margin:0 0 12px}
+.kbPills{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.kbPill{border:1.5px solid var(--kb-pink);color:#9d174d;background:#fdf2f8;
+  border-radius:999px;padding:5px 14px;font-weight:900;font-size:12.5px;letter-spacing:.6px}
+.kbPillAmber{border-color:#f59e0b;color:#92400e;background:#fef3c7}
+.kbAmberLine{color:#92400e;font-weight:900;font-size:15.5px;margin:8px 0 4px}
+.kbAmber{color:#92400e!important}
+.kbProbLabels{display:flex;justify-content:space-between;font-weight:900;font-size:14px;margin:4px 2px 10px}
+.kbTiles3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.kbTiles4{grid-template-columns:repeat(2,1fr)}
+.kbTiles3 .tile{padding:12px 10px;min-width:0}
+.kbTiles3 .val{font-size:16px;overflow-wrap:anywhere}
+.kbTiles3 .note{font-size:11px;color:var(--mut)}
+.kbEvidence{margin-top:6px}
+.kbEvRow{display:flex;justify-content:space-between;gap:14px;padding:9px 2px;
+  border-bottom:1px solid rgba(2,132,199,.16);font-size:13.5px}
+.kbEvRow span{color:var(--mut);flex:none}
+.kbEvRow b{text-align:right;overflow-wrap:anywhere}
+.kbHeroNotes{margin-top:10px;line-height:1.55}
+.kbContractTop{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;font-size:20px;font-weight:900}
+.kbContractTop b{margin-left:auto;font-family:Georgia,serif;font-size:26px;color:var(--kb-ink)}
+.kbGrid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.kbGrid2 .tile{padding:12px;min-width:0}
+.kbGrid2 .val{font-size:16px;overflow-wrap:anywhere}
+.kbGrid2 .note{font-size:11px;color:var(--mut)}
+.kbTf{display:flex;gap:6px;margin:10px 0}
+.kbTf button{flex:1;padding:9px 0;border-radius:999px;border:1.5px solid var(--kb-sky-mist);
+  background:#fff;color:#33566e;font-weight:900;font-size:13px}
+.kbTf button.on{background:linear-gradient(135deg,var(--kb-brain-deep),var(--kb-coral));color:#fff;border-color:transparent}
+#gfBottomNav{left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));
+  padding:6px;border-radius:30px!important}
+#gfBottomNav button{border-radius:24px!important;padding:10px 2px;font-size:12.5px}
+@media (max-width:380px){.kbTiles3{grid-template-columns:1fr 1fr 1fr;gap:7px}.kbTiles3 .val{font-size:13.5px}}
