@@ -74,6 +74,7 @@ nav button.on{color:var(--ink);background:#fff;box-shadow:0 6px 18px rgba(2,80,1
 .tf{display:flex;gap:8px;margin:10px 0}.tf button{border:2px solid #bae6fd;background:#fff;border-radius:999px;padding:7px 16px;font-weight:800;color:var(--skydeep);cursor:pointer}
 .tf button.on{background:var(--deeppink);border-color:var(--deeppink);color:#fff}
 .liveTick{font-size:12.5px;font-weight:700;color:#0369a1;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+#lt-chPrice,#lt-vbCandles{display:inline-block;background:#17324a;color:#ffffff;padding:3px 10px;border-radius:999px}
 canvas.chart{width:100%;height:150px;background:#f8fdff;border:1px solid #e0f2fe;border-radius:16px}
 .plab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:800;margin:14px 0 6px}
 .dots{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0;padding:10px;border-radius:16px;background:linear-gradient(90deg,rgba(135,206,235,.25),rgba(249,168,201,.25));position:relative}
@@ -301,6 +302,13 @@ body:not(.full) .kbstate{margin-bottom:12px}
   <div id="vbWatchRows"></div>
   <p class="note">Ask/max and EV are information only in this shadow variant — price is ignored for the decision, so the call is always PAPER TRADE the signaled direction (paper only).</p>
  </div>
+ <div class="card glancehide" id="prophetInfoCard">
+  <div class="eyebrow">PROPHET PRICE DISCIPLINE · INFORMATION ONLY</div>
+  <h2 class="serif">What The Prophet would say.</h2>
+  <p class="narr" id="prophetVerdict">Loads with the live call.</p>
+  <div id="prophetInfoRows"></div>
+  <p class="note">Right side, right price, or no trade — that is Prophet discipline, shown here for honesty. It does <b>not</b> change KnxwledgeBot: this variant stays price-blind and always PAPER TRADEs the chart direction on paper. A strong direction at a bad price is exactly what Prophet refuses; KnxwledgeBot shows you that refusal instead of hiding it.</p>
+ </div>
 </section>
 <section class="tab" id="tab-record" aria-label="Record">
  <div class="card"><h2 class="serif">Record</h2><div id="recHead" class="big">—</div>
@@ -321,6 +329,10 @@ body:not(.full) .kbstate{margin-bottom:12px}
  <div class="card fullonly"><h2 class="serif">Paper book</h2><div id="paperRows"></div></div>
  <div class="card fullonly"><h2 class="serif">Shadow book</h2><div id="shadowRows"></div>
   <p class="note">Not promoted. A shadow must beat the ledger Brier on identical graded windows, with enough evidence, before it can move the call.</p></div>
+ <div class="card fullonly"><h2 class="serif">Calibration honesty</h2><div id="calRows"><p class="note">Loads with the record feed.</p></div>
+  <p class="note">Calibration asks: when the model says 60%, does it win about 60% of the time? Brier scores probability honesty (lower is better; 0.25 is a coin flip saying 50% every time). ECE is the average gap between stated confidence and actual win rate. These are Prophet ledger numbers — the chart-weighted KnxwledgeBot variant has <b>no calibration of its own yet</b>; its evidence restarts and it must earn its own, not borrow Prophet's.</p></div>
+ <div class="card fullonly"><h2 class="serif">Ledger &amp; record honesty</h2><div id="ledgerHonestyRows"><p class="note">Loads with the record feed.</p></div>
+  <p class="note">One lifetime record, losses included, never rewritten. Accuracy, the $5-every-window book, and the disciplined book are separate scoreboards — never blended into one flattering number. Official settlement grades; estimates on this phone never do.</p></div>
  <div class="card fullonly"><h2 class="serif">Settled windows</h2><div id="ledgerRows" class="ledger"><p class="note">Previous window loads with the record feed. Full ledger governs; this phone shows the public summary, losses included.</p></div></div>
 </section>
 <section class="tab" id="tab-chart" aria-label="Chart">
@@ -354,7 +366,9 @@ body:not(.full) .kbstate{margin-bottom:12px}
   <div class="fullonly" id="disagree"><p class="note">Signals load with the live call.</p></div></div>
  <div class="card glancehide"><h2 class="serif">Settings</h2>
   <div class="row"><span>Haptic tab taps</span><b><button type="button" class="btn" id="btnHaptic" aria-pressed="false" aria-label="Toggle haptic tab taps">Off</button></b></div>
-  <p class="note">Off by default. When on, switching tabs gives a short tap vibration where the phone supports it.</p></div>
+  <p class="note">Off by default. When on, switching tabs gives a short tap vibration where the phone supports it.</p>
+  <div class="row"><span>Local alerts (LOCKED / flip / reversal)</span><b><button type="button" class="btn" id="btnAlerts" aria-pressed="false" aria-label="Toggle local alerts">Off</button></b></div>
+  <p class="note" id="alertNote">Off by default. On = this phone alerts once per window for 🔒 LOCKED, a flip vs the signaled side, a confirmed reversal advisory, or a stale feed. Honest limit: local alerts only fire while the app is open — there is no push server behind KnxwledgeBot yet, so a closed phone gets nothing and nothing is promised.</p></div>
  <div class="card fullonly"><h2 class="serif">Signals</h2><div id="signalsFull"><p class="note">Signals load with the live call.</p></div></div>
 </section>
 </main>
@@ -901,6 +915,58 @@ const dispName=n=>({'Kalshi book':'Market book','Kalshi taker flow':'Market take
    Always PAPER TRADE the signaled direction; ask/max shown as info only.
    Evidence restarts for this variant. Prophet untouched. */
 const kbDecision=side=>'PAPER TRADE '+side+' (hypothetical only)';
+/* Prophet features, display/info only (KnxwledgeBot only): price
+   discipline verdict + NO TRADE reasons, reversal detail (in
+   recordReading), calibration + ledger honesty (in renderRecord),
+   local alerts. NONE of this changes the price-blind PAPER decision,
+   the chart-weighted probability, or Prophet itself. */
+let kbAlerts=false;try{kbAlerts=localStorage.getItem('kbAlerts')==='1';}catch(e){}
+const kbAlerted={};
+function kbAlert(key,title,body){
+ if(!kbAlerts||kbAlerted[key])return;kbAlerted[key]=1;
+ try{if(typeof Notification!=='undefined'&&Notification.permission==='granted')
+  new Notification(title,{body,icon:'brain.png'});}catch(e){}
+ try{navigator.vibrate&&navigator.vibrate([60,40,60]);}catch(e){}}
+function kbProphetInfo(o){
+ const{r,kb,kbState,market,mins,askC,maxC,kbGuide,stale}=o,jobs=r.three_jobs;
+ const fSide=r.prediction.direction,fConf=r.prediction.confidence_pct;
+ const fAsk=(fSide==='UP'?market.yes_ask:market.no_ask)*100;
+ const verdict=jobs.final_recommendation;
+ const failed=(jobs.no_trade_conditions||[]).concat(
+  (r.data_quality&&r.data_quality.issues)||[]);
+ $('prophetVerdict').textContent='Prophet (frozen '+fSide+' '+fConf.toFixed(1)+'%) would say: '
+  +verdict+(verdict==='NO TRADE'&&failed.length?' — failed: '+failed.join('; '):'')
+  +'. KnxwledgeBot still PAPER TRADEs '+kb.side+' (price-blind).';
+ const feeC=askC?0.07*(askC/100)*(1-askC/100)*100:null;
+ const contracts=askC>0?5/(askC/100):null;
+ rows($('prophetInfoRows'),[
+  ['Prophet verdict (info only)',verdict],
+  ['NO TRADE reasons',verdict==='NO TRADE'?(failed.length?failed.join('; '):'gates not met'):'none — all Prophet gates pass'],
+  ['Prophet ask vs max',fAsk.toFixed(1)+'¢ vs '+(jobs.max_entry_cents==null?'—':jobs.max_entry_cents.toFixed(1)+'¢')
+   +(jobs.max_entry_cents!=null?(fAsk>jobs.max_entry_cents?' · ask ABOVE max — too expensive':' · ask within max'):'')],
+  ['Prophet EV at ask',jobs.ev_at_ask_cents==null?'—':(jobs.ev_at_ask_cents>=0?'+':'')+jobs.ev_at_ask_cents.toFixed(1)
+   +'¢/contract · safety margin '+jobs.safety_margin_cents.toFixed(1)+'¢'],
+  ['Maker limit (Prophet)',jobs.maker_limit_cents==null?'—':jobs.maker_limit_cents.toFixed(1)+'¢ resting, info only'],
+  ['KnxwledgeBot ask vs chart max',askC.toFixed(1)+'¢ vs '+(maxC==null?'—':maxC.toFixed(1)+'¢')
+   +' · chart-weighted info max, ignored for decision'],
+  ['Break-even (chart conf)',(breakEvenPrice(kb.conf/100)*100).toFixed(1)+'¢ after fees'],
+  ['Fee at ask',feeC==null?'—':feeC.toFixed(2)+'¢/contract (taker, quadratic)'],
+  ['$5 hypothetical at ask',contracts==null?'—':'≈'+contracts.toFixed(1)+' contracts · pays $'
+   +contracts.toFixed(2)+' if '+kb.side+' wins, loses $5.00 if wrong · paper only'],
+  ['Grade / flip (frozen)',r.signal_strength.grade+' · flip '+r.flip.flip_risk_pct.toFixed(1)+'%']]);
+ /* local alerts: once per window/event, app-open only */
+ const tk=o.m.ticker;
+ if(kbState.key.startsWith('locked'))kbAlert(tk+':locked','🔒 LOCKED '+kb.side,
+  kb.side+' '+kb.conf.toFixed(1)+'% · flip '+kb.flip.toFixed(1)+'% · '+mins.toFixed(1)+'m left · paper only');
+ const sg=S.vbSignal;
+ if(sg&&sg.ticker===tk&&sg.side!==kb.side)kbAlert(tk+':flip','⚠️ Flip vs signal',
+  'Signaled '+sg.side+', now '+kb.side+' '+kb.conf.toFixed(1)+'% · original not rewritten');
+ const rev=S.lastReversal;
+ if(rev&&rev.strength==='confirmed')kbAlert(tk+':rev','⚠️ Confirmed reversal advisory',
+  rev.original_call+' → '+rev.reversal_side+' '+rev.reversal_prob_pct+'% · advisory only');
+ if(stale)kbAlert(tk+':stale:'+Math.floor(Date.now()/300000),'⚠️ Stale feed',
+  'Showing last good data, labeled stale. Nothing guessed.');}
+
 /* KnxwledgeBot-only CHART-WEIGHTED shadow variant (outside frozen parity):
    stronger chart weighting blended onto the frozen v1.4.1 probability.
    Base max weights (percentage points): EMA9/21/200 trend 2.5, RSI 1.25,
@@ -1263,6 +1329,25 @@ function renderRecord(){const d=S.liveRecord;if(!d)return;const r=d.record,b=d.f
     +(i===0?' (most recent)':'')+'</span><b class="'+(x==='L'?'down':'up')+'">'
     +(x==='L'?'L — wrong':'W — right')+'</b></div>').join('')
   +'<p class="note">Settled-window ledger is append-only and graded on official settlement. Missed / not-called windows are labeled, never hidden or backfilled. Older rows show result only — the public feed does not carry their window times, so none are guessed.</p>';
+ {const brier=r.brier,ece=r.ece,mc=r.mean_confidence_pct,wp=r.win_pct;
+  const genAge=d.generated_at?Math.max(0,Math.round((Date.now()-new Date(d.generated_at))/60000)):null;
+  rows($('calRows'),[
+   ['Brier (lower = honester)',brier!=null?brier+' · coin-flip baseline 0.25 · '+(brier<0.25?'beating coin flip':'not beating coin flip'):'—'],
+   ['ECE (confidence vs reality gap)',ece!=null?ece+' · stated confidence is off by ~'+(ece*100).toFixed(1)+'pt on average':'—'],
+   ['Mean confidence vs win rate',(mc!=null?mc+'% stated':'—')+' vs '+(wp!=null?wp+'% won':'—')
+    +(mc!=null&&wp!=null?' · gap '+(mc-wp>=0?'+':'')+(mc-wp).toFixed(1)+'pt '+(Math.abs(mc-wp)<=3?'(well matched)':mc>wp?'(overconfident)':'(underconfident)'):'')],
+   ['Evidence',r.evidence_windows+' graded windows · checkpoints are not independent samples'],
+   ['Model','frozen v'+(d.model_version||'1.4.1')+' · no probability tweaks during observation'],
+   ['KnxwledgeBot variant','chart-weighted + price-blind · calibration: none yet · evidence restarts']]);
+  rows($('ledgerHonestyRows'),[
+   ['Lifetime record',(r.right??'—')+'R / '+(r.wrong??'—')+'W · '+(wp??'—')+'% · losses included'],
+   ['Accuracy vs money','separate scoreboards: record ≠ $5 book ≠ disciplined book'],
+   ['$5 every-window book',(b.wins||0)+'W–'+(b.losses||0)+'L · '+money(b.pnl_usd)+' paper'],
+   ['Disciplined book',(db.trades??'—')+' trades · '+(db.wins||0)+'W–'+(db.losses||0)+'L · '+money(db.pnl_usd)+' paper'],
+   ['Previous window',r.previous_window||'—'],
+   ['Feed freshness',genAge==null?'—':genAge<=20?'generated '+genAge+'m ago · live':'generated '+genAge+'m ago · STALE — ledger governs, this is a snapshot'],
+   ['Source',d.source||'ledger governs'],
+   ['Paper only','no orders, no real money, no guaranteed calls']]);}
  $('shadowNote').textContent='Ledger Brier '+(r.brier!=null?r.brier:'—')+' over '+(r.evidence_windows??'—')+' graded windows (Prophet ledger). Chart-weighted shadow variant: evidence restarts; not promoted.';
 }
 function oneThing(r,market,mins,stale,ctx){
@@ -1306,8 +1391,18 @@ function recordReading(m,r,market,mins){
   .map(cp=>'Minute '+cp+' missed. The app was closed.').join(' ');
  const rev=reversalEvaluate(arr.map((x,i)=>({...x,kind:i===0?'original':'checkpoint'})));
  S.lastReversal=rev;
- $('rev').textContent=rev?rev.strength+' · original '+rev.original_call+' → reversal side '+rev.reversal_side
-  +' '+rev.reversal_prob_pct+'% · persistence '+rev.persistence:'No reversal advisory this window.';
+ if(!rev)$('rev').textContent='No reversal advisory this window — not enough readings yet. Silence is not safety.';
+ else if(rev.strength==='none')$('rev').textContent='None — original '+rev.original_call+' holding, deterioration '
+  +rev.drop_pts+'pt. '+(rev.note||'Silence is not safety; keep watching.');
+ else{const cons=rev.consensus||{},dq=rev.data_quality||{};
+  $('rev').innerHTML='<b>'+esc(rev.strength.toUpperCase())+'</b> · original '+esc(rev.original_call)
+   +' → reversal side '+esc(rev.reversal_side)+' '+rev.reversal_prob_pct+'% (original side now '
+   +rev.original_side_prob_pct+'%, drop '+rev.drop_pts+'pt)<br>'
+   +'Persistence: '+rev.persistence+' reading(s) flipped · independent clusters for reversal '
+   +(cons.clusters_for??'—')+' / against '+(cons.clusters_against??'—')
+   +' · votes '+(cons.votes_for??'—')+' for / '+(cons.votes_against??'—')+' against / '+(cons.votes_neutral??'—')+' neutral<br>'
+   +(dq.ok?'Data-quality gate: passed.':'Data-quality gate: SUPPRESSED — '+esc((dq.issues||[]).join('; ')))
+   +'<br>Advisory only: no orders, no exits, probability unchanged, original call never rewritten.';}
  $('quiet').textContent=r.flip.flip_risk_pct>=45?'Not quiet — flip risk is high.':'Quiet-zone check: flip risk '+r.flip.flip_risk_pct.toFixed(1)+'%, grade '+r.signal_strength.grade+'.';
 }
 /* Live chart tickers (display only): charts redraw ~1s while visible
@@ -1335,12 +1430,19 @@ function lineChart(cv,series,target){
  const X=(i,n)=>20+i*(W-40)/Math.max(n-1,1),Y=v=>H-20-(v-lo)/(hi-lo)*(H-40);
  ctx.strokeStyle='#e0f2fe';for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(0,H*i/4);ctx.lineTo(W,H*i/4);ctx.stroke();}
  if(target!=null){ctx.strokeStyle='#f59e0b';ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(0,Y(target));ctx.lineTo(W,Y(target));ctx.stroke();ctx.setLineDash([]);}
- series.forEach(s=>{ctx.strokeStyle=s.color;ctx.lineWidth=s.w||3;ctx.beginPath();let started=false;
-  s.data.forEach((v,i)=>{if(v==null||!isFinite(v))return;const x=X(i,s.data.length),y=Y(v);
-   if(!started){ctx.moveTo(x,y);started=true;}else ctx.lineTo(x,y);});ctx.stroke();});
- ctx.fillStyle='#17324a';ctx.font='24px sans-serif';
+ series.forEach(s=>{const path=()=>{ctx.beginPath();let started=false;
+   s.data.forEach((v,i)=>{if(v==null||!isFinite(v))return;const x=X(i,s.data.length),y=Y(v);
+    if(!started){ctx.moveTo(x,y);started=true;}else ctx.lineTo(x,y);});};
+  ctx.lineJoin='round';ctx.lineCap='round';
+  if(s.outline){ctx.strokeStyle=s.outline;ctx.lineWidth=(s.w||3)+4;path();ctx.stroke();}
+  ctx.strokeStyle=s.color;ctx.lineWidth=s.w||3;path();ctx.stroke();});
  const last=series[0].data.filter(v=>v!=null).pop();
- if(last!=null)ctx.fillText(Number(last).toLocaleString(undefined,{maximumFractionDigits:2}),24,34);}
+ if(last!=null){const txt=Number(last).toLocaleString(undefined,{maximumFractionDigits:2});
+  ctx.font='700 24px sans-serif';
+  if(series[0].outline){ctx.strokeStyle=series[0].outline;ctx.lineWidth=5;ctx.lineJoin='round';
+   ctx.strokeText(txt,24,34);ctx.fillStyle='#ffffff';}
+  else ctx.fillStyle='#17324a';
+  ctx.fillText(txt,24,34);}}
 function renderCharts(market){
  const tf=S.tf||'1m';kbSampleSpot();
  let candles;
@@ -1353,7 +1455,7 @@ function renderCharts(market){
  const vwap=[];let pv=0,vv=0;
  candles.forEach(c=>{pv+=c.close*(c.volume||0);vv+=(c.volume||0);vwap.push(vv?pv/vv:null);});
  lineChart($('chPrice'),[
-  {data:closes,color:'#17324a',w:4},{data:emaSeries(closes,9),color:'#f9a8c9'},
+  {data:closes,color:'#ffffff',outline:'#17324a',w:4},{data:emaSeries(closes,9),color:'#f9a8c9'},
   {data:emaSeries(closes,21),color:'#d6336c'},{data:emaSeries(closes,50),color:'#f59e0b'},
   {data:emaSeries(closes,200),color:'#059669'},{data:vwap,color:'#ff8a7a'}],market?market.target:null);
  const rsi=[];for(let i=0;i<closes.length;i++){if(i<14){rsi.push(null);continue;}
@@ -1408,8 +1510,9 @@ async function shareCard(){const r=(S.liveRecord||{}).record||{},lr=S.lastResult
  c.font='700 44px sans-serif';c.fillStyle='#d6336c';
  c.fillText(lr&&lr.kb?'Chart signaled '+lr.kb.side+' '+lr.kb.conf.toFixed(1)+'%':lr?'Signaled '+lr.r.prediction.direction+' '+lr.r.prediction.confidence_pct.toFixed(1)+'%':'BTC 15-minute analyzer',540,680);
  c.font='600 36px sans-serif';c.fillStyle='#47657d';
- c.fillText('Paper only · losses included · no guaranteed calls',540,780);
- c.fillText(new Date().toLocaleString(),540,850);
+ c.fillText(lr&&lr.kbState?lr.kbState.label+' · price-blind PAPER TRADE '+lr.kb.side:'Paper only',540,745);
+ c.fillText('Paper only · losses included · no guaranteed calls',540,800);
+ c.fillText(new Date().toLocaleString(),540,860);
  const img=new Image();
  await new Promise(res=>{img.onload=res;img.onerror=res;img.src='brain.png';});
  if(img.width)c.drawImage(img,440,90,200,200);
@@ -1505,6 +1608,14 @@ function kbDrawCandles(market){
   x.fillRect(cx-bw*0.32,y1,Math.max(bw*0.64,3),Math.max(y2-y1,3));
   x.globalAlpha=0.45;const vh=(k.volume||0)/vmax*volH;
   x.fillRect(cx-bw*0.32,volTop+volH-vh,Math.max(bw*0.64,3),vh);x.globalAlpha=1;});
+ x.lineJoin='round';x.lineCap='round';
+ const pricePath=()=>{x.beginPath();c.forEach((k,i)=>{const cx=20+bw*i+bw/2;
+   i===0?x.moveTo(cx,Y(k.close)):x.lineTo(cx,Y(k.close));});};
+ x.strokeStyle='#17324a';x.lineWidth=7;pricePath();x.stroke();
+ x.strokeStyle='#ffffff';x.lineWidth=3.5;pricePath();x.stroke();
+ const lastClose=c[c.length-1].close,priceTxt=fmt$(lastClose);
+ x.font='700 24px sans-serif';x.strokeStyle='#17324a';x.lineWidth=5;
+ x.strokeText(priceTxt,24,30);x.fillStyle='#ffffff';x.fillText(priceTxt,24,30);
  const pat=kbPattern(c);
  cv.setAttribute('aria-label','Candlesticks: last '+c.length+' one-minute candles, target '
   +(target!=null?fmt$(target):'unknown')+', latest pattern '+pat.name);}
@@ -1789,7 +1900,10 @@ function render(){
  S.lastResult={r,kb,market,ctx,flow,session};
  const p=r.prediction,jobs=r.three_jobs,side=kb.side;
  const rD={...r,prediction:{...p,direction:side,up_pct:kb.up,down_pct:kb.down,confidence_pct:kb.conf},flip:{...r.flip,flip_risk_pct:kb.flip}};
- const ask=side==='UP'?market.yes_ask:market.no_ask,askC=ask*100,maxC=jobs.max_entry_cents;
+ const ask=side==='UP'?market.yes_ask:market.no_ask,askC=ask*100;
+ const kbBid=side==='UP'?market.yes_bid:market.no_bid;
+ const kbGuide=ask?makerGuidance(kb.conf/100,kbBid,ask,mins,jobs.safety_margin_cents/100):null;
+ const maxC=kbGuide?kbGuide.max_taker_price_cents:null; // chart-weighted info max for THIS side
  const leftTxt=Math.floor(mins)+':'+String(Math.floor((mins%1)*60)).padStart(2,'0');
  $('winTxt').textContent=open.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' – '
   +close.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' ET · print '+(age==null?'—':age.toFixed(0)+'s ago');
@@ -1986,6 +2100,7 @@ function render(){
   :[['Tape','unavailable right now']]);
  recordReading(m,rD,market,mins);
  try{kbVanderbrink({m,kb,kbState,market,mins,effSpot,dist,stale,ctx,flow,r,askC});}catch(e){}
+ try{kbProphetInfo({m,r,kb,kbState,market,mins,askC,maxC,kbGuide,stale});}catch(e){}
  $('oneThingCall').textContent=$('oneThing').textContent;
  renderCharts(market);
 }
@@ -2027,6 +2142,15 @@ $('btnShare').onclick=shareCard;$('btnShare2').onclick=shareCard;
 (function(){const b=$('btnHaptic');const paint=()=>{b.textContent=kbHaptic?'On':'Off';
  b.setAttribute('aria-pressed',String(kbHaptic));};paint();
  b.onclick=()=>{kbHaptic=!kbHaptic;try{localStorage.setItem('kbHaptic',kbHaptic?'1':'0');}catch(e){}paint();kbTap();};})();
+(function(){const b=$('btnAlerts');if(!b)return;
+ const paint=()=>{b.textContent=kbAlerts?'On':'Off';b.setAttribute('aria-pressed',String(kbAlerts));};paint();
+ b.onclick=async()=>{kbAlerts=!kbAlerts;
+  try{localStorage.setItem('kbAlerts',kbAlerts?'1':'0');}catch(e){}
+  if(kbAlerts&&typeof Notification!=='undefined'&&Notification.permission==='default'){
+   try{await Notification.requestPermission();}catch(e){}}
+  if(kbAlerts&&(typeof Notification==='undefined'||Notification.permission!=='granted'))
+   $('alertNote').textContent='Alerts on, but notifications are not granted on this phone — vibration only, while the app is open. No push server; a closed phone gets nothing.';
+  paint();kbTap();};})();
 /* live loops: market self-schedules 2.5s + backoff inside pollMarket */
 pollMarket();pollSpot();pollCandles();pollTape();pollExtras();pollRecord();
 const kbVis=f=>()=>{if(!document.hidden)f();};
@@ -2100,7 +2224,7 @@ window.__kbRefresh=function(){mktFails=0;pollMarket(true);pollSpot();pollRecord(
  addEventListener('touchmove',e=>{if(y0==null||refreshing)return;
   pull=e.touches[0].clientY-y0;
   if(pull>0&&scrollY<=0){el.style.top=Math.min(pull*0.55,86)-60+'px';
-   el.lastChild.textContent=pull>78?'Release to refresh':'Pull to refresh';}},{passive:true});
+   el.lastChild.textContent='';}},{passive:true});
  addEventListener('touchend',()=>{if(y0==null)return;
   if(pull>78&&!refreshing){refreshing=true;el.style.top='14px';el.classList.add('refreshing');
    el.lastChild.textContent='';
@@ -2234,7 +2358,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 var style=document.createElement('style');
 style.textContent='.chartLegend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0 8px;font-size:12px;line-height:1.45;color:var(--mut,#47657d);font-weight:600}'
 +'.chartLegend .lgItem{display:inline-flex;align-items:center;gap:6px}'
-+'.chartLegend .lgSw{flex:none;width:18px;height:0;border-top:3px solid}'
++'.chartLegend .lgSw{flex:none;width:18px;height:0;border-top:3px solid;filter:drop-shadow(0 0 1px #17324a) drop-shadow(0 1px 0 #17324a)}'
 +'.chartLegend .lgSw.dash{border-top-style:dashed}'
 +'.chartLegend .lgSw.box{height:10px;border:0;border-radius:2px}'
 +'.chartLegend .lgSw.dot{width:10px;height:10px;border:0;border-radius:50%}'
@@ -2243,7 +2367,7 @@ style.textContent='.chartLegend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:
 document.head.appendChild(style);
 var LEGENDS={
  chPrice:[
-  ['#17324a','line','Navy = BTC price','Navy thick line = live BTC price'],
+  ['#ffffff','line','White = BTC price','White thick line with dark outline = live BTC price'],
   ['#f9a8c9','line','Light pink = EMA 9','Light pink line = EMA 9, the fast trend average (last 9 candles) — hugs price closest'],
   ['#d6336c','line','Pink = EMA 21','Pink line = EMA 21, the medium trend average (last 21 candles)'],
   ['#f59e0b','line','Amber = EMA 50','Amber solid line = EMA 50, the slower trend average (last 50 candles)'],
@@ -2259,6 +2383,7 @@ var LEGENDS={
  chVol:[
   ['#0284c7','line','Blue = volume','Blue line = trading volume — higher means more BTC changing hands, so moves count for more']],
  vbCandles:[
+  ['#ffffff','line','White = BTC price','White line with dark outline = live BTC price running through the candles'],
   ['#059669','box','Green candle = closed up','Green candle = that minute closed higher than it opened (buyers won the minute); the thin line through it is the high-to-low range'],
   ['#e11d48','box','Red candle = closed down','Red candle = that minute closed lower than it opened (sellers won the minute); the thin line through it is the high-to-low range'],
   ['#f59e0b','dash','Amber dashed = target','Amber dashed line = the target price to beat'],
