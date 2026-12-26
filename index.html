@@ -2786,7 +2786,7 @@ function kbRenderServerRecord(){
   ['$5 book (server, ask known)',money(b.book_5usd)+' paper · n='+b.book_n],
   ['Streak',b.streak?b.streak+(b.streak_right?' right':' wrong'):'—'],
   ['Latest server call',lc.side?lc.side+' '+Number(lc.conf).toFixed(1)+'% · '+lc.state+' · target $'+Number(lc.target).toLocaleString():'—'],
-  ['Feed updated',S.liveRecordT?new Date(S.liveRecordT).toLocaleTimeString():'—']]
+  ['Feed updated',(()=>{const g=((S.liveRecord||{}).server_bots||{}).generated_at||(S.liveRecord||{}).generated_at;if(!g)return '—';const ageM=Math.max(0,(Date.now()-new Date(g))/60000);return new Date(g).toLocaleTimeString()+' · '+ageM.toFixed(0)+'m old'+(ageM>20?' · STALE':'');})()]]
   .map(p=>'<div class="row"><span>'+esc(p[0])+'</span><b>'+esc(p[1])+'</b></div>').join('');
  const recent=(b.recent_calls||[]).slice(-8).reverse().map(c=>'<div class="row"><span>'
   +esc(String(c.window_open_et||'').slice(5,16).replace('T',' '))+' · '+esc(c.call||'—')
