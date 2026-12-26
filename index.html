@@ -761,6 +761,9 @@ body.kbReduceMotion #ptr.refreshing img{animation:none}
   <button type="button" class="btn" id="btnShare2" aria-label="Share KnxwledgeBot record card">Share card 🧠</button><button type="button" class="btn" id="btnExport">Export</button><button type="button" class="btn ghost" id="btnClear">Clear</button>
   <button type="button" class="btn" id="btnSettled">Settled window</button>
   <p class="note">Clear only clears this phone's local session notes — graded KnxwledgeBot windows are never rewritten.</p></div></div>
+ <div class="card"><h2 class="serif">🌐 Server record · always online</h2>
+  <div id="kbServerRows"><p class="note">Loading server record…</p></div>
+  <p class="note">Recorded on the server every window at minute 1 — even when this app is closed — and graded on official settlement. Separate from this phone's record above; never merged, never backfilled. Updates automatically.</p></div>
  <div class="card glancehide"><h2 class="serif">Sat-outs &amp; record by state</h2>
   <div id="kdSatOut"><p class="note">Local disclosure loads with the live call.</p></div>
   <div class="plab">Record by call state · local, starting now</div>
@@ -2771,6 +2774,26 @@ function kbUpdateWidget(){
  pv.setAttribute('aria-label','KnxwledgeBot widget preview: '+lr.kbState.label+', '
   +kb.side+' '+kb.conf.toFixed(1)+' percent, flip risk '+kb.flip.toFixed(1)+' percent'
   +(fc?', forecast end '+fmt$(fc.median):'')+', record '+o.right+' right, '+o.wrong+' wrong');}
+function kbRenderServerRecord(){
+ const el=$('kbServerRows');if(!el)return;
+ const sb=((S.liveRecord||{}).server_bots||{}).bots||{};
+ const b=sb.knxwledgebot;
+ if(!b){el.innerHTML='<p class="note">Server record unavailable right now — last good numbers stay on the server; nothing guessed here.</p>';return;}
+ const money=v=>v==null?'—':(v<0?'−$':'$')+Math.abs(v).toFixed(2);
+ const lc=b.last_call||{};
+ const rowsHtml=[['Server record',b.right+'R / '+b.wrong+'W'+(b.pct!=null?' · '+b.pct.toFixed(1)+'%':'')+' · '+b.graded+' graded'],
+  ['Pending / missed',b.pending+' pending · '+b.missed+' missed (disclosed)'],
+  ['$5 book (server, ask known)',money(b.book_5usd)+' paper · n='+b.book_n],
+  ['Streak',b.streak?b.streak+(b.streak_right?' right':' wrong'):'—'],
+  ['Latest server call',lc.side?lc.side+' '+Number(lc.conf).toFixed(1)+'% · '+lc.state+' · target $'+Number(lc.target).toLocaleString():'—'],
+  ['Feed updated',S.liveRecordT?new Date(S.liveRecordT).toLocaleTimeString():'—']]
+  .map(p=>'<div class="row"><span>'+esc(p[0])+'</span><b>'+esc(p[1])+'</b></div>').join('');
+ const recent=(b.recent_calls||[]).slice(-8).reverse().map(c=>'<div class="row"><span>'
+  +esc(String(c.window_open_et||'').slice(5,16).replace('T',' '))+' · '+esc(c.call||'—')
+  +(c.confidence_pct!=null?' '+Number(c.confidence_pct).toFixed(1)+'%':'')+'</span><b>'
+  +esc(c.result)+(c.settled?' · settled '+esc(c.settled):'')+'</b></div>').join('');
+ el.innerHTML=rowsHtml+(recent?'<div class="plab">Recent server windows · newest first</div>'+recent:'');
+}
 function renderRecord(){
  const o=kbOwnRecord();
  const money=v=>v==null||isNaN(v)?'—':(Number(v)<0?'−$':'$')+Math.abs(Number(v)).toFixed(2);
@@ -2825,6 +2848,7 @@ function renderRecord(){
   ['Previous recorded window',prevTxt],
   ['Not recorded',o.notRecorded+' of '+o.settled+' settled windows since creation'],
   ['Paper only','no orders, no real money, no guaranteed calls']]);
+ try{kbRenderServerRecord();}catch(e){}
  try{kbDrawRecordSpark(o);}catch(e){}
  try{kbUpdateWidget();}catch(e){}
 }
