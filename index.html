@@ -562,7 +562,189 @@ body.kbNavy .kbQzLive{color:#e0f2fe}
 body.kbNavy .kbQzAmt{color:#7dd3fc}
 @media(orientation:landscape) and (min-width:700px){#kbQzCard{grid-column:1/-1}}
 @media(forced-colors:active){.kbQzStats>div,#kbQzToggle{border:2px solid ButtonText}}
+
+/* News-context shadow + confidence glow (KnxwledgeBot sky/pink/coral,
+   brain unchanged). Shadow/display only: never moves live %, side,
+   state, or PAPER decision. Glow is a steady shadow, no flashing. */
+#kbNewsPill{width:100%;min-height:44px;margin-top:8px;border:2px solid #7dd3fc;
+ background:linear-gradient(90deg,#f0f9ff,#fff1f2);color:#17324a;border-radius:999px;
+ padding:8px 14px;font:inherit;font-size:14px;font-weight:850;line-height:1.25;
+ text-align:left;cursor:pointer;display:flex;align-items:center;gap:8px;
+ box-shadow:0 6px 16px rgba(2,132,199,.16)}
+#kbNewsPillTxt{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+#kbNewsChev{flex:0 0 auto;font-size:16px}
+#kbNewsPill.watch{border-color:#b45309;background:#fffbeb;color:#713f12}
+#kbNewsPill.high{border-color:#c2410c;background:#fff7ed;color:#7c2d12}
+#kbNewsPill.severe{border-color:#be123c;background:#fff1f2;color:#881337}
+#kbNewsDetail{margin-top:6px;border:2px solid #7dd3fc;background:#f0f9ff;color:#17324a;
+ border-radius:16px;padding:10px 13px;font-size:14px;font-weight:650;line-height:1.45;
+ max-height:38vh;overflow:auto}
+#kbNewsDetail[hidden]{display:none}
+body.kbLargeText #kbNewsPill,body.kbLargeText #kbNewsDetail{font-size:16px}
+body.kbNavy #kbNewsPill{background:rgba(125,211,252,.14);color:#e0f2fe}
+body.kbNavy #kbNewsDetail{background:rgba(125,211,252,.10);color:#e0f2fe}
+.brainwrap{border-radius:50%;
+ box-shadow:0 0 var(--kbGlowPx,16px) var(--kbGlowC,rgba(249,168,201,.45));
+ transition:box-shadow .8s ease}
+#heroCard{box-shadow:0 12px 30px rgba(2,80,120,.14),
+ 0 0 var(--kbGlowPx,16px) var(--kbGlowHeroC,rgba(56,189,248,.30));
+ transition:box-shadow .8s ease}
+@media(prefers-reduced-motion:reduce){.brainwrap,#heroCard{transition:none}}
+body.kbReduceMotion .brainwrap,body.kbReduceMotion #heroCard{transition:none}
+@media(forced-colors:active){#kbNewsPill,#kbNewsDetail{border:2px solid ButtonText}}
+
+/* Themes + gear Settings + floating Menu (owner-approved preview
+   2026-12-25). Display only: brain art, probabilities, record, Quiet
+   Zone, modes and feeds untouched. Default stays sky/pink/coral
+   until the owner picks; Navy reuses the existing kbNavy night
+   theme; Sunset/Mint are light tints so every labeled chart colour
+   (white BTC line with dark outline included) stays readable. */
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+body.kbSheetOpen{overflow:hidden}
+.hrow{padding-right:56px}
+#kbGearBtn{position:absolute;top:calc(12px + env(safe-area-inset-top));
+ right:calc(14px + env(safe-area-inset-right));z-index:6;width:48px;height:48px;
+ min-width:48px;min-height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.75);
+ background:rgba(7,48,77,.55);color:#fff;cursor:pointer;display:flex;
+ align-items:center;justify-content:center;padding:0;
+ box-shadow:0 8px 22px rgba(7,48,77,.35)}
+#kbGearBtn svg{width:26px;height:26px;fill:currentColor}
+#kbMenuBtn{position:fixed;right:calc(16px + env(safe-area-inset-right));
+ bottom:calc(16px + env(safe-area-inset-bottom));z-index:65;min-width:104px;
+ min-height:52px;border-radius:999px;border:2px solid var(--brain);
+ background:#07304d;color:#fff;font:inherit;font-size:16px;font-weight:950;
+ cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;
+ padding:12px 20px;box-shadow:0 16px 40px rgba(7,48,77,.45)}
+#kbMenuBtn svg{width:20px;height:20px;fill:currentColor;flex:0 0 auto}
+#kbSheetScrim{position:fixed;inset:0;z-index:64;background:rgba(7,48,77,.45);
+ backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#kbSheetScrim[hidden],#tabs[hidden],#kbSettingsSheet[hidden]{display:none!important}
+nav#tabs{left:auto;right:calc(16px + env(safe-area-inset-right));
+ bottom:calc(80px + env(safe-area-inset-bottom));width:min(320px,calc(100vw - 32px));
+ max-height:calc(100dvh - 112px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ overflow:auto;flex-direction:column;gap:6px;border-radius:26px;padding:10px;
+ background:rgba(255,255,255,.96);z-index:66}
+nav#tabs button{flex:0 0 auto;display:flex;align-items:center;gap:12px;text-align:left;
+ font-size:17px;font-weight:900;color:var(--ink);padding:12px 16px;min-height:52px;
+ border-radius:18px}
+nav#tabs button .ic{display:inline-block;font-size:20px;line-height:1;width:26px;text-align:center}
+nav#tabs button.on{background:linear-gradient(90deg,var(--skydeep),var(--deeppink));color:#fff;
+ box-shadow:0 8px 20px rgba(2,80,120,.28)}
+nav#tabs button.on::after{content:'✓ current';margin-left:auto;font-size:12px;font-weight:950;
+ letter-spacing:.04em}
+#kbSettingsSheet{position:fixed;z-index:67;left:50%;transform:translateX(-50%);
+ bottom:calc(12px + env(safe-area-inset-bottom));width:min(560px,calc(100vw - 24px));
+ max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ overflow:auto;-webkit-overflow-scrolling:touch;border-radius:28px;padding:18px;
+ background:linear-gradient(180deg,#f0f9ff,#fff1f2);color:var(--ink);
+ border:2px solid rgba(125,211,252,.8);box-shadow:0 24px 60px rgba(7,48,77,.45)}
+.kbSheetHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.kbSheetHead h2{margin:0;font-size:26px}
+#kbSettingsClose{flex:0 0 auto;width:48px;height:48px;min-width:48px;min-height:48px;
+ border-radius:50%;border:2px solid var(--skydeep);background:#fff;color:var(--ink);
+ font:inherit;font-size:22px;font-weight:950;cursor:pointer;padding:0}
+.kbThemeGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}
+.kbThemeBtn{display:flex;align-items:center;gap:10px;text-align:left;min-height:60px;
+ border:2px solid rgba(2,132,199,.35);border-radius:18px;background:#fff;color:var(--ink);
+ font:inherit;font-weight:900;font-size:15px;cursor:pointer;padding:10px 12px}
+.kbThemeBtn small{display:block;font-weight:700;color:var(--mut);font-size:12px;margin-top:2px}
+.kbThemeBtn .kbSw{flex:0 0 auto;width:34px;height:34px;border-radius:50%;
+ border:2px solid rgba(7,48,77,.35)}
+.kbThemeBtn[data-kb-theme="sky"] .kbSw{background:linear-gradient(135deg,#38bdf8,#f9a8c9 60%,#ff8a7a)}
+.kbThemeBtn[data-kb-theme="navy"] .kbSw{background:linear-gradient(135deg,#041c30,#07304d 55%,#f9a8c9)}
+.kbThemeBtn[data-kb-theme="sunset"] .kbSw{background:linear-gradient(135deg,#ea580c,#f59e0b 45%,#ec4899 80%,#ff8a7a)}
+.kbThemeBtn[data-kb-theme="mint"] .kbSw{background:linear-gradient(135deg,#047857,#6ee7b7 55%,#f9a8c9)}
+.kbThemeBtn.on{border-color:var(--deeppink);box-shadow:0 0 0 3px rgba(214,51,108,.25)}
+.kbThemeBtn.on::after{content:'✓';margin-left:auto;font-size:18px;font-weight:950;color:var(--deeppink)}
+#kbSettingsSheet .card{margin:12px 0 0;box-shadow:none}
+@media(orientation:landscape) and (min-width:700px){
+ nav#tabs{right:calc(20px + env(safe-area-inset-right));width:min(340px,44vw)}
+ #kbSettingsSheet{width:min(620px,92vw)}
+ #kbMenuBtn{bottom:calc(14px + env(safe-area-inset-bottom))}}
+@media(max-width:380px){.kbThemeGrid{grid-template-columns:1fr 1fr;gap:8px}
+ .kbThemeBtn{font-size:14px;padding:9px}.kbThemeBtn .kbSw{width:28px;height:28px}}
+@media(forced-colors:active){#kbGearBtn,#kbMenuBtn,nav#tabs,#kbSettingsSheet,
+ .kbThemeBtn,#kbSettingsClose{border:2px solid ButtonText}}
+/* Sunset theme: warm peach/coral/pink, cream cards, same brain. */
+body.kbThemeSunset{--sky:#ffb59e;--skydeep:#c2410c;--coral:#ff7a59;
+ --deeppink:#be185d;--ink:#3f1d2b;--mut:#7c4a3a;color:#3f1d2b;
+ background:linear-gradient(180deg,#ffd9a0 0,#ffb59e 220px,#fff1e6 60%,#fff8f0 100%)}
+body.kbThemeSunset header{background:linear-gradient(120deg,#9a3412 0%,#ea580c 30%,#f59e0b 52%,#ec4899 82%,#ff8a7a 100%)}
+body.kbThemeSunset header::after{background:#ffe8d6}
+body.kbThemeSunset .card,body.kbThemeSunset .kdModeTop,
+body.full.kbThemeSunset .fullgroup-head{background:#fffaf5;border-color:rgba(253,186,116,.8)}
+body.kbThemeSunset .tile{background:#fff1e6;border-color:#fed7aa}
+body.kbThemeSunset .row{border-top-color:#ffe4d6}
+body.kbThemeSunset .seg{background:#431407}
+body.kbThemeSunset .seg button{color:#fed7aa}
+body.kbThemeSunset .seg button.on{background:linear-gradient(90deg,var(--deeppink),var(--coral));color:#fff}
+body.kbThemeSunset .kdseg,body.kbThemeSunset .kbWidgetSeg{background:#ffe4d6}
+body.kbThemeSunset .kdseg button.on,body.kbThemeSunset .kbWidgetSeg button.on{background:#9a3412;color:#fff}
+body.kbThemeSunset canvas.chart,body.kbThemeSunset canvas.kdcandle{background:#fff3e4;border-color:#fed7aa}
+body.kbThemeSunset #kbRecSpark{background:linear-gradient(180deg,#fff3e4,#ffe4e6);border-color:#fed7aa}
+body.kbThemeSunset #fullNav button{background:#fffaf5;color:var(--ink)}
+body.kbThemeSunset #fullNav button.on{background:#9a3412;color:#fff}
+body.kbThemeSunset .tf button{background:#fffaf5;border-color:#fdba74;color:#9a3412}
+body.kbThemeSunset .tf button.on{background:var(--deeppink);border-color:var(--deeppink);color:#fff}
+body.kbThemeSunset .disc{background:rgba(255,237,213,.88);color:#7c2d12}
+body.kbThemeSunset .winpill{background:#fffaf5}
+body.kbThemeSunset .kdchip{background:#fff1e6;border-color:#fdba74}
+body.kbThemeSunset .kbstate{background:#fff7ed;border-color:#fdba74}
+body.kbThemeSunset .kbQzStats>div{background:linear-gradient(135deg,rgba(255,237,213,.9),rgba(249,168,201,.3));border-color:#fdba74}
+body.kbThemeSunset #kbNewsPill{background:linear-gradient(90deg,#fff7ed,#fff1f2);border-color:#fb923c;color:#3f1d2b}
+body.kbThemeSunset #kbNewsDetail{background:#fff7ed;border-color:#fb923c;color:#3f1d2b}
+body.kbThemeSunset .dots{background:linear-gradient(90deg,rgba(255,181,158,.35),rgba(249,168,201,.3))}
+body.kbThemeSunset .meter{background:#ffe4d6}
+body.kbThemeSunset .cps .cp i{border-color:#fdba74}
+body.kbThemeSunset #kbWidgetPreview{background:linear-gradient(145deg,#ea580c,#f59e0b 42%,#ec4899 82%,#ff8a7a)}
+body.kbThemeSunset #kbSettingsSheet{background:linear-gradient(180deg,#fff1e6,#fff1f2);border-color:#fdba74}
+body.kbThemeSunset #kbMenuBtn{background:#7c2d12}
+/* Mint theme: mint/teal with the same pink/coral brain accents. */
+body.kbThemeMint{--sky:#6ee7b7;--skydeep:#047857;--coral:#ff8a7a;
+ --deeppink:#be185d;--ink:#12332b;--mut:#3f6b5c;color:#12332b;
+ background:linear-gradient(180deg,#99f6e4 0,#a7f3d0 220px,#ecfdf5 60%,#f0fdf9 100%)}
+body.kbThemeMint header{background:linear-gradient(120deg,#047857 0%,#10b981 32%,#6ee7b7 55%,#f9a8c9 85%,#ff8a7a 115%)}
+body.kbThemeMint header::after{background:#d1fae5}
+body.kbThemeMint .card,body.kbThemeMint .kdModeTop,
+body.full.kbThemeMint .fullgroup-head{background:#fbfffc;border-color:rgba(110,231,183,.8)}
+body.kbThemeMint .tile{background:#ecfdf5;border-color:#a7f3d0}
+body.kbThemeMint .row{border-top-color:#d1fae5}
+body.kbThemeMint .seg{background:#064e3b}
+body.kbThemeMint .seg button{color:#a7f3d0}
+body.kbThemeMint .seg button.on{background:linear-gradient(90deg,var(--deeppink),var(--coral));color:#fff}
+body.kbThemeMint .kdseg,body.kbThemeMint .kbWidgetSeg{background:#d1fae5}
+body.kbThemeMint .kdseg button.on,body.kbThemeMint .kbWidgetSeg button.on{background:#065f46;color:#fff}
+body.kbThemeMint canvas.chart,body.kbThemeMint canvas.kdcandle{background:#eafff3;border-color:#a7f3d0}
+body.kbThemeMint #kbRecSpark{background:linear-gradient(180deg,#eafff3,#fff1f2);border-color:#a7f3d0}
+body.kbThemeMint #fullNav button{background:#fbfffc;color:var(--ink)}
+body.kbThemeMint #fullNav button.on{background:#065f46;color:#fff}
+body.kbThemeMint .tf button{background:#fbfffc;border-color:#6ee7b7;color:#047857}
+body.kbThemeMint .tf button.on{background:var(--deeppink);border-color:var(--deeppink);color:#fff}
+body.kbThemeMint .disc{background:rgba(209,250,229,.88);color:#065f46}
+body.kbThemeMint .winpill{background:#fbfffc}
+body.kbThemeMint .kdchip{background:#ecfdf5;border-color:#6ee7b7}
+body.kbThemeMint .kbstate{background:#f0fdf9;border-color:#6ee7b7}
+body.kbThemeMint .kbQzStats>div{background:linear-gradient(135deg,rgba(209,250,229,.9),rgba(249,168,201,.28));border-color:#6ee7b7}
+body.kbThemeMint #kbNewsPill{background:linear-gradient(90deg,#ecfdf5,#fff1f2);border-color:#34d399;color:#12332b}
+body.kbThemeMint #kbNewsDetail{background:#ecfdf5;border-color:#34d399;color:#12332b}
+body.kbThemeMint .dots{background:linear-gradient(90deg,rgba(110,231,183,.35),rgba(249,168,201,.3))}
+body.kbThemeMint .meter{background:#d1fae5}
+body.kbThemeMint .cps .cp i{border-color:#6ee7b7}
+body.kbThemeMint #kbWidgetPreview{background:linear-gradient(145deg,#047857,#10b981 42%,#f9a8c9 82%,#ff8a7a)}
+body.kbThemeMint #kbSettingsSheet{background:linear-gradient(180deg,#ecfdf5,#fff1f2);border-color:#6ee7b7}
+body.kbThemeMint #kbMenuBtn{background:#065f46}
+/* Navy theme: new chrome in the existing night palette. */
+body.kbNavy nav#tabs{background:rgba(7,48,77,.97);border-color:rgba(125,211,252,.45)}
+body.kbNavy nav#tabs button{color:#e0f2fe}
+body.kbNavy nav#tabs button.on{background:linear-gradient(90deg,#0e4a73,var(--deeppink));color:#fff}
+body.kbNavy #kbSettingsSheet{background:linear-gradient(180deg,#07304d,#0a3555);
+ color:#e0f2fe;border-color:rgba(125,211,252,.45)}
+body.kbNavy .kbThemeBtn{background:rgba(255,255,255,.07);color:#e0f2fe;border-color:rgba(125,211,252,.4)}
+body.kbNavy .kbThemeBtn small{color:#bae6fd}
+body.kbNavy #kbSettingsClose{background:#0a3555;color:#fff;border-color:#7dd3fc}
+body.kbNavy #kbSettingsSheet .card{background:#0a3555}
 </style></head><body>
+<script>(function(){try{var t=localStorage.getItem('kbTheme');if(t!=='sky'&&t!=='navy'&&t!=='sunset'&&t!=='mint')t=localStorage.getItem('kbNavy')==='1'?'navy':'sky';document.body.dataset.theme=t;if(t==='navy')document.body.classList.add('kbNavy');if(t==='sunset')document.body.classList.add('kbThemeSunset');if(t==='mint')document.body.classList.add('kbThemeMint');}catch(e){}})();</script>
 <a class="skipLink" href="#main">Skip to KnxwledgeBot call</a>
 <div class="sr" id="kbAnnouncer" role="status" aria-live="polite" aria-atomic="true"></div>
 <div id="kbToast" role="status" aria-live="polite"></div>
@@ -579,6 +761,7 @@ body.kbNavy .kbQzAmt{color:#7dd3fc}
   <div><h1 class="serif">KnxwledgeBot</h1><div class="tag">It thinks so you don't guess. Knxwledge is power 🧠</div></div></div>
  <div class="disc">Paper only.</div><br>
  <span class="mood glancehide" id="moodTxt">Brain mood: thinking…</span>
+<button type="button" id="kbGearBtn" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="kbSettingsSheet"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
 </header>
 <div class="livebar">
  <span class="pill" role="status" aria-label="Feed status"><span class="dot wait" id="liveDot"></span><span id="liveTxt">WAITING</span></span>
@@ -641,6 +824,10 @@ body.kbNavy .kbQzAmt{color:#7dd3fc}
     <button type="button" id="rugDismiss" aria-label="Hide rug risk alert for this window">Hide</button>
    </div>
    <div id="rugDetail" hidden></div>
+  </div>
+  <div id="kbNews" role="region" aria-label="News context shadow">
+   <button type="button" id="kbNewsPill" aria-expanded="false" aria-controls="kbNewsDetail" aria-label="News context shadow: collecting"><span aria-hidden="true">📰</span><span id="kbNewsPillTxt">News context (shadow) — collecting…</span><span id="kbNewsChev" aria-hidden="true">▾</span></button>
+   <div id="kbNewsDetail" hidden></div>
   </div>
   <div class="kdchips glancehide"><span class="kdchip" id="kdRsi" role="img" aria-label="RSI reading: waiting">RSI — reading, not a signal</span>
   <span class="kdchip" id="kdMtfMini">1m — · 5m — · 15m —</span></div>
@@ -766,6 +953,7 @@ body.kbNavy .kbQzAmt{color:#7dd3fc}
  <div class="card glancehide" id="kdCard"><div class="eyebrow">KNXWLEDGE DESK</div>
   <h2 class="serif">State, pressure &amp; patience.</h2>
   <div class="plab">Rug-pull check · 10 factors</div><div id="kdRugRows"><p class="note">Loads with the live call.</p></div>
+  <div class="plab">News context · shadow only, not applied</div><div id="kbNewsDeskRows"><p class="note">Collecting news context — unavailable feeds score 0, never guessed.</p></div>
   <div class="plab">Regime · decay · disagreement · session</div>
   <div class="kdmeter" id="kdDisagreeMeter" role="img" aria-label="Disagreement meter: waiting"><i style="width:0%"></i></div>
   <div id="kdZeroRows"><p class="note">Loads with the live call.</p></div>
@@ -870,7 +1058,7 @@ body.kbNavy .kbQzAmt{color:#7dd3fc}
   <div class="condonly"><div class="plab">One thing to watch</div><p class="narr" id="oneThingMore">Waiting for the live feed.</p></div>
   <div class="condonly glanceextras"><div id="moreGlanceRows"><div class="row"><span>Disagreement</span><b>signals load with the live call</b></div></div></div>
   <div class="fullonly"><div class="plab">Desk detail</div><div id="deskFull"></div></div>
-  <p class="denshint condonly">Condensed glance: desk headline, One Thing, disagreement count and mode. Switch to Full for desk detail, every signal and settings.</p></div>
+  <p class="denshint condonly">Condensed glance: desk headline, One Thing, disagreement count and mode. Switch to Full for desk detail and every signal. Themes and settings live behind the gear at the top-right.</p></div>
  <div class="card" id="kbWidgetCard"><div class="eyebrow">WIDGET PREVIEW · LIVE</div>
   <h2 class="serif">Home-screen brain.</h2>
   <div class="kbWidgetSeg" role="group" aria-label="Widget preview size">
@@ -888,17 +1076,35 @@ body.kbNavy .kbQzAmt{color:#7dd3fc}
  <div class="card glancehide"><h2 class="serif">Disagreement</h2>
   <div class="condonly" id="disagreeMini"><p class="note">Signals load with the live call.</p></div>
   <div class="fullonly" id="disagree"><p class="note">Signals load with the live call.</p></div></div>
- <div class="card glancehide"><h2 class="serif">Settings</h2>
+ <div class="card glancehide"><h2 class="serif">Learn the brain.</h2>
+  <div id="kbNewsLearnRows"></div>
+  <p class="note"><b>📰 News context (shadow)</b> — macro releases, options expiry, weekly close, sentiment extremes, ETF context, and liquidations, scored as risk only (macro/expiry/weekly 35 · sentiment 20 · ETF 15, unavailable so 0 · liquidations 30). Shadow means it shows the confidence downgrade it <i>would</i> apply — Watch ≥30: −2 pts, High ≥45: −5, Severe ≥65: −9, toward 50% with a 50.5% floor — but it does <b>not</b> move the live %, side, state, forecast, or PAPER TRADE decision while evidence collects. It is symmetric and can never pick or flip a direction. Unavailable feeds score 0 and say so. The shadow is logged with each recorded window so live-vs-shadow Brier can judge it honestly later.</p>
+  <p class="note"><b>🧠 Brain glow</b> — the glow around the brain and call card grows with confidence and changes colour by state: green when LOCKED, amber while Observing or under high rug risk, pink at severe rug risk, grey when the feed is stale, sky/pink otherwise. It is a steady shadow — no flashing — and respects reduced-motion settings. Display only; the exact % stays in charge.</p>
+  <p class="note"><b>📌 Sticky bar forecast</b> — the sticky call bar shows the forecast end price and how far it sits from the target, updating live. Waiting or stale feeds are labeled, never guessed.</p></div>
+ <div class="card fullonly"><h2 class="serif">Signals</h2><div id="signalsFull"><p class="note">Signals load with the live call.</p></div></div>
+</section>
+</main>
+<footer>KnxwledgeBot · Paper only · frozen v1.4.1 base + chart layer · No guaranteed calls, losses included.</footer>
+<div id="kbSheetScrim" hidden></div>
+<div id="kbSettingsSheet" role="dialog" aria-modal="true" aria-labelledby="kbSettingsTitle" hidden>
+ <div class="kbSheetHead"><h2 class="serif" id="kbSettingsTitle">Settings</h2><button type="button" id="kbSettingsClose" aria-label="Close settings">×</button></div>
+ <div class="plab">Theme · saved on this phone</div>
+  <div class="kbThemeGrid" role="radiogroup" aria-label="Theme">
+   <button type="button" class="kbThemeBtn" data-kb-theme="sky" role="radio" aria-checked="true"><span class="kbSw" aria-hidden="true"></span><span>Default sky/pink<small>Original brain look</small></span></button>
+   <button type="button" class="kbThemeBtn" data-kb-theme="navy" role="radio" aria-checked="false"><span class="kbSw" aria-hidden="true"></span><span>Navy<small>Dark night theme</small></span></button>
+   <button type="button" class="kbThemeBtn" data-kb-theme="sunset" role="radio" aria-checked="false"><span class="kbSw" aria-hidden="true"></span><span>Sunset<small>Peach, coral, pink</small></span></button>
+   <button type="button" class="kbThemeBtn" data-kb-theme="mint" role="radio" aria-checked="false"><span class="kbSw" aria-hidden="true"></span><span>Mint<small>Mint, teal, pink</small></span></button>
+  </div>
+  <p class="note">Same brain, same call, same record in every theme — only the colours change. Chart colours stay labeled, and the white BTC price line keeps its dark outline.</p>
+ <div class="card" id="kbSettingsCard">
   <div class="row"><span>Haptic taps + LOCKED buzz</span><b><button type="button" class="btn" id="btnHaptic" aria-pressed="false" aria-label="Toggle haptic taps and LOCKED buzz">Off</button></b></div>
-  <p class="note">Off by default. When on, tab taps give a short vibration and entering 🔒 LOCKED buzzes once per window, where the phone supports it.</p>
-  <div class="row"><span>Dark navy theme</span><b><button type="button" class="btn" id="btnNavy" aria-pressed="false" aria-label="Toggle dark navy theme">Off</button></b></div>
-  <p class="note">Same brain, same pink/coral — navy background for night. Saved on this phone.</p>
+  <p class="note">Off by default. When on, Menu taps give a short vibration and entering 🔒 LOCKED buzzes once per window, where the phone supports it.</p>
   <div class="row"><span>Local alerts (LOCKED / flip / reversal / rug risk)</span><b><button type="button" class="btn" id="btnAlerts" aria-pressed="false" aria-label="Toggle local alerts">Off</button></b></div>
   <p class="note" id="alertNote">Off by default. On = this phone alerts once per window for 🔒 LOCKED, a flip vs the signaled side, a confirmed reversal advisory, high/severe rug risk, or a stale feed. Honest limit: local alerts only fire while the app is open — there is no push server behind KnxwledgeBot yet, so a closed phone gets nothing and nothing is promised.</p>
   <div class="plab">Accessibility</div>
   <div class="row"><span>Reduce motion</span><b><button type="button" class="btn" id="btnMotion" aria-pressed="false" aria-label="Toggle reduce motion">Off</button></b></div>
   <div class="row"><span>Larger text</span><b><button type="button" class="btn" id="btnText" aria-pressed="false" aria-label="Toggle larger text">Off</button></b></div>
-  <p class="note">Saved on this phone. Keyboard: Tab moves through controls, arrow keys move across bottom tabs. Gauges expose their exact values to screen readers.</p>
+  <p class="note">Saved on this phone. Keyboard: Tab moves through controls, arrow keys move across Menu items and theme choices. Gauges expose their exact values to screen readers.</p>
   <div class="plab">Offline queue · this phone only</div>
   <div id="kbQueueRows"><p class="note">Queue loads…</p></div>
   <button type="button" class="btn" id="btnQueueFlush" aria-label="Run queued offline actions">Run queued actions</button>
@@ -910,16 +1116,14 @@ body.kbNavy .kbQzAmt{color:#7dd3fc}
   <button type="button" class="btn" id="btnErrDownload" aria-label="Download error log">Download log</button>
   <button type="button" class="btn ghost" id="btnErrClear" aria-label="Clear error log">Clear log</button>
   <p class="note">App errors are kept locally (latest 20, message + time only) so a glitch is visible instead of silent. Copy/download is manual — nothing is uploaded automatically.</p></div>
- <div class="card fullonly"><h2 class="serif">Signals</h2><div id="signalsFull"><p class="note">Signals load with the live call.</p></div></div>
-</section>
-</main>
-<footer>KnxwledgeBot · Paper only · frozen v1.4.1 base + chart layer · No guaranteed calls, losses included.</footer>
-<nav id="tabs" aria-label="KnxwledgeBot tabs">
- <button type="button" data-tab="call" aria-label="Call tab" class="on" aria-current="page"><span class="ic">◆</span>Call</button>
- <button type="button" data-tab="chart" aria-label="Chart tab"><span class="ic">∿</span>Chart</button>
- <button type="button" data-tab="record" aria-label="Record tab"><span class="ic">▤</span>Record</button>
- <button type="button" data-tab="more" aria-label="More tab"><span class="ic">•••</span>More</button>
+</div>
+<nav id="tabs" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+ <button type="button" data-tab="call" aria-label="Call tab" class="on" aria-current="page"><span class="ic" aria-hidden="true">◆</span>Call</button>
+ <button type="button" data-tab="chart" aria-label="Chart tab"><span class="ic" aria-hidden="true">∿</span>Chart</button>
+ <button type="button" data-tab="record" aria-label="Record tab"><span class="ic" aria-hidden="true">▤</span>Record</button>
+ <button type="button" data-tab="more" aria-label="More tab"><span class="ic" aria-hidden="true">•••</span>More</button>
 </nav>
+<button type="button" id="kbMenuBtn" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="tabs"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18v2.4H3zM3 10.8h18v2.4H3zM3 15.6h18V18H3z"/></svg>Menu</button>
 <script>
 'use strict';
 const PIN={model_version:'1.4.1',pinned_effective_s:1.0194,
@@ -1813,7 +2017,7 @@ function kbRenderForecast(o){
   return{askC:ask>0?ask*100:null,fairC:fairPct,maxC,evC};};
  const upCard=card(kb.up,market.yes_bid,market.yes_ask);
  const downCard=card(kb.down,market.no_bid,market.no_ask);
- S.lastForecast={median,lo50,hi50,lo80,hi80,spread,div,marketUp,
+ S.lastForecast={median,lo50,hi50,lo80,hi80,spread,div,marketUp,target:market.target,
   upCard,downCard,side:kb.side,conf:kb.conf};
  const signed$=v=>(v>=0?'+':'−')+fmt$(Math.abs(v));
  $('kbFcLive').textContent=stale?'● DELAYED':'● LIVE';
@@ -1921,17 +2125,80 @@ function kbMoodFor(kb,kbState,rug,stale){
   kbDownload('knxwledgebot-errors.json',JSON.stringify(kbErrLoad(),null,2),'application/json');
  const ex=$('btnErrClear');if(ex)ex.onclick=()=>{kbStore.set(KB_ERR_KEY,[]);kbErrRender();kbToast('Error log cleared.');};
  const sg=$('btnShareGauges');if(sg)sg.onclick=()=>kbShareText(false);
- /* Dark navy theme + widget preview size, saved on this phone. */
- let kbNavy=false;try{kbNavy=localStorage.getItem('kbNavy')==='1';}catch(e){}
- const paintNavy=()=>{document.body.classList.toggle('kbNavy',kbNavy);
-  const b=$('btnNavy');if(b){b.textContent=kbNavy?'On':'Off';
-   b.setAttribute('aria-pressed',String(kbNavy));}
+ /* Themes (Default sky/pink, Navy, Sunset, Mint) + gear Settings
+    sheet + floating Menu sheet. Display only, saved on this phone.
+    The old dark-navy toggle is now the Navy theme: a saved kbNavy=1
+    with no kbTheme yet opens in Navy, and picking a theme keeps
+    kbNavy in sync. Default stays sky/pink until the owner picks. */
+ const KB_THEMES={sky:{label:'Default sky/pink',meta:'#87ceeb'},
+  navy:{label:'Navy',meta:'#07304d'},sunset:{label:'Sunset',meta:'#ffb59e'},
+  mint:{label:'Mint',meta:'#a7f3d0'}};
+ let kbTheme='sky';
+ try{const savedTheme=localStorage.getItem('kbTheme');
+  if(savedTheme&&KB_THEMES[savedTheme])kbTheme=savedTheme;
+  else if(localStorage.getItem('kbNavy')==='1')kbTheme='navy';}catch(e){}
+ const paintTheme=()=>{document.body.dataset.theme=kbTheme;
+  document.body.classList.toggle('kbNavy',kbTheme==='navy');
+  document.body.classList.toggle('kbThemeSunset',kbTheme==='sunset');
+  document.body.classList.toggle('kbThemeMint',kbTheme==='mint');
+  document.querySelectorAll('[data-kb-theme]').forEach(b=>{
+   const on=b.dataset.kbTheme===kbTheme;
+   b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));});
   const meta=document.querySelector('meta[name="theme-color"]');
-  if(meta)meta.setAttribute('content',kbNavy?'#07304d':'#87ceeb');};
- paintNavy();
- const bn=$('btnNavy');if(bn)bn.onclick=()=>{kbNavy=!kbNavy;
-  try{localStorage.setItem('kbNavy',kbNavy?'1':'0');}catch(e){}
-  paintNavy();kbToast('Dark navy '+(kbNavy?'on — same brain, night mode':'off')+'.');};
+  if(meta)meta.setAttribute('content',KB_THEMES[kbTheme].meta);};
+ paintTheme();
+ const setTheme=(name,announce)=>{if(!KB_THEMES[name])return;kbTheme=name;
+  try{localStorage.setItem('kbTheme',name);
+   localStorage.setItem('kbNavy',name==='navy'?'1':'0');}catch(e){}
+  paintTheme();
+  if(announce)kbToast('Theme: '+KB_THEMES[name].label+' — saved on this phone. Same brain, same call.');};
+ const themeBtns=[...document.querySelectorAll('[data-kb-theme]')];
+ themeBtns.forEach((b,i)=>{b.onclick=()=>{setTheme(b.dataset.kbTheme,true);kbTap();};
+  b.addEventListener('keydown',e=>{
+   if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'&&e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
+   e.preventDefault();
+   const dir=(e.key==='ArrowRight'||e.key==='ArrowDown')?1:-1;
+   const n=themeBtns[(i+dir+themeBtns.length)%themeBtns.length];
+   n.focus();setTheme(n.dataset.kbTheme,true);});});
+ /* Sheets: one open at a time; scrim/Esc/selection closes; focus is
+    trapped inside and returned to the gear/Menu button on close. */
+ const kbScrim=$('kbSheetScrim');
+ let kbOpenSheet=null;
+ const kbFocusables=sheet=>[...sheet.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')]
+  .filter(el=>!el.disabled&&el.getClientRects&&el.getClientRects().length);
+ const kbCloseSheet=(returnFocus=true)=>{if(!kbOpenSheet)return;
+  const{sheet,btn}=kbOpenSheet;kbOpenSheet=null;
+  sheet.hidden=true;if(kbScrim)kbScrim.hidden=true;
+  btn.setAttribute('aria-expanded','false');
+  document.body.classList.remove('kbSheetOpen');
+  if(returnFocus&&btn.focus)btn.focus({preventScroll:true});};
+ const kbOpenSheetFn=(sheet,btn,focusEl)=>{if(!sheet||!btn)return;
+  if(kbOpenSheet&&kbOpenSheet.sheet===sheet){kbCloseSheet();return;}
+  kbCloseSheet(false);kbOpenSheet={sheet,btn};
+  sheet.hidden=false;if(kbScrim)kbScrim.hidden=false;
+  btn.setAttribute('aria-expanded','true');
+  document.body.classList.add('kbSheetOpen');
+  const target=focusEl||kbFocusables(sheet)[0];
+  if(target&&target.focus)target.focus({preventScroll:true});};
+ const kbGear=$('kbGearBtn'),kbMenu=$('kbMenuBtn'),
+       kbSettingsSheet=$('kbSettingsSheet'),kbTabsSheet=$('tabs');
+ if(kbGear)kbGear.onclick=()=>{kbTap();
+  kbOpenSheetFn(kbSettingsSheet,kbGear,$('kbSettingsClose'));};
+ if(kbMenu)kbMenu.onclick=()=>{kbTap();
+  kbOpenSheetFn(kbTabsSheet,kbMenu,
+   kbTabsSheet?kbTabsSheet.querySelector('button.on'):null);};
+ const kbSettingsClose=$('kbSettingsClose');
+ if(kbSettingsClose)kbSettingsClose.onclick=()=>kbCloseSheet();
+ if(kbScrim)kbScrim.onclick=()=>kbCloseSheet();
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&kbOpenSheet){e.preventDefault();kbCloseSheet();return;}
+  if(e.key!=='Tab'||!kbOpenSheet)return;
+  const items=kbFocusables(kbOpenSheet.sheet);if(!items.length)return;
+  const first=items[0],last=items[items.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
+ document.querySelectorAll('#tabs button').forEach(b=>
+  b.addEventListener('click',()=>{if(kbOpenSheet&&kbOpenSheet.sheet===kbTabsSheet)kbCloseSheet();}));
  let kbWidgetSize='medium';
  try{kbWidgetSize=localStorage.getItem('kbWidgetSize')==='small'?'small':'medium';}catch(e){}
  const paintWidget=()=>{const pv=$('kbWidgetPreview');
@@ -1963,13 +2230,13 @@ function kbMoodFor(kb,kbState,rug,stale){
  addEventListener('online',()=>{kbQueueRender();
   if(kbQueueLoad().length)kbToast('Back online — queued actions are ready in Settings → Offline queue.');});
  addEventListener('offline',()=>{kbQueueRender();kbToast('📴 Offline — showing last good data. Share/export taps will queue on this phone.');});
- /* Arrow-key travel across bottom tabs. */
+ /* Arrow-key travel across Menu items (Enter/Space picks). */
  const tabs=[...document.querySelectorAll('#tabs button')];
  tabs.forEach((b,i)=>b.addEventListener('keydown',e=>{
   if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
   e.preventDefault();
   const n=tabs[(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];
-  n.focus();n.click();}));
+  n.focus();}));
  kbQueueRender();kbErrRender();
 })();
 
@@ -2448,6 +2715,178 @@ function kbRenderRug(rug,kb,ticker){
    +'High ≥45 (−5pp), Severe ≥65 (−9pp), all force NOT LOCKED. '
    +'Spoof-like and macro are labeled patterns/context, never proof or direction.']]));}
 
+/* ===== News-context SHADOW + confidence glow (KnxwledgeBot only) =====
+   Ported from The Orb's news shadow, in KnxwledgeBot sky/pink/coral
+   style, brain unchanged. Risk downgrade only, never direction: the
+   score takes NO side input, so it cannot favor UP or DOWN by
+   construction. Shadow = the downgrade is shown and logged for
+   evidence, NOT applied to the live %, side, state, forecast, or
+   PAPER TRADE decision. Symmetric toward 50%, floor 50.5%:
+   Watch >=30 -2, High >=45 -5, Severe >=65 -9. Unavailable feed =
+   0 points, labeled unavailable, never guessed. Kept in its own
+   kbNews state so the rug layer's macro feed/timing is untouched. */
+const kbNews={macro:null,fng:null,liq:null,fetchedAt:0,busy:false,expanded:false};
+async function kbPollNews(){if(kbNews.busy)return;kbNews.busy=true;
+ const jobs=[
+  jget('https://nfs.faireconomy.media/ff_calendar_thisweek.json').then(d=>{
+   const now=Date.now();
+   kbNews.macro=(Array.isArray(d)?d:[]).filter(e=>e&&e.country==='USD'&&(e.impact==='High'||e.impact==='Medium'))
+    .map(e=>({title:String(e.title||'USD event'),impact:e.impact,t:new Date(e.date).getTime()}))
+    .filter(e=>isFinite(e.t)&&e.t>now-3600000&&e.t<now+86400000).sort((a,b)=>a.t-b.t);
+  }).catch(()=>{if(!kbNews.macro)kbNews.macro=null}),
+  jget('https://api.alternative.me/fng/?limit=2').then(d=>{
+   const rows=(d&&d.data)||[];const v=parseFloat(rows[0]&&rows[0].value);
+   if(isFinite(v))kbNews.fng={value:v,label:String(rows[0].value_classification||''),
+    prev:rows[1]?parseFloat(rows[1].value):null};
+  }).catch(()=>{}),
+  jget('https://www.okx.com/api/v5/public/liquidation-orders?instType=SWAP&instFamily=BTC-USDT&state=filled&limit=100').then(d=>{
+   const details=((d.data||[{}])[0]||{}).details||[];const nowS=Date.now()/1000;let tot=0,long=0,short=0,newest=0,n=0;
+   for(const x of details){const ts=parseFloat(x.ts)/1000,sz=parseFloat(x.sz),px=parseFloat(x.bkPx);
+    if(!isFinite(ts)||!isFinite(sz)||!isFinite(px))continue;
+    const usd=sz*0.01*px;if(ts>newest)newest=ts;
+    if(ts>=nowS-3600){tot+=usd;n++;if(x.posSide==='long')long+=usd;else if(x.posSide==='short')short+=usd}}
+   if(newest)kbNews.liq={total:tot,imbalance:tot?Math.abs(long-short)/tot:null,n,
+    stale:(nowS-newest)>600};
+  }).catch(()=>{})];
+ await Promise.allSettled(jobs);kbNews.fetchedAt=Date.now();kbNews.busy=false;
+ try{render();}catch(e){}}
+function kbMinsToWeeklyClose(now){
+ /* Sunday 7:00 PM America/New_York weekly close (scheduled context). */
+ try{const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',
+   weekday:'short',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date(now));
+  const get=k=>(parts.find(x=>x.type===k)||{}).value;
+  const day=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(get('weekday'));
+  let mins=(+get('hour')%24)*60+(+get('minute'));
+  let until=(0-day+7)%7*1440+(19*60-mins);if(until<=-60)until+=7*1440;
+  return until}catch(e){return null}}
+function kbNewsShadowCalc(now,conf,news){
+ const parts=[];let avail=0;
+ /* 1) macro calendar + options expiry + weekly close (max 35) */
+ let macroPts=0;const macroBits=[];
+ if(news.macro){avail++;
+  const ev=news.macro.find(e=>e.t>now-1800000);
+  if(ev){const dm=(ev.t-now)/60000,hi=ev.impact==='High';
+   macroPts+=dm<=15?(hi?20:10):dm<=60?(hi?14:7):dm<=180?(hi?7:3):0;
+   macroBits.push(ev.impact+' USD: '+ev.title+' '+(dm<0?Math.round(-dm)+'m ago':'in '+Math.round(dm)+'m')
+    +' ('+localTime(ev.t)+' your time)')}
+  else macroBits.push('no High/Medium USD release in the next 24h')}
+ else macroBits.push('macro calendar unavailable — not guessed');
+ const dUtc=new Date(now),minsUtc=dUtc.getUTCHours()*60+dUtc.getUTCMinutes();
+ let toExpiry=480-minsUtc;if(toExpiry<-30)toExpiry+=1440;
+ const expPts=(toExpiry<=30&&toExpiry>=-15)?10:toExpiry<=60?6:toExpiry<=120?3:0;
+ macroPts+=expPts;
+ macroBits.push('options expiry '+localTime(now+toExpiry*60000)+' your time '+(toExpiry<0?Math.round(-toExpiry)+'m ago':'in '+Math.round(toExpiry)+'m'));
+ const wk=kbMinsToWeeklyClose(now);
+ const wkPts=wk==null?0:(wk>=-60&&wk<=60)?5:wk<=180?3:wk<=360?1:0;
+ macroPts+=wkPts;
+ if(wk!=null)macroBits.push('weekly close '+new Date(now+wk*60000).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit',hour12:true})+' your time '+(wk<0?Math.round(-wk)+'m ago':'in '+(wk>=120?(wk/60).toFixed(1)+'h':Math.round(wk)+'m')));
+ parts.push(['Macro / expiry / weekly',Math.min(35,macroPts),35,macroBits.join(' · ')]);
+ /* 2) sentiment extremes, symmetric (max 20) */
+ let sentPts=0,sentDetail='sentiment feed unavailable — not guessed';
+ if(news.fng&&isFinite(news.fng.value)){avail++;const v=news.fng.value;
+  sentPts=(v<=10||v>=90)?20:(v<=20||v>=80)?14:(v<=30||v>=70)?7:0;
+  const chg=isFinite(news.fng.prev)?v-news.fng.prev:null;
+  if(chg!=null&&Math.abs(chg)>=15)sentPts=Math.min(20,sentPts+4);
+  sentDetail='Fear & Greed '+v+(news.fng.label?' ('+news.fng.label+')':'')
+   +(chg!=null?' · '+(chg>=0?'+':'')+chg+' vs yesterday':'')
+   +(sentPts?' · extreme sentiment = fragile tape, either direction':' · not extreme')}
+ parts.push(['Sentiment',sentPts,20,sentDetail]);
+ /* 3) ETF flows: no free live feed connected — honest 0 (max 15) */
+ parts.push(['ETF flows',0,15,'unavailable — no free live ETF flow feed connected; scored 0, never guessed']);
+ /* 4) liquidations, magnitude only, symmetric (max 30) */
+ let liqPts=0,liqDetail='liquidations unavailable — not guessed';
+ if(news.liq&&!news.liq.stale){avail++;const t=news.liq.total;
+  liqPts=t>=5e6?18:t>=2e6?13:t>=1e6?9:t>=250000?5:t>=100000?2:0;
+  const imb=news.liq.imbalance;
+  if(imb!=null)liqPts+=imb>=.7?8:imb>=.5?5:imb>=.3?2:0;
+  liqPts=Math.min(30,liqPts);
+  liqDetail='OKX 1h liquidations $'+Math.round(t).toLocaleString()+' ('+news.liq.n+' orders)'
+   +(imb!=null?' · one-sidedness '+Math.round(imb*100)+'%':'')
+   +' · cascade risk either direction · one venue only'}
+ else if(news.liq&&news.liq.stale)liqDetail='liquidations stale — scored 0, not guessed';
+ parts.push(['Liquidations',liqPts,30,liqDetail]);
+ const score=Math.round(clamp(parts.reduce((a,p)=>a+p[1],0),0,100));
+ const level=score>=65?'Severe':score>=45?'High':score>=30?'Watch':'Low';
+ const downgrade=score>=65?9:score>=45?5:score>=30?2:0;
+ const shadowConf=Math.max(50.5,conf-downgrade);
+ return{score,level,downgrade,shadowConf,parts,avail};
+}
+function kbRenderNews(kb){
+ const pill=$('kbNewsPill');if(!pill)return;
+ if(!pill.dataset.wired){pill.dataset.wired='1';
+  pill.onclick=()=>{kbNews.expanded=!kbNews.expanded;
+   pill.setAttribute('aria-expanded',String(kbNews.expanded));
+   const d=$('kbNewsDetail');if(d)d.hidden=!kbNews.expanded;
+   const ch=$('kbNewsChev');if(ch)ch.textContent=kbNews.expanded?'▴':'▾';};}
+ const txt=$('kbNewsPillTxt'),detail=$('kbNewsDetail'),chev=$('kbNewsChev');
+ if(!kb){
+  pill.className='';pill.setAttribute('aria-expanded',String(kbNews.expanded));
+  if(txt)txt.textContent='News context (shadow) — collecting…';
+  pill.setAttribute('aria-label','News context shadow: collecting. Shadow only, not applied to the live call, never picks a direction.');
+  if(detail){detail.hidden=!kbNews.expanded;
+   detail.textContent='Collecting news context. Shadow only: when it lands it shows the downgrade it would apply, without moving the live %, side, state, or PAPER TRADE decision. Unavailable feeds score 0.';}
+  if(chev)chev.textContent=kbNews.expanded?'▴':'▾';
+  return;}
+ const ns=kbNewsShadowCalc(Date.now(),kb.conf,kbNews);
+ if(typeof S!=='undefined')S.lastNewsShadow=ns;
+ pill.className=ns.level.toLowerCase()==='low'?'':ns.level.toLowerCase();
+ pill.setAttribute('aria-expanded',String(kbNews.expanded));
+ const label='📰 News context (shadow): '+ns.level+' '+ns.score+'/100 · would −'
+  +ns.downgrade+' pts → '+ns.shadowConf.toFixed(1)+'% · not applied';
+ if(txt&&txt.textContent!==label)txt.textContent=label;
+ pill.setAttribute('aria-label','News context shadow '+ns.level+', '+ns.score
+  +' out of 100. Would downgrade confidence by '+ns.downgrade+' points to '
+  +ns.shadowConf.toFixed(1)+' percent. Shadow only, not applied to the live call, never picks a direction. '
+  +(kbNews.expanded?'Tap to hide details.':'Tap for details.'));
+ if(chev)chev.textContent=kbNews.expanded?'▴':'▾';
+ if(detail){detail.hidden=!kbNews.expanded;
+  detail.innerHTML=ns.parts.map(p=>'<div><b>'+kbEsc(p[0])+' '+Math.round(p[1])+'/'+p[2]
+   +'</b> — '+kbEsc(p[3])+'</div>').join('')
+   +'<div style="margin-top:6px">Shadow only: live '+kb.conf.toFixed(1)+'% '+kbEsc(kb.side)
+   +' unchanged. News can only downgrade confidence toward 50% in this test — it never chooses UP or DOWN, never flips the side, and unavailable feeds score 0. Feeds live: '
+   +ns.avail+'/3 (macro, sentiment, liquidations) · ETF unavailable'
+   +(kbNews.fetchedAt?' · checked '+localTime(kbNews.fetchedAt,true)+' '+localTz():' · not checked yet')
+   +'.</div>';}
+ const desk=$('kbNewsDeskRows');
+ if(desk&&typeof rows==='function')rows(desk,
+  [['📰 News context (shadow)',ns.level+' · '+ns.score+'/100 · would −'+ns.downgrade
+    +' pts → '+ns.shadowConf.toFixed(1)+'% (not applied)']]
+  .concat(ns.parts.map(p=>[p[0]+' · '+Math.round(p[1])+'/'+p[2],p[3]]))
+  .concat([['Feeds',ns.avail+'/3 live (macro, sentiment, liquidations) · ETF unavailable · score 0 when unavailable, never guessed'],
+   ['How to read','Watch ≥30 (−2 pts), High ≥45 (−5), Severe ≥65 (−9) toward 50%, floor 50.5%. Symmetric risk only — never picks/flips direction, never moves live %/state/PAPER decision while evidence collects.']]));
+ const learn=$('kbNewsLearnRows');
+ if(learn&&typeof rows==='function')rows(learn,
+  [['📰 News shadow now',ns.level+' · '+ns.score+'/100 · would −'+ns.downgrade
+    +' pts → '+ns.shadowConf.toFixed(1)+'% · not applied'],
+   ['Shadow feeds',ns.avail+'/3 live (macro, sentiment, liquidations) · ETF unavailable']]);
+}
+/* Confidence-scaled glow state: brain + hero steady shadow. Intensity
+   scales with confidence; colour by state. No flashing/animation;
+   reduced-motion removes the transition in CSS. Brain art unchanged. */
+function kbRenderGlow(kb,kbState,rug,stale,observing){
+ const root=document.documentElement;if(!root||!root.style)return;
+ let px=10,brain='rgba(148,163,184,.45)',hero='rgba(148,163,184,.28)',state='waiting';
+ if(kb&&isFinite(kb.conf)){
+  const t=clamp((kb.conf-50)/50,0,1),a=(0.30+0.45*t).toFixed(2);
+  px=Math.round(10+38*t);
+  if(stale){state='stale';brain='rgba(100,116,139,.55)';hero='rgba(100,116,139,.32)';px=10;}
+  else if(rug&&rug.level==='severe'){state='rug-severe';
+   brain='rgba(225,29,72,'+a+')';hero='rgba(225,29,72,'+(0.20+0.35*t).toFixed(2)+')';}
+  else if(rug&&rug.level==='high'){state='rug-high';
+   brain='rgba(245,158,11,'+a+')';hero='rgba(249,168,201,'+(0.22+0.35*t).toFixed(2)+')';}
+  else if(kbState&&kbState.key&&kbState.key.startsWith('locked')){state='locked';
+   brain='rgba(5,150,105,'+a+')';hero='rgba(5,150,105,'+(0.20+0.35*t).toFixed(2)+')';}
+  else if(observing){state='observing';
+   brain='rgba(245,158,11,'+a+')';hero='rgba(245,158,11,'+(0.20+0.32*t).toFixed(2)+')';}
+  else{state='normal';
+   brain='rgba(249,168,201,'+a+')';hero='rgba(56,189,248,'+(0.20+0.35*t).toFixed(2)+')';}}
+ root.style.setProperty('--kbGlowPx',px+'px');
+ root.style.setProperty('--kbGlowC',brain);
+ root.style.setProperty('--kbGlowHeroC',hero);
+ const bw=$('brainWrap');if(bw)bw.dataset.glowState=state;
+ const hc=$('heroCard');if(hc)hc.dataset.glowState=state;
+}
+
 /* ===== ZERO 5 layer (KnxwledgeBot only, outside frozen parity) =====
    Owner-approved 2026-12-25, all five:
    1) Regime filter (chop/trend): Kaufman efficiency ratio on 30x1m closes
@@ -2890,10 +3329,11 @@ function kbDrawRecordSpark(o){
  o.entries.forEach((g,i)=>{if(g.right)r++;pts.push(100*r/(i+1));});
  c.strokeStyle='rgba(2,132,199,.35)';c.lineWidth=2;c.setLineDash([8,6]);
  c.beginPath();c.moveTo(28,H/2);c.lineTo(W-28,H/2);c.stroke();c.setLineDash([]);
- c.font='800 20px sans-serif';c.fillStyle='#47657d';c.textAlign='left';
+ const kbDark=document.body.classList.contains('kbNavy');
+ c.font='800 20px sans-serif';c.fillStyle=kbDark?'#bae6fd':'#47657d';c.textAlign='left';
  c.fillText('50%',28,24);
  if(pts.length<2){
-  c.font='700 24px sans-serif';c.fillStyle='#47657d';c.textAlign='center';
+  c.font='700 24px sans-serif';c.fillStyle=kbDark?'#bae6fd':'#47657d';c.textAlign='center';
   c.fillText(pts.length?'1 recorded window — collecting':'Collecting — no recorded windows yet',W/2,H/2+8);
   cv.setAttribute('aria-label','Record sparkline: collecting, '+pts.length+' recorded graded window(s)');
   if(txt)txt.textContent='Collecting — sparkline starts after 2 recorded graded windows. Gaps are never invented.';
@@ -2910,7 +3350,7 @@ function kbDrawRecordSpark(o){
   c.fillStyle=g.right?'#059669':'#e11d48';c.fill();
   c.strokeStyle='#ffffff';c.lineWidth=2;c.stroke();});
  const last=pts[pts.length-1];
- c.font='900 24px sans-serif';c.fillStyle='#17324a';c.textAlign='right';
+ c.font='900 24px sans-serif';c.fillStyle=kbDark?'#e0f2fe':'#17324a';c.textAlign='right';
  c.fillText(last.toFixed(1)+'%',W-28,28);
  cv.setAttribute('aria-label','Record sparkline: cumulative win percent over '
   +pts.length+' recorded graded windows, now '+last.toFixed(1)+' percent, '
@@ -2920,25 +3360,31 @@ function kbDrawRecordSpark(o){
 function kbUpdateSticky(o){
  const bar=$('kbStickyCall');if(!bar)return;
  if(!o){bar.className='stale';$('kbStickySide').textContent='⏳ WAIT · KnxwledgeBot';
-  $('kbStickyMeta').textContent='Waiting for the live feed — nothing guessed';
+  $('kbStickyMeta').textContent='Waiting for the live feed · end — waiting · nothing guessed';
   $('kbStickyPct').textContent='—';
   bar.setAttribute('aria-label','Live call summary: waiting for feed');return;}
  const{kb,kbState,mins,leftTxt,stale}=o,fc=S.lastForecast,qz=o.kbQz;
  const observing=!!(qz&&qz.observing);
+ const fcTxt=fc&&isFinite(fc.median)?' · end $'+Math.round(fc.median).toLocaleString()
+  +(fc.target!=null&&isFinite(fc.target)?' ('+(fc.median>=fc.target?'+':'−')
+   +'$'+Math.round(Math.abs(fc.median-fc.target)).toLocaleString()+' vs tgt)':'')
+  :' · end — waiting';
  bar.className=(kbState.key.startsWith('locked')?'locked ':'')
   +(observing?'observing ':'')+(stale?'stale':'');
  $('kbStickySide').textContent=observing?'👀 OBSERVING · KnxwledgeBot'
   :kbState.label+' · '+kb.side;
  $('kbStickyMeta').textContent=observing
-  ?'hovering '+kbQzMoney(qz.dist)+' from target · inside $'+qz.amt+' zone · '
-   +leftTxt+' left · LIVE'
+  ?'hovering '+kbQzMoney(qz.dist)+' from target · $'+qz.amt+' zone · '
+   +leftTxt+' left'+fcTxt+(stale?' · DELAYED':' · LIVE')
   :leftTxt+' left · flip '+kb.flip.toFixed(1)+'%'
-   +(fc?' · forecast '+fmt$(fc.median):'')+(stale?' · DELAYED':' · LIVE');
+   +fcTxt+(stale?' · DELAYED':' · LIVE');
  $('kbStickyPct').textContent=kb.conf.toFixed(1)+'%';
  bar.setAttribute('aria-label','Live call summary: '
   +(observing?'Observing, quiet zone sit-out, lean ':'')+kbState.label+', '+kb.side+' '
   +kb.conf.toFixed(1)+' percent, flip risk '+kb.flip.toFixed(1)+' percent, '
-  +mins.toFixed(1)+' minutes left'+(fc?', forecast end '+fmt$(fc.median):'')
+  +mins.toFixed(1)+' minutes left'+(fc&&isFinite(fc.median)?', forecast end '+fmt$(fc.median)
+   +(fc.target!=null?', '+(fc.median>=fc.target?'above':'below')+' target by '
+    +fmt$(Math.abs(fc.median-fc.target)):''):', forecast end waiting')
   +(stale?', delayed feed':', live'));}
 function kbUpdateWidget(){
  const pv=$('kbWidgetPreview');if(!pv)return;
@@ -3050,6 +3496,11 @@ function renderRecord(){
   ['Mean confidence vs win rate',(o.meanConf!=null?o.meanConf.toFixed(1)+'% stated':'collecting')+' vs '+(o.winPct!=null?o.winPct.toFixed(1)+'% won':'—')],
   ['Evidence',o.n+' graded windows since Dec 25, 2026'+(o.importedN?' (incl. '+o.importedN+' Space-imported)':'')],
   ['Not recorded',o.notRecorded+' settled windows · disclosed, excluded'],
+  ['📰 News shadow evidence',(()=>{const sg=o.entries.filter(g=>g.shadowConf!=null&&g.conf!=null);
+    if(!sg.length)return 'collecting — shadow logged from now on';
+    const br=f=>sg.reduce((a,g)=>a+Math.pow(f(g)/100-(g.right?1:0),2),0)/sg.length;
+    return sg.length+' graded · Brier live '+br(g=>g.conf).toFixed(3)
+     +' vs shadow '+br(g=>g.shadowConf).toFixed(3)+' (lower better, shadow not applied)'})()],
   ['KnxwledgeBot','calibration is its own now — earned window by window']]);
  rows($('ledgerHonestyRows'),[
   ['Own record since creation',o.right+'R / '+o.wrong+'W · '+pct+' · losses included'],
@@ -3136,11 +3587,12 @@ function lineChart(cv,series,target){
  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
  const all=series.flatMap(s=>s.data).filter(v=>v!=null&&isFinite(v));
  if(target!=null)all.push(target);
- if(all.length<2){ctx.fillStyle='#47657d';ctx.font='28px sans-serif';ctx.fillText('Collecting live samples…',24,60);return;}
+ const kbDark=document.body.classList.contains('kbNavy');
+  if(all.length<2){ctx.fillStyle=kbDark?'#bae6fd':'#47657d';ctx.font='28px sans-serif';ctx.fillText('Collecting live samples…',24,60);return;}
  let lo=Math.min(...all),hi=Math.max(...all);if(hi===lo){hi+=1;lo-=1;}
  const pad=(hi-lo)*0.08;hi+=pad;lo-=pad;
  const X=(i,n)=>20+i*(W-40)/Math.max(n-1,1),Y=v=>H-20-(v-lo)/(hi-lo)*(H-40);
- ctx.strokeStyle='#e0f2fe';for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(0,H*i/4);ctx.lineTo(W,H*i/4);ctx.stroke();}
+ ctx.strokeStyle=kbDark?'rgba(186,230,253,.28)':'#e0f2fe';for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(0,H*i/4);ctx.lineTo(W,H*i/4);ctx.stroke();}
  if(target!=null){ctx.strokeStyle='#f59e0b';ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(0,Y(target));ctx.lineTo(W,Y(target));ctx.stroke();ctx.setLineDash([]);}
  series.forEach(s=>{const path=()=>{ctx.beginPath();let started=false;
    s.data.forEach((v,i)=>{if(v==null||!isFinite(v))return;const x=X(i,s.data.length),y=Y(v);
@@ -3153,7 +3605,7 @@ function lineChart(cv,series,target){
   ctx.font='700 24px sans-serif';
   if(series[0].outline){ctx.strokeStyle=series[0].outline;ctx.lineWidth=5;ctx.lineJoin='round';
    ctx.strokeText(txt,24,34);ctx.fillStyle='#ffffff';}
-  else ctx.fillStyle='#17324a';
+  else ctx.fillStyle=kbDark?'#e0f2fe':'#17324a';
   ctx.fillText(txt,24,34);}}
 function renderCharts(market){
  const tf=S.tf||'1m';kbSampleSpot();
@@ -3166,18 +3618,19 @@ function renderCharts(market){
  const closes=candles.map(c=>c.close);
  const vwap=[];let pv=0,vv=0;
  candles.forEach(c=>{pv+=c.close*(c.volume||0);vv+=(c.volume||0);vwap.push(vv?pv/vv:null);});
- lineChart($('chPrice'),[
+ const kbDark=document.body.classList.contains('kbNavy');
+  lineChart($('chPrice'),[
   {data:closes,color:'#ffffff',outline:'#17324a',w:4},{data:emaSeries(closes,9),color:'#f9a8c9'},
-  {data:emaSeries(closes,21),color:'#d6336c'},{data:emaSeries(closes,50),color:'#f59e0b'},
-  {data:emaSeries(closes,200),color:'#059669'},{data:vwap,color:'#ff8a7a'}],market?market.target:null);
+  {data:emaSeries(closes,21),color:kbDark?'#f472b6':'#d6336c'},{data:emaSeries(closes,50),color:'#f59e0b'},
+  {data:emaSeries(closes,200),color:kbDark?'#34d399':'#059669'},{data:vwap,color:'#ff8a7a'}],market?market.target:null);
  const rsi=[];for(let i=0;i<closes.length;i++){if(i<14){rsi.push(null);continue;}
   let g=0,l=0;for(let j=i-13;j<=i;j++){const d=closes[j]-closes[j-1];if(d>0)g+=d;else l-=d;}
   rsi.push(l===0?100:100-100/(1+g/l));}
- lineChart($('chRsi'),[{data:rsi,color:'#d6336c'}],null);
+ lineChart($('chRsi'),[{data:rsi,color:kbDark?'#f472b6':'#d6336c'}],null);
  const e12=emaSeries(closes,12),e26=emaSeries(closes,26);
  const macd=closes.map((_,i)=>e12[i]-e26[i]);
- lineChart($('chMacd'),[{data:macd,color:'#17324a'},{data:emaSeries(macd,9),color:'#f59e0b'}],0);
- lineChart($('chVol'),[{data:candles.map(c=>c.volume||0),color:'#0284c7'}],null);
+ lineChart($('chMacd'),[{data:macd,color:kbDark?'#7dd3fc':'#17324a'},{data:emaSeries(macd,9),color:'#f59e0b'}],0);
+ lineChart($('chVol'),[{data:candles.map(c=>c.volume||0),color:kbDark?'#38bdf8':'#0284c7'}],null);
 }
 
 /* --- display-only UI chrome: mood, ring, EEG, offline, share --- */
@@ -3200,10 +3653,11 @@ function setRing(minsLeft){const ring=$('brainRing');if(!ring)return;
 function drawEeg(conf,flip){const cv=$('eeg');if(!cv)return;const c=cv.getContext('2d');
  const W=cv.width,H=cv.height;c.clearRect(0,0,W,H);
  const amp=6+((flip==null?50:flip)/100)*(H/2-8),ph=Date.now()/180;
- c.strokeStyle='#d6336c';c.lineWidth=3;c.beginPath();
+ const kbDark=document.body.classList.contains('kbNavy');
+ c.strokeStyle=kbDark?'#f472b6':'#d6336c';c.lineWidth=3;c.beginPath();
  for(let x=0;x<=W;x+=4){const y=H/2+Math.sin(x/26+ph)*amp*Math.sin(x/140+ph/2);
   x===0?c.moveTo(x,y):c.lineTo(x,y);}c.stroke();
- c.strokeStyle='rgba(2,132,199,.5)';c.lineWidth=2;c.beginPath();
+ c.strokeStyle=kbDark?'rgba(125,211,252,.85)':'rgba(2,132,199,.5)';c.lineWidth=2;c.beginPath();
  for(let x=0;x<=W;x+=4){const y=H/2+Math.cos(x/34+ph)*amp*.55;
   x===0?c.moveTo(x,y):c.lineTo(x,y);}c.stroke();
  cv.setAttribute('aria-label','Brainwave: confidence '+(conf==null?'waiting':conf.toFixed(1)+'%')+', flip strain '+(flip==null?'waiting':flip.toFixed(1)+'%'));}
@@ -3402,7 +3856,8 @@ function kbDrawCandles(market){
  const cv=$('kdCandles');if(!cv)return;
  const c=kbLiveCandles(S.candles1m||[],60).slice(-30),x=cv.getContext('2d'),W=cv.width,H=cv.height;
  x.clearRect(0,0,W,H);
- if(c.length<3){x.fillStyle='#47657d';x.font='28px sans-serif';
+ const kbDark=document.body.classList.contains('kbNavy');
+ if(c.length<3){x.fillStyle=kbDark?'#bae6fd':'#47657d';x.font='28px sans-serif';
   x.fillText('Collecting 1m candles…',24,60);return;}
  const target=market?market.target:null;
  let lo=Math.min(...c.map(k=>k.low)),hi=Math.max(...c.map(k=>k.high));
@@ -3413,7 +3868,7 @@ function kbDrawCandles(market){
  const bw=(W-40)/c.length,Y=v=>10+(hi-v)/(hi-lo)*(priceH-20);
  if(target!=null){x.strokeStyle='#f59e0b';x.lineWidth=3;x.setLineDash([10,7]);
   x.beginPath();x.moveTo(0,Y(target));x.lineTo(W,Y(target));x.stroke();x.setLineDash([]);
-  x.fillStyle='#92400e';x.font='700 22px sans-serif';
+  x.fillStyle=kbDark?'#fde68a':'#92400e';x.font='700 22px sans-serif';
   x.fillText('target '+fmt$(target),24,Math.max(26,Y(target)-8));}
  c.forEach((k,i)=>{const cx=20+bw*i+bw/2,up=k.close>=k.open;
   x.strokeStyle=up?'#059669':'#e11d48';x.fillStyle=up?'#059669':'#e11d48';x.lineWidth=3;
@@ -3466,7 +3921,7 @@ function kbKdGradePrev(prev){
   const b=kbKdStateBucket(prev.stateKey);
   kbKdLocal.byState[b]=kbKdLocal.byState[b]||{r:0,w:0};
   if(right)kbKdLocal.byState[b].r++;else kbKdLocal.byState[b].w++;
-  kbKdLocal.graded[prev.ticker]={side:callSide,state:b,outcome,right,conf:prev.firstConf!=null?prev.firstConf:(prev.conf!=null?prev.conf:null),askC:prev.firstAskC!=null?prev.firstAskC:null,closeMs:prev.closeMs||null,t:Date.now()};renderRecord();}
+  kbKdLocal.graded[prev.ticker]={side:callSide,state:b,outcome,right,conf:prev.firstConf!=null?prev.firstConf:(prev.conf!=null?prev.conf:null),askC:prev.firstAskC!=null?prev.firstAskC:null,shadowConf:prev.firstShadowConf!=null?prev.firstShadowConf:null,shadowScore:prev.firstShadowScore!=null?prev.firstShadowScore:null,shadowLevel:prev.firstShadowLevel||null,shadowDowngrade:prev.firstShadowDowngrade!=null?prev.firstShadowDowngrade:null,shadowAvail:prev.firstShadowAvail!=null?prev.firstShadowAvail:null,closeMs:prev.closeMs||null,t:Date.now()};renderRecord();}
  kbKdSave(kbKdLocal);}
 function kbDesk(o){
  const{m,kb,kbState,market,mins,effSpot,dist,stale,ctx,flow,r,askC,rug,zero,ranked}=o;
@@ -3600,6 +4055,9 @@ function kbDesk(o){
   ['Wide spread over 6¢',spreadC>6,spreadC.toFixed(1)+'¢'],
   ['🧶 Rug risk watch+',!!rug&&rug.level!=='low',
    rug?rug.level+' '+rug.score+'/100 · −'+rug.penalty+'pp':'unavailable'],
+  ['📰 News context (shadow) watch+',!!S.lastNewsShadow&&S.lastNewsShadow.score>=30,
+   S.lastNewsShadow?S.lastNewsShadow.level+' '+S.lastNewsShadow.score+'/100 · would −'
+    +S.lastNewsShadow.downgrade+' pts, not applied':'collecting — unavailable scores 0'],
   ['🧭 Regime chop/volatile',!!zero&&zero.regime.lockBlock,
    zero?zero.regime.kind+' · efficiency '+(zero.regime.er!=null?zero.regime.er.toFixed(2):'—'):'unavailable'],
   ['⚖️ Disagreement high+',!!zero&&zero.disagree.lockBlock,
@@ -3702,6 +4160,16 @@ function kbDesk(o){
   firstSide:keepFirst?(keepFirst.firstSide||keepFirst.side):side,
   firstConf:keepFirst?(keepFirst.firstConf!=null?keepFirst.firstConf:keepFirst.conf):kb.conf,
   firstAskC:keepFirst?(keepFirst.firstAskC!=null?keepFirst.firstAskC:null):askC,
+  firstShadowConf:keepFirst?(keepFirst.firstShadowConf!=null?keepFirst.firstShadowConf:null)
+   :(S.lastNewsShadow?+S.lastNewsShadow.shadowConf.toFixed(1):null),
+  firstShadowScore:keepFirst?(keepFirst.firstShadowScore!=null?keepFirst.firstShadowScore:null)
+   :(S.lastNewsShadow?S.lastNewsShadow.score:null),
+  firstShadowLevel:keepFirst?(keepFirst.firstShadowLevel||null)
+   :(S.lastNewsShadow?S.lastNewsShadow.level:null),
+  firstShadowDowngrade:keepFirst?(keepFirst.firstShadowDowngrade!=null?keepFirst.firstShadowDowngrade:null)
+   :(S.lastNewsShadow?S.lastNewsShadow.downgrade:null),
+  firstShadowAvail:keepFirst?(keepFirst.firstShadowAvail!=null?keepFirst.firstShadowAvail:null)
+   :(S.lastNewsShadow?S.lastNewsShadow.avail:null),
   firstAt:keepFirst?(keepFirst.firstAt||now):now};
  kbKdLocal.prev=S.kdPrev;
  if(!S.kdPrevSavedAt||now-S.kdPrevSavedAt>10000){S.kdPrevSavedAt=now;kbKdSave(kbKdLocal);}
@@ -3744,7 +4212,7 @@ function render(){
   $('winTxt').textContent='waiting · '+missing;
   $('narr').textContent='Waiting for the live feed. Still missing: '+missing+'. No call is shown until both land — dashes mean “not in yet,” never a guess.'
    +(Object.keys(S.feedErr).length?' '+Object.values(S.feedErr).join('; ')+'.':'')+' Retrying automatically.';
-  setMood(('onLine' in navigator)&&!navigator.onLine?'sleepy':'thinking',(('onLine' in navigator)&&!navigator.onLine?'sleepy — offline, waiting to reconnect':'thinking… waiting for feed'));setRing(null);drawEeg(null,null);try{kbQzIdle();if(S.lastResult)S.lastResult.kbQz=kbQzNow;kbUpdateSticky(null);kbUpdateWidget();}catch(e){}return;}
+  setMood(('onLine' in navigator)&&!navigator.onLine?'sleepy':'thinking',(('onLine' in navigator)&&!navigator.onLine?'sleepy — offline, waiting to reconnect':'thinking… waiting for feed'));setRing(null);drawEeg(null,null);try{kbQzIdle();if(S.lastResult)S.lastResult.kbQz=kbQzNow;kbUpdateSticky(null);kbUpdateWidget();}catch(e){}try{kbRenderNews(null);kbRenderGlow(null,null,null,true,false);}catch(e){}return;}
  const m=S.mkt,close=new Date(m.close_time),open=new Date(m.open_time);
  const mins=Math.max(0,(close-now)/60000);
  const market={minutes_left:mins,target:parseFloat(m.floor_strike),
@@ -3813,6 +4281,7 @@ function render(){
  $('kbState').setAttribute('aria-label','Call state '+kbDispState.label+'. '+kbDispState.why);
  try{kbLockedHaptic(m.ticker,kbState);}catch(e){}
  kbRenderRug(rug,kb,m.ticker);
+ try{kbRenderNews(kb);S.lastResult.newsShadow=S.lastNewsShadow||null;}catch(e){}
  const rankedNoTrade=kbRankedNoTrade({kb,kbState,rug,zero,askC,maxC,jobs,stale,mins,dist,
   alignedZ:kbAlignedZ,
   spreadC:Math.abs(((side==='UP'?market.yes_ask-market.yes_bid:market.no_ask-market.no_bid))*100),
@@ -3860,6 +4329,7 @@ function render(){
  try{kbRenderGauges({kb,r,flow,effSpot,market,mins,dist,ctx,stale,rug});}catch(e){kbErrAdd('gauges',e.message);}
  try{kbRenderForecast({kb,market,mins,effSpot,ctx,stale,jobs});}catch(e){kbErrAdd('forecast',e.message);}
  {const mood=kbMoodFor(kb,kbState,rug,stale);setMood(mood[0],mood[1]);
+  try{kbRenderGlow(kb,kbState,rug,stale,kbQzState.observing);}catch(e){}
   kbAnnounce(kbDispState.label+', '+side+' '+kb.conf.toFixed(1)+' percent, flip risk '+kb.flip.toFixed(1)+' percent.');}
  const hr=session.hour_up_rate!=null?(session.hour_up_rate*100).toFixed(1):null;
  $('sessV').textContent=hr!=null?hr+'% up this hour':'—';
@@ -4085,7 +4555,7 @@ $('btnShare').onclick=shareCard;$('btnShare2').onclick=shareCard;
    $('alertNote').textContent='Alerts on, but notifications are not granted on this phone — vibration only, while the app is open. No push server; a closed phone gets nothing.';
   paint();kbTap();};})();
 /* live loops: market self-schedules 2.5s + backoff inside pollMarket */
-pollMarket();pollSpot();pollCandles();pollTape();pollExtras();pollRecord();pollMacro();
+pollMarket();pollSpot();pollCandles();pollTape();pollExtras();pollRecord();pollMacro();kbPollNews();
 const kbVis=f=>()=>{if(!document.hidden)f();};
 setInterval(kbVis(pollSpot),3000);setInterval(kbVis(pollTape),5000);
 setInterval(kbVis(pollCandles),15000);setInterval(kbVis(pollExtras),15000);
@@ -4099,7 +4569,8 @@ window.__kbFastRender=function(){if(document.hidden)return;
  if(!kbFastTimer)kbFastTimer=setTimeout(()=>{kbFastTimer=null;
   if(document.hidden)return;kbFastLast=Date.now();try{render();}catch(e){}},wait);};
 setInterval(kbVis(pollMacro),1800000);
-window.__kbRefresh=function(){mktFails=0;pollMarket(true);pollSpot();pollTape();pollCandles();pollExtras();pollRecord();render();};
+setInterval(kbVis(kbPollNews),300000); /* news shadow: 5m while visible */
+window.__kbRefresh=function(){mktFails=0;pollMarket(true);pollSpot();pollTape();pollCandles();pollExtras();pollRecord();kbPollNews();render();};
 
 /* Live ticker labels + 1s chart redraw (display only): every chart
    panel gets a price/clock ticker, redraws ~1s while the
@@ -4336,8 +4807,8 @@ var LEGENDS={
  chRsi:[
   ['#d6336c','line','Pink = RSI','Pink line = RSI, a 0-100 speedometer for how fast price has been moving — above 70 is stretched hot, below 30 stretched cold, 50 is the middle']],
  chMacd:[
-  ['#17324a','line','Navy = MACD','Navy line = MACD, the momentum line — above the amber dashed zero line momentum leans up, below leans down'],
-  ['#f59e0b','line','Amber = signal','Amber line = the signal line, a smoothed average of MACD — navy crossing over amber means momentum is turning up'],
+  ['#0284c7','line','Blue = MACD','Blue line = MACD, the momentum line — above the amber dashed zero line momentum leans up, below leans down'],
+  ['#f59e0b','line','Amber = signal','Amber line = the signal line, a smoothed average of MACD — blue crossing over amber means momentum is turning up'],
   ['#f59e0b','dash','Amber dashed = zero','Amber dashed line = zero, the momentum middle']],
  chVol:[
   ['#0284c7','line','Blue = volume','Blue line = trading volume — higher means more BTC changing hands, so moves count for more']],
@@ -4459,7 +4930,8 @@ moreTab.appendChild(makeGroup('evidence','evidence-more','›','Evidence / raw a
  'Live desk detail, disagreement, every signal','RAW AUDIT',
  [cardOf('desk'),cardOf('disagree'),cardOf('signalsFull')]));
 var settings=cardOf('btnHaptic');
-if(settings)moreTab.appendChild(settings);
+/* Settings card now lives in the gear sheet — never move it back. */
+if(settings&&!settings.closest('#kbSettingsSheet'))moreTab.appendChild(settings);
 Object.keys(state).forEach(apply);
 /* Jump chips: 1 Call / 2 Risk / 3 Charts / 4 Record / Evidence */
 var seg=document.querySelector('.seg');
