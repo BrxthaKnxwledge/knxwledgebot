@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'knxwledgebot-rebuild-v50';
+const CACHE = 'knxwledgebot-rebuild-v52';
 const SHELL = ['./', 'index.html', 'brain.png', 'manifest.webmanifest'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -14,7 +14,7 @@ self.addEventListener('fetch', e => {
   // Anti-stale #6: live feeds network-only, NEVER cached — cross-origin,
   // market/record hosts+paths, and anything outside the shell list.
   if (url.origin !== location.origin) return;
-  if (/workers\.dev|coinbase\.com|kraken\.com|kalshi/.test(url.hostname) ||
+  if (/workers\.dev|coinbase\.com|kraken\.com|kalshi|okx\.com|deribit\.com|mempool\.space|llama\.fi|yahoo\.com|alternative\.me|faireconomy\.media|binance\.us|gemini\.com|bitstamp\.net|crypto\.com/.test(url.hostname) ||
       /\/(markets|orderbook|trades|record|ticker|candles)/.test(url.pathname)) return;
   if (!SHELL.some(u => url.pathname.endsWith(u.replace('./','/')) || url.pathname.endsWith('/'))) return;
   e.respondWith(
