@@ -800,7 +800,7 @@ body.kbNavy #kbSettingsSheet .card{background:#0a3555}
   <span id="kbStickyPct">—</span>
   <button type="button" id="kbStickyTop" aria-label="Scroll to top of Call">Top</button>
  </div>
- <div class="glancehide" id="recStrip" role="status" aria-label="KnxwledgeBot record since creation"><span id="recStripTxt">🧠 Record since Dec 25, 2026 · collecting</span><button type="button" id="btnShare" aria-label="Share KnxwledgeBot record card">Share 🧠</button></div>
+ <div class="glancehide" id="recStrip" role="status" aria-label="KnxwledgeBot server settlement record, canonical"><span id="recStripTxt">🌐 Server record · loading…</span><button type="button" id="btnShare" aria-label="Share KnxwledgeBot record card">Share 🧠</button></div>
  <div class="card" id="heroCard">
   <div class="eyebrow" id="eyebrow">QUICK CALL · — LEFT · AUTO</div>
   <div class="heroCall serif" id="heroCall">Signaled —.</div>
@@ -947,7 +947,7 @@ body.kbNavy #kbSettingsSheet .card{background:#0a3555}
   </div>
   <div class="tile sessionTile glancehide"><div class="k">SESSION BASE RATE · HISTORICAL, LABELED</div><div class="v" id="sessV">—</div><div class="s" id="sessS">hourly up-rate loads with the live call</div></div>
   <div class="glancehide" id="evRows"></div><div class="plab glancehide">Chart read</div><div class="glancehide" id="chartReadRows" role="img" aria-label="Chart read breakdown"></div><p class="note glancehide">Weights (max pp): EMA 9/21/200 trend 2.5 · RSI 1.25 · MACD 1.25 · VWAP 1.75 · flow imbalance 2.0 · candle structure 1.25 · spot-vs-target distance 2.0 base. Distance is scaled by volatility + time left and weighs more late in the window; chart trend weighs more early. Total adjustment capped ±12pp, renormalized UP+DOWN=100%.</p>
-  <p class="note glancehide" id="sleepNote">This phone may sleep. A window that was not on screen is counted not recorded in KnxwledgeBot's own record — apart from the disclosed Space-imported windows in Record, history is never invented.</p>
+  <p class="note glancehide" id="sleepNote">This phone may sleep — the canonical server record keeps recording and grading on official settlement even with the app closed. A window not on screen is only missing from the secondary local/imported archive in Record; history is never invented.</p>
   <p class="note glancehide" id="missNote"></p>
  </div>
  <div class="card glancehide" id="kdCard"><div class="eyebrow">KNXWLEDGE DESK</div>
@@ -1003,35 +1003,37 @@ body.kbNavy #kbSettingsSheet .card{background:#0a3555}
  </div>
 </section>
 <section class="tab" id="tab-record" aria-label="Record">
- <div class="card"><h2 class="serif">Record</h2><div id="recHead" class="big">—</div>
-  <p class="note glancehide" id="recSub">KnxwledgeBot own record · started Dec 25, 2026 (creation day)</p><div class="plab glancehide">Neuron streak · last graded synapses</div><div class="dots" id="recDots" role="img" aria-label="Recent graded results"></div>
+ <div class="card"><h2 class="serif">🌐 Record · server settlement</h2><div id="recHead" class="big">Loading server record…</div>
+  <p class="note" id="recSub">Canonical record — recorded on the server every window at minute 1, even when this app is closed, and graded on official Kalshi settlement. Loading…</p><div class="plab glancehide">Neuron streak · last graded server windows</div><div class="dots" id="recDots" role="img" aria-label="Recent graded server results"></div>
   <p class="note" id="recStreak"></p>
-  <div class="plab">Record sparkline · cumulative win %</div>
-  <canvas id="kbRecSpark" width="700" height="172" role="img" aria-label="Record sparkline: collecting"></canvas>
-  <p class="note" id="kbSpaceImportNote">Space import disclosure loads with the record.</p>
-  <p class="note" id="kbRecSparkTxt">Collecting — sparkline starts after 2 recorded graded windows. Gaps are never invented.</p>
-  <p class="note glancehide">This is KnxwledgeBot's own record, restarted from its creation on Dec 25, 2026. Windows whose exact KnxwledgeBot call was not recorded are disclosed as not recorded — apart from the disclosed KnxwledgeBot Space import above, nothing is borrowed from another bot.</p>
-  <div class="condonly glanceextras"><div id="recMini"></div></div>
-  <p class="denshint condonly">Condensed glance: record, streak, dots, $5 book and previous window. Switch to Full for book detail, Brier and export.</p>
-  <div class="fullonly">
-  <button type="button" class="btn" id="btnShare2" aria-label="Share KnxwledgeBot record card">Share card 🧠</button><button type="button" class="btn" id="btnExport">Export</button><button type="button" class="btn ghost" id="btnClear">Clear</button>
-  <button type="button" class="btn" id="btnSettled">Settled window</button>
-  <p class="note">Clear only clears this phone's local session notes — graded KnxwledgeBot windows are never rewritten.</p></div></div>
- <div class="card"><h2 class="serif">🌐 Server record · always online</h2>
+  <div class="plab">Server sparkline · cumulative win % (feed windows)</div>
+  <canvas id="kbRecSpark" width="700" height="172" role="img" aria-label="Server record sparkline: loading"></canvas>
+  <p class="note" id="kbRecSparkTxt">Loading server windows…</p>
   <div id="kbServerRows"><p class="note">Loading server record…</p></div>
-  <p class="note">Recorded on the server every window at minute 1 — even when this app is closed — and graded on official settlement. Separate from this phone's record above; never merged, never backfilled. Updates automatically.</p></div>
- <div class="card glancehide"><h2 class="serif">Sat-outs &amp; record by state</h2>
+  <p class="note">This server settlement record is the headline record everywhere in this app. The local + Space-imported archive below is secondary only — never merged into it, never backfilled, never rewritten. Paper only, losses included.</p>
+  <div class="condonly glanceextras"><div id="recMini"></div></div>
+  <p class="denshint condonly">Condensed glance: server record, streak, dots, $5 book and latest server window. Switch to Full for archive detail, Brier and export.</p>
+  <div class="fullonly">
+  <button type="button" class="btn" id="btnShare2" aria-label="Share KnxwledgeBot server record card">Share card 🧠</button><button type="button" class="btn" id="btnExport">Export</button><button type="button" class="btn ghost" id="btnClear">Clear</button>
+  <button type="button" class="btn" id="btnSettled">Settled window</button>
+  <p class="note">Clear only clears this phone's local session notes — graded windows and the server record are never rewritten or deleted.</p></div></div>
+ <div class="card"><h2 class="serif">Archive · local + Space-imported (secondary)</h2>
+  <div id="kbArchiveHead" class="serif" style="font-size:22px;font-weight:900">—</div>
+  <p class="note" id="kbArchiveSub">Secondary archive only — not the headline record. Loads with the record.</p>
+  <p class="note" id="kbSpaceImportNote">Space import disclosure loads with the archive.</p>
+  <p class="note glancehide">This archive is what this phone recorded locally plus the disclosed KnxwledgeBot Space import, from creation on Dec 25, 2026. It is preserved exactly as stored, shown for history only, and never merged into, substituted for, or backfilled from the canonical server record above.</p></div>
+ <div class="card glancehide"><h2 class="serif">Archive · sat-outs &amp; record by state (local/imported)</h2>
   <div id="kdSatOut"><p class="note">Local disclosure loads with the live call.</p></div>
-  <div class="plab">Record by call state · local + disclosed Space import</div>
+  <div class="plab">Archive record by call state · local + disclosed Space import</div>
   <div id="kdByState"><p class="note">Record by state loads with the record — gaps are never invented.</p></div>
   <p class="note">Local to this phone only. A window is graded here from the last spot seen near its close vs target (tie = UP) — an estimate for state tracking, never official settlement. Windows not seen near the close are counted ungraded, disclosed above.</p></div>
- <div class="card fullonly"><h2 class="serif">Paper book</h2><div id="paperRows"></div></div>
- <div class="card fullonly"><h2 class="serif">Ledger detail</h2><div id="ledgerDetailRows"></div></div>
- <div class="card fullonly"><h2 class="serif">Calibration honesty</h2><div id="calRows"><p class="note">Collecting KnxwledgeBot windows since Dec 25, 2026.</p></div>
-  <p class="note">Calibration asks: when the model says 60%, does it win about 60% of the time? Brier scores probability honesty (lower is better; 0.25 is a coin flip saying 50% every time). ECE is the average gap between stated confidence and actual win rate. These numbers are KnxwledgeBot's own, from its recorded windows since creation — small samples are labeled collecting, not dressed up.</p></div>
- <div class="card fullonly"><h2 class="serif">Ledger &amp; record honesty</h2><div id="ledgerHonestyRows"><p class="note">Collecting since Dec 25, 2026.</p></div>
-  <p class="note">KnxwledgeBot own record since creation, losses included, never rewritten. Accuracy and the $5 book are separate scoreboards. Exact calls not recorded are disclosed, never guessed or borrowed.</p></div>
- <div class="card fullonly"><h2 class="serif">Settled windows</h2><div id="ledgerRows" class="ledger"><p class="note">Settled KnxwledgeBot windows load with the record. Losses show here too — nothing is hidden.</p></div></div>
+ <div class="card fullonly"><h2 class="serif">Archive · paper book (local/imported)</h2><div id="paperRows"></div></div>
+ <div class="card fullonly"><h2 class="serif">Archive · ledger detail (local/imported)</h2><div id="ledgerDetailRows"></div></div>
+ <div class="card fullonly"><h2 class="serif">Archive · calibration honesty (local/imported)</h2><div id="calRows"><p class="note">Collecting KnxwledgeBot windows since Dec 25, 2026.</p></div>
+  <p class="note">Calibration asks: when the model says 60%, does it win about 60% of the time? Brier scores probability honesty (lower is better; 0.25 is a coin flip saying 50% every time). ECE is the average gap between stated confidence and actual win rate. These are secondary archive numbers from locally recorded + Space-imported windows since creation — small samples are labeled collecting, not dressed up. The headline record is the server settlement record above.</p></div>
+ <div class="card fullonly"><h2 class="serif">Record honesty · server canonical + archive</h2><div id="ledgerHonestyRows"><p class="note">Loading server record…</p></div>
+  <p class="note">Headline = server settlement record, losses included, never rewritten. The local/imported archive is secondary and never merged in. Accuracy and the $5 book are separate scoreboards.</p></div>
+ <div class="card fullonly"><h2 class="serif">Archive · settled windows (local/imported)</h2><div id="ledgerRows" class="ledger"><p class="note">Settled KnxwledgeBot windows load with the record. Losses show here too — nothing is hidden.</p></div></div>
 </section>
 <section class="tab" id="tab-chart" aria-label="Chart">
  <div class="card"><h2 class="serif">Maxi charts</h2>
@@ -1070,7 +1072,7 @@ body.kbNavy #kbSettingsSheet .card{background:#0a3555}
    <div id="kbWidgetMeta">Waiting for the live feed — nothing guessed.</div>
    <div class="kbWidgetFlip" aria-hidden="true"><i id="kbWidgetFlipFill"></i></div>
    <div id="kbWidgetForecast">Forecast end — · paper only</div>
-   <div id="kbWidgetRecord">Own record · collecting · losses included</div>
+   <div id="kbWidgetRecord">Server record · loading… · losses included</div>
   </div>
   <p class="note">Preview only, with live values while the app is open. A real iOS Home Screen widget needs the native app build — this does not fake one.</p></div>
  <div class="card glancehide"><h2 class="serif">Disagreement</h2>
@@ -1839,7 +1841,7 @@ function kbDownload(name,text,type){const blob=new Blob([text],{type:type||'text
 function kbDoExport(fromQueue){
  if(!fromQueue&&('onLine' in navigator)&&!navigator.onLine){kbQueueAdd('export','Export record JSON');return;}
  kbDownload('knxwledgebot-record.json',
-  JSON.stringify({bot:'KnxwledgeBot',record_start:'2026-12-25',own_record:kbOwnRecord()},null,2),
+  JSON.stringify({bot:'KnxwledgeBot',canonical_record:'server settlement',server_record:(typeof kbServerBot==='function'?kbServerBot():null),server_feed:(typeof kbServerMeta==='function'?kbServerMeta():null),archive_local_imported_secondary:kbOwnRecord()},null,2),
   'application/json');kbToast('Record exported from this phone.');}
 function kbShareSummary(){const o=kbOwnRecord(),lr=S.lastResult,g=S.lastGauges;
  const lines=['🧠 KnxwledgeBot — It thinks so you don\'t guess. Knxwledge is power'];
@@ -1855,7 +1857,10 @@ function kbShareSummary(){const o=kbOwnRecord(),lr=S.lastResult,g=S.lastGauges;
  if(fc)lines.push('Forecast end '+fmt$(fc.median)+' · 50% cone '+fmt$(fc.lo50)+'–'+fmt$(fc.hi50)
   +(fc.div==null?'':' · brain vs market '+(fc.div>=0?'+':'')+fc.div.toFixed(1)+'pp'));
  if(lr&&lr.rug&&lr.rug.level!=='low')lines.push('🧶 Rug risk '+lr.rug.level.toUpperCase()+' '+lr.rug.score+'/100 — NOT LOCKED');
- lines.push('Own record since Dec 25, 2026: '+(o.n?o.right+'R / '+o.wrong+'W · '+o.winPct.toFixed(1)+'%':'0R / 0W · collecting')
+ const sb=(typeof kbServerBot==='function')?kbServerBot():null;
+ lines.push(sb?('🌐 Server settlement record (canonical): '+sb.right+'R / '+sb.wrong+'W · '+Number(sb.pct).toFixed(1)+'% · '+sb.pending+' pending · $5 book '+((sb.book_5usd<0?'−$':'$')+Math.abs(sb.book_5usd).toFixed(2))+' paper')
+  :'🌐 Server settlement record (canonical): unavailable right now — not guessed');
+ lines.push('Archive (secondary, local/imported): '+(o.n?o.right+'R / '+o.wrong+'W · '+o.winPct.toFixed(1)+'%':'0R / 0W · collecting')
   +' · paper only · losses included · no guaranteed calls');
  lines.push('https://brxthaknxwledge.github.io/knxwledgebot/');
  return lines.join('\n');}
@@ -3000,7 +3005,7 @@ function kbSessionBaseRates(session,side){
    [session.weekday_name,fmtC(wdC)],
    ['Base rate for '+side+' side',sideRate!=null?sideRate.toFixed(1)
      +'% historical ('+session.session+') · context only, capped nudge already in frozen base — not double counted':'unavailable'],
-   ['KnxwledgeBot own, this session',own+' · since Dec 25, 2026']]};}
+   ['Archive (local/imported), this session',own+' · since Dec 25, 2026 · secondary']]};}
 function kbZeroLayer(o){
  const{m,kb,ctx,effSpot,mins,session,r}=o;
  const regime=kbRegimeFilter(ctx,kb.side);
@@ -3334,9 +3339,9 @@ function kbDrawRecordSpark(o){
  c.fillText('50%',28,24);
  if(pts.length<2){
   c.font='700 24px sans-serif';c.fillStyle=kbDark?'#bae6fd':'#47657d';c.textAlign='center';
-  c.fillText(pts.length?'1 recorded window — collecting':'Collecting — no recorded windows yet',W/2,H/2+8);
-  cv.setAttribute('aria-label','Record sparkline: collecting, '+pts.length+' recorded graded window(s)');
-  if(txt)txt.textContent='Collecting — sparkline starts after 2 recorded graded windows. Gaps are never invented.';
+  c.fillText(pts.length?'1 graded server window — collecting':'Collecting — no graded server windows in feed yet',W/2,H/2+8);
+  cv.setAttribute('aria-label','Server record sparkline: collecting, '+pts.length+' graded server window(s) in feed');
+  if(txt)txt.textContent='Collecting — server sparkline starts after 2 graded server windows in the feed. Gaps are never invented.';
   return;}
  const X=i=>34+i*(W-68)/Math.max(pts.length-1,1),Y=v=>18+(100-v)/100*(H-42);
  const grad=c.createLinearGradient(0,0,W,0);
@@ -3352,10 +3357,10 @@ function kbDrawRecordSpark(o){
  const last=pts[pts.length-1];
  c.font='900 24px sans-serif';c.fillStyle=kbDark?'#e0f2fe':'#17324a';c.textAlign='right';
  c.fillText(last.toFixed(1)+'%',W-28,28);
- cv.setAttribute('aria-label','Record sparkline: cumulative win percent over '
-  +pts.length+' recorded graded windows, now '+last.toFixed(1)+' percent, '
+ cv.setAttribute('aria-label','Server record sparkline: cumulative win percent over '
+  +pts.length+' graded server windows in feed, now '+last.toFixed(1)+' percent, '
   +o.right+' right, '+o.wrong+' wrong, oldest to newest');
- if(txt)txt.textContent='Cumulative win % over '+pts.length+' recorded graded windows · now '
+ if(txt)txt.textContent='Cumulative win % over '+pts.length+' graded server windows in the feed · now '
   +last.toFixed(1)+'% · green dot = right, red = wrong · dashed = 50%.';}
 function kbUpdateSticky(o){
  const bar=$('kbStickyCall');if(!bar)return;
@@ -3388,17 +3393,17 @@ function kbUpdateSticky(o){
   +(stale?', delayed feed':', live'));}
 function kbUpdateWidget(){
  const pv=$('kbWidgetPreview');if(!pv)return;
- const o=kbOwnRecord(),lr=S.lastResult,fc=S.lastForecast;
- $('kbWidgetRecord').textContent='Own record '+o.right+'R / '+o.wrong+'W'
-  +(o.n?' · '+o.winPct.toFixed(1)+'%':' · collecting')+' · 🔥 '+o.cur+' · losses included';
+ const o=kbOwnRecord(),lr=S.lastResult,fc=S.lastForecast,sb=kbServerBot();
+ $('kbWidgetRecord').textContent=sb?('🌐 Server record '+sb.right+'R / '+sb.wrong+'W · '+Number(sb.pct).toFixed(1)+'% · '+sb.pending+' pending · losses included')
+  :'🌐 Server record loading/unavailable · losses included';
  if(!lr||!lr.kb||!lr.kbState){
   $('kbWidgetState').textContent='⏳ WAIT · LIVE';
   $('kbWidgetSide').textContent='KnxwledgeBot';
   $('kbWidgetMeta').textContent='Waiting for the live feed — nothing guessed.';
   $('kbWidgetForecast').textContent='Forecast end — · paper only';
   $('kbWidgetFlipFill').style.width='50%';
-  pv.setAttribute('aria-label','KnxwledgeBot widget preview: waiting for live call, record '
-   +o.right+' right, '+o.wrong+' wrong');return;}
+  pv.setAttribute('aria-label','KnxwledgeBot widget preview: waiting for live call, server record '
+   +(sb?sb.right+' right, '+sb.wrong+' wrong':'loading'));return;}
  const kb=lr.kb,mins=lr.market?lr.market.minutes_left:null;
  const qzObs=!!(lr.kbQz&&lr.kbQz.observing);
  $('kbWidgetState').textContent=(qzObs?'👀 OBSERVING':lr.kbState.label)+' · LIVE';
@@ -3415,20 +3420,32 @@ function kbUpdateWidget(){
  pv.setAttribute('aria-label','KnxwledgeBot widget preview: '
   +(qzObs?'Observing, quiet zone sit-out, lean ':'')+lr.kbState.label+', '
   +kb.side+' '+kb.conf.toFixed(1)+' percent, flip risk '+kb.flip.toFixed(1)+' percent'
-  +(fc?', forecast end '+fmt$(fc.median):'')+', record '+o.right+' right, '+o.wrong+' wrong');}
+  +(fc?', forecast end '+fmt$(fc.median):'')+', server record '+(sb?sb.right+' right, '+sb.wrong+' wrong':'loading'));}
+function kbServerBot(){const sb=((S.liveRecord||{}).server_bots||{}).bots||{};return sb.knxwledgebot||null;}
+function kbServerMeta(){const sr=(S.liveRecord||{}).server_bots||{};
+ const gen=sr.generated_at||(S.liveRecord||{}).generated_at||null;
+ const ageM=gen?Math.max(0,(Date.now()-new Date(gen))/60000):null;
+ return{started_at:sr.started_at||null,generated_at:gen,age_min:ageM,stale:ageM==null||ageM>20};}
+function kbServerStreakTxt(b){return b&&b.streak?b.streak+' straight '+(b.streak_right?'right':'wrong'):'no streak yet';}
+function kbServerFeedTxt(){const m=kbServerMeta();if(!m.generated_at)return 'feed not loaded yet — nothing guessed';
+ return localTime(m.generated_at,true)+' '+localTz()+' · '+m.age_min.toFixed(0)+'m old'+(m.stale?' · STALE — last good feed, labeled':' · fresh');}
+function kbServerStartTxt(){const m=kbServerMeta();if(!m.started_at)return 'start time in feed loading…';
+ const d=new Date(m.started_at);return d.toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'})+' '+localTime(d,true)+' '+localTz();}
+function kbServerRecentGraded(b){return ((b&&b.recent_calls)||[]).filter(c=>c.result==='WIN'||c.result==='LOSS');}
 function kbRenderServerRecord(){
  const el=$('kbServerRows');if(!el)return;
- const sb=((S.liveRecord||{}).server_bots||{}).bots||{};
- const b=sb.knxwledgebot;
- if(!b){el.innerHTML='<p class="note">Server record unavailable right now — last good numbers stay on the server; nothing guessed here.</p>';return;}
+ const b=kbServerBot();
+ if(!b){el.innerHTML='<p class="note">🌐 Server settlement record unavailable right now — the archive below is NOT substituted as the headline. Nothing guessed; retrying automatically. Feed: '+esc(kbServerFeedTxt())+'.</p>';return;}
  const money=v=>v==null?'—':(v<0?'−$':'$')+Math.abs(v).toFixed(2);
  const lc=b.last_call||{};
- const rowsHtml=[['Server record',b.right+'R / '+b.wrong+'W'+(b.pct!=null?' · '+b.pct.toFixed(1)+'%':'')+' · '+b.graded+' graded'],
+ const rowsHtml=[['🌐 Server settlement record (canonical)',b.right+'R / '+b.wrong+'W'+(b.pct!=null?' · '+Number(b.pct).toFixed(1)+'%':'')+' · '+b.graded+' graded'],
   ['Pending / missed',b.pending+' pending · '+b.missed+' missed (disclosed)'],
-  ['$5 book (server, ask known)',money(b.book_5usd)+' paper · n='+b.book_n],
-  ['Streak',b.streak?b.streak+(b.streak_right?' right':' wrong'):'—'],
+  ['$5 book (server, paper)',money(b.book_5usd)+' · n='+b.book_n],
+  ['Streak',kbServerStreakTxt(b)],
+  ['Server record started',kbServerStartTxt()],
   ['Latest server call',lc.side?lc.side+' '+Number(lc.conf).toFixed(1)+'% · '+lc.state+' · target $'+Number(lc.target).toLocaleString():'—'],
-  ['Feed updated',(()=>{const g=((S.liveRecord||{}).server_bots||{}).generated_at||(S.liveRecord||{}).generated_at;if(!g)return '—';const ageM=Math.max(0,(Date.now()-new Date(g))/60000);return localTime(g,true)+' '+localTz()+' · '+ageM.toFixed(0)+'m old'+(ageM>20?' · STALE':'');})()]]
+  ['Ledger',b.ledger||'hash-chained server ledger'],
+  ['Feed updated',kbServerFeedTxt()]]
   .map(p=>'<div class="row"><span>'+esc(p[0])+'</span><b>'+esc(p[1])+'</b></div>').join('');
  const recent=(b.recent_calls||[]).slice(-8).reverse().map(c=>'<div class="row"><span>'
   +esc(c.window_open_et?localWindowRange(c.window_open_et):'—')+' · '+esc(c.call||'—')
@@ -3437,33 +3454,44 @@ function kbRenderServerRecord(){
  el.innerHTML=rowsHtml+(recent?'<div class="plab">Recent server windows · newest first</div>'+recent:'');
 }
 function renderRecord(){
- const o=kbOwnRecord();
+ const o=kbOwnRecord(),sb=kbServerBot();
  const money=v=>v==null||isNaN(v)?'—':(Number(v)<0?'−$':'$')+Math.abs(Number(v)).toFixed(2);
  const pct=o.winPct==null?'—':o.winPct.toFixed(1)+'%';
- $('recHead').textContent=o.n?o.right+'R / '+o.wrong+'W · '+pct:'0R / 0W · collecting';
- $('recStripTxt').textContent='🧠 Since Dec 25, 2026 · '+o.right+'R / '+o.wrong+'W'+(o.n?' · '+pct:' · collecting')+' · 🔥 '+o.cur+' straight';
- $('recDots').setAttribute('aria-label','Neuron streak: last '+o.recent.length+' recorded graded, '
-  +o.recent.filter(x=>x!=='L').length+' right, '+o.recent.filter(x=>x==='L').length+' wrong, oldest to newest');
- $('recSub').textContent='KnxwledgeBot own record · started Dec 25, 2026 (creation day) · '
-  +o.n+' graded in record'+(o.importedN?' (incl. '+o.importedN+' Space-imported)':'')
+ const sbGraded=kbServerRecentGraded(sb);
+ $('recHead').textContent=sb?sb.right+'R / '+sb.wrong+'W · '+Number(sb.pct).toFixed(1)+'%':'Server record loading…';
+ $('recStripTxt').textContent=sb?('🌐 Server '+sb.right+'R / '+sb.wrong+'W · '+Number(sb.pct).toFixed(1)+'% · '+sb.pending+' pending · $5 '+money(sb.book_5usd)+(kbServerMeta().stale?' · STALE feed':''))
+  :'🌐 Server record loading/unavailable — archive is not the headline';
+ $('recDots').setAttribute('aria-label','Neuron streak: last '+sbGraded.length+' graded server windows in feed, '
+  +sbGraded.filter(c=>c.result==='WIN').length+' right, '+sbGraded.filter(c=>c.result==='LOSS').length+' wrong, oldest to newest');
+ $('recSub').textContent=sb?('Canonical server settlement record · started '+kbServerStartTxt()+' · '
+  +sb.graded+' graded · '+sb.pending+' pending · '+sb.missed+' missed (disclosed) · $5 book '+money(sb.book_5usd)+' paper (n='+sb.book_n+') · feed '+kbServerFeedTxt())
+  :('Canonical server settlement record loading/unavailable — feed '+kbServerFeedTxt()+'. The archive below is secondary and is not substituted.');
+ const ah=$('kbArchiveHead');if(ah)ah.textContent=(o.n?o.right+'R / '+o.wrong+'W · '+pct:'0R / 0W · collecting')+' · archive';
+ const asub=$('kbArchiveSub');if(asub)asub.textContent='Secondary archive only (local + Space-imported, since Dec 25, 2026) · '
+  +o.n+' graded in archive'+(o.importedN?' (incl. '+o.importedN+' Space-imported)':'')
   +' · '+o.settled+' settled windows since creation · '
-  +o.notRecorded+' not recorded (exact call not saved — disclosed, gaps never invented)';
+  +o.notRecorded+' not recorded locally (disclosed, gaps never invented) · never merged into the server record';
  const impNote=$('kbSpaceImportNote');
  if(impNote)impNote.textContent=o.importedN
   ?'Includes '+o.importedN+' window'+(o.importedN===1?'':'s')
    +' imported from the KnxwledgeBot Space on Dec 25, 2026 (marked “Space import” below) — those were recorded in the Space, not locally on this phone, and their Space W/L results are kept exactly as stored. The Space window still pending at import (KXBTC15M-26DEC252115-15) was not imported; it counts only if this phone recorded it itself. Gaps stay not recorded.'
   :'Space import checked: 0 windows added — every graded Space window was already in this phone’s record, so nothing was overwritten. The Space window still pending at import (KXBTC15M-26DEC252115-15) was not imported; it counts only if this phone recorded it itself.';
- $('recDots').innerHTML=o.recent.length?o.recent.map(x=>'<i class="'+(x==='L'?'l':'')+'" title="'+x+'"></i>').join('')
-  :'<span class="note">No recorded graded windows yet — first recorded call starts the dots.</span>';
- $('recStreak').textContent='🔥 '+o.cur+' straight · best '+o.best+' · last '+o.recent.length+' recorded graded shown, oldest → newest';
+ $('recDots').innerHTML=sbGraded.length?sbGraded.map(c=>'<i class="'+(c.result==='LOSS'?'l':'')+'" title="'+(c.result==='WIN'?'W':'L')+'"></i>').join('')
+  :'<span class="note">No graded server windows in the feed yet — dots start with the first settlement.</span>';
+ $('recStreak').textContent=sb?('🔥 '+kbServerStreakTxt(sb)+' · last '+sbGraded.length+' graded server windows in feed shown, oldest → newest')
+  :'🔥 Server streak loading…';
  const prevTxt=o.previous?(o.previous.side+' → '+(o.previous.outcome||'—')+' · '+(o.previous.right?'right':'wrong')
   +(o.previous.conf!=null?' · '+Number(o.previous.conf).toFixed(1)+'%':'')+' · '+o.previous.ticker
   +(o.previous.source==='space-import'?' · Space import':'')
   +(o.previous.satOut?' · sat out (no $5 trade)':''))
   :'unavailable — no recorded settled KnxwledgeBot window yet';
- rows($('recMini'),[['$5 book (paper)',o.bookN?o.bookWins+'W–'+o.bookLosses+'L · '+money(o.pnl):'collecting — no recorded ask yet'],
-  ['Previous recorded window',prevTxt]]);
- rows($('paperRows'),[['Record since','Dec 25, 2026 · creation day'],
+ const sbPrev=sbGraded.length?sbGraded[sbGraded.length-1]:null;
+ const sbPrevTxt=sbPrev?((sbPrev.window_open_et?localWindowRange(sbPrev.window_open_et)+' · ':'')+sbPrev.call+' → settled '+(sbPrev.settled||'—')+' · '+(sbPrev.result==='WIN'?'right':'wrong'))
+  :'unavailable — no graded server window in feed yet';
+ rows($('recMini'),[['$5 book (server, paper)',sb?money(sb.book_5usd)+' · n='+sb.book_n:'loading…'],
+  ['Previous graded server window',sbPrevTxt],
+  ['Feed updated',kbServerFeedTxt()]]);
+ rows($('paperRows'),[['Archive since (secondary)','Dec 25, 2026 · creation day · local/imported'],
   ['$5 book',o.bookN?o.bookWins+'W–'+o.bookLosses+'L':'0W–0L · collecting'],
   ['Settled recorded trades',o.bookN],
   ['Win rate',o.bookN?(100*o.bookWins/o.bookN).toFixed(1)+'%':'—'],
@@ -3472,8 +3500,8 @@ function renderRecord(){
   ['Sat-out windows',o.satOutN+' · graded for accuracy, excluded from $5 book (no paper trade)'],
   ['Space-imported windows',o.importedN+' · imported Dec 25, 2026, marked in ledger, not locally recorded'],
   ['Not-recorded settled windows',o.notRecorded+' · exact call was not saved, never backfilled']]);
- rows($('ledgerDetailRows'),[['Record start','Dec 25, 2026 · KnxwledgeBot creation'],
-  ['Graded in record',o.n+' windows'+(o.importedN?' (incl. '+o.importedN+' Space-imported)':'')],
+ rows($('ledgerDetailRows'),[['Archive start (secondary)','Dec 25, 2026 · KnxwledgeBot creation · local/imported'],
+  ['Graded in archive',o.n+' windows'+(o.importedN?' (incl. '+o.importedN+' Space-imported)':'')],
   ['Right / wrong',o.right+'R / '+o.wrong+'W · '+pct],
   ['Brier (own)',o.brier!=null?o.brier.toFixed(3)+(o.n<30?' · collecting, small n':''):'collecting'],
   ['Mean confidence (own)',o.meanConf!=null?o.meanConf.toFixed(1)+'%':'collecting'],
@@ -3481,20 +3509,20 @@ function renderRecord(){
   ['Settled since creation',o.settled+' windows · '+o.notRecorded+' not recorded'],
   ['Paper only','yes — no orders, no real money'],
   ['Grading','local: recorded call vs last spot near close vs target (tie = UP), labeled estimate; Space-imported: W/L kept exactly as the Space stored it']]);
- $('ledgerRows').innerHTML='<div class="row"><span>Previous recorded window</span><b>'+esc(prevTxt)+'</b></div>'
+ $('ledgerRows').innerHTML='<div class="row"><span>Previous archive window (secondary)</span><b>'+esc(prevTxt)+'</b></div>'
   +o.entries.slice().reverse().map(g=>'<div class="row"><span>'+esc(g.ticker)+' · '+esc(g.side||'—')
     +(g.conf!=null?' '+Number(g.conf).toFixed(1)+'%':'')
     +(g.entrySide&&g.entrySide!==g.side?' · entry side '+esc(g.entrySide):'')
     +(g.source==='space-import'?' · Space import':'')
     +(g.satOut?' · sat out':'')+'</span><b class="'+(g.right?'up':'down')+'">'
     +(g.right?'W — right':'L — wrong')+'</b></div>').join('')
-  +'<p class="note">KnxwledgeBot own settled windows since Dec 25, 2026, losses included. '
+  +'<p class="note">Archive settled windows (local/imported, secondary) since Dec 25, 2026, losses included — never merged into the canonical server record. '
   +(o.importedN?o.importedN+' window(s) above were imported from the KnxwledgeBot Space on Dec 25, 2026 and were not locally recorded on this phone. ':'')
   +o.notRecorded+' settled window(s) since creation had no exact recorded KnxwledgeBot call and are counted not recorded — gaps are never invented or borrowed from another bot.</p>';
  rows($('calRows'),[
   ['Brier (lower = honester)',o.brier!=null?o.brier.toFixed(3)+' · coin-flip baseline 0.25 · n='+o.n+(o.n<30?' · collecting, too small to judge':''):'collecting · n=0'],
   ['Mean confidence vs win rate',(o.meanConf!=null?o.meanConf.toFixed(1)+'% stated':'collecting')+' vs '+(o.winPct!=null?o.winPct.toFixed(1)+'% won':'—')],
-  ['Evidence',o.n+' graded windows since Dec 25, 2026'+(o.importedN?' (incl. '+o.importedN+' Space-imported)':'')],
+  ['Archive evidence (secondary)',o.n+' graded windows since Dec 25, 2026'+(o.importedN?' (incl. '+o.importedN+' Space-imported)':'')],
   ['Not recorded',o.notRecorded+' settled windows · disclosed, excluded'],
   ['📰 News shadow evidence',(()=>{const sg=o.entries.filter(g=>g.shadowConf!=null&&g.conf!=null);
     if(!sg.length)return 'collecting — shadow logged from now on';
@@ -3503,14 +3531,17 @@ function renderRecord(){
      +' vs shadow '+br(g=>g.shadowConf).toFixed(3)+' (lower better, shadow not applied)'})()],
   ['KnxwledgeBot','calibration is its own now — earned window by window']]);
  rows($('ledgerHonestyRows'),[
-  ['Own record since creation',o.right+'R / '+o.wrong+'W · '+pct+' · losses included'],
+  ['🌐 Server settlement record (canonical)',sb?sb.right+'R / '+sb.wrong+'W · '+Number(sb.pct).toFixed(1)+'% · '+sb.pending+' pending · losses included':'loading/unavailable — not guessed'],
+  ['Server $5 book',sb?money(sb.book_5usd)+' paper · n='+sb.book_n:'loading…'],
+  ['Server started / feed',kbServerStartTxt()+' · feed '+kbServerFeedTxt()],
+  ['Archive (secondary, local/imported)',o.right+'R / '+o.wrong+'W · '+pct+' · never merged into server record'],
   ['Accuracy vs money','separate scoreboards: record ≠ $5 book'],
-  ['$5 book',o.bookN?o.bookWins+'W–'+o.bookLosses+'L · '+money(o.pnl)+' paper':'collecting — no recorded ask yet'],
-  ['Previous recorded window',prevTxt],
-  ['Not recorded',o.notRecorded+' of '+o.settled+' settled windows since creation'],
+  ['Archive $5 book',o.bookN?o.bookWins+'W–'+o.bookLosses+'L · '+money(o.pnl)+' paper':'collecting — no recorded ask yet'],
+  ['Previous archive window',prevTxt],
+  ['Archive not recorded locally',o.notRecorded+' of '+o.settled+' settled windows since creation'],
   ['Paper only','no orders, no real money, no guaranteed calls']]);
  try{kbRenderServerRecord();}catch(e){}
- try{kbDrawRecordSpark(o);}catch(e){}
+ try{kbDrawRecordSpark({entries:sbGraded.map(c=>({right:c.result==='WIN'})),right:sb?sb.right:0,wrong:sb?sb.wrong:0});}catch(e){}
  try{kbUpdateWidget();}catch(e){}
 }
 function oneThing(r,market,mins,stale,ctx){
@@ -3672,7 +3703,7 @@ addEventListener('offline',()=>updateOffline(false,null));
 addEventListener('online',()=>{updateOffline(false,null);window.__kbRefresh&&window.__kbRefresh();});
 async function shareCard(fromQueue){
  if(!fromQueue&&('onLine' in navigator)&&!navigator.onLine){kbQueueAdd('share','Share record card');return;}
- const o=kbOwnRecord(),lr=S.lastResult,g=S.lastGauges,fc=S.lastForecast;
+ const o=kbOwnRecord(),lr=S.lastResult,g=S.lastGauges,fc=S.lastForecast,sb=(typeof kbServerBot==='function')?kbServerBot():null;
  const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const c=cv.getContext('2d');
  const bg=c.createLinearGradient(0,0,1080,1350);
  bg.addColorStop(0,'#07304d');bg.addColorStop(.48,'#0b4a73');
@@ -3714,8 +3745,8 @@ async function shareCard(fromQueue){
   c.font='800 26px sans-serif';c.fillStyle='#47657d';
   c.fillText('LIVE BRAIN CONFIDENCE',cx,cy+34);}
  c.font='700 38px sans-serif';c.fillStyle='#17324a';
- c.fillText(o.n?o.right+'R / '+o.wrong+'W · '+o.winPct.toFixed(1)+'% · 🔥 '+o.cur
-  :'0R / 0W · collecting',540,1018);
+ c.fillText(sb?sb.right+'R / '+sb.wrong+'W · '+Number(sb.pct).toFixed(1)+'% · '+sb.pending+' pending'
+  :'Server record loading…',540,1018);
  c.font='600 34px sans-serif';c.fillStyle='#47657d';
  if(fc)c.fillText('Forecast end '+fmt$(fc.median)+' · 50% cone '
   +fmt$(fc.lo50)+'–'+fmt$(fc.hi50),540,1072);
@@ -3730,7 +3761,7 @@ async function shareCard(fromQueue){
   c.font='800 32px sans-serif';c.fillStyle='#9a3412';
   c.fillText('🧶 Rug risk '+lr.rug.level+' '+lr.rug.score+'/100 — NOT LOCKED',540,1252);}
  c.font='600 30px sans-serif';c.fillStyle='#47657d';
- c.fillText('Own record since Dec 25, 2026 · paper only · losses included',540,1290);
+ c.fillText('🌐 Server settlement record · paper only · losses included',540,1290);
  const img=new Image();
  await new Promise(res=>{img.onload=res;img.onerror=res;img.src='brain.png';});
  if(img.width)c.drawImage(img,430,84,220,220);
@@ -4531,7 +4562,8 @@ $('btnExport').onclick=()=>kbDoExport(false);
 $('btnClear').onclick=()=>{if(confirm('Clear this phone\u2019s local session notes? The graded ledger is never touched.')){
  try{localStorage.removeItem('prophetSession');}catch(e){}S.session=[];alert('Local session notes cleared.');}};
 $('btnSettled').onclick=()=>{document.querySelector('[data-tab="record"]').click();
- const o=kbOwnRecord();alert('Previous recorded KnxwledgeBot window: '+(o.previous?o.previous.ticker+' '+o.previous.side+' → '+(o.previous.outcome||'—')+' ('+(o.previous.right?'right':'wrong')+')':'unavailable — none recorded yet'));};
+ const g=(typeof kbServerRecentGraded==='function')?kbServerRecentGraded(kbServerBot()):[];const c=g[g.length-1];
+ alert('Previous graded server window (canonical): '+(c?c.ticker+' '+c.call+' → settled '+(c.settled||'—')+' ('+(c.result==='WIN'?'right':'wrong')+')':'unavailable — server feed loading'));};
 (function(){const paint=()=>{
   $('kdEarly').classList.toggle('on',kbKdMode==='early');
   $('kdPatient').classList.toggle('on',kbKdMode==='patient');
@@ -4919,8 +4951,9 @@ chartTab.appendChild(makeGroup('charts','charts','3','Charts',
  'White price, EMAs, VWAP, target — legend on every chart','● LIVE 1s',
  [cardOf('chPrice')]));
 recordTab.appendChild(makeGroup('record','record','4','Record',
- 'Own record since Dec 25, 2026 — wins, losses, $5 book, streak','LOSSES IN'));
+ 'Server settlement record (canonical) — wins, losses, $5 book, streak; archive secondary','LOSSES IN'));
 recordTab.querySelector('.fullgroup-body').appendChild(cardOf('recHead'));
+recordTab.querySelector('.fullgroup-body').appendChild(cardOf('kbArchiveHead'));
 recordTab.querySelector('.fullgroup-body').appendChild(cardOf('kdSatOut'));
 recordTab.appendChild(makeGroup('evidence','evidence-record','›','Evidence / raw audit',
  'Paper book, ledger, calibration, settled windows','RAW AUDIT',
@@ -4988,9 +5021,9 @@ document.querySelectorAll('#tabs button').forEach(function(b){
 var CFG={"key":"kbBotModeV1","adapter":"kb","accent":"#0284c7","onAccent":"#ffffff","panelBg":"rgba(125,211,252,.18)","anchor":"#tab-call .kdModeTop","more":"#tab-more","extraCss":""};
 var MODES=[
 ["live","Live","Real-time call view, updating as the window moves. Your tier still controls live access."],
-["delayed","Delayed","Previous settled window — history, not live."],
-["replay","Replay","Step through recorded windows on this device, newest first."],
-["backtest","Backtest","Test simple rules on recorded graded windows only. Small samples prove little."]];
+["delayed","Delayed","Previous settled archive window on this device — history, not live. Headline record is the server settlement record."],
+["replay","Replay","Step through archive windows recorded on this device, newest first."],
+["backtest","Backtest","Test simple rules on archive graded windows on this device only. Small samples prove little."]];
 var mode="live"; try{mode=localStorage.getItem(CFG.key)||"live";}catch(e){}
 if(!MODES.some(function(m){return m[0]===mode;})){mode="live";try{localStorage.setItem(CFG.key,mode);}catch(e){}}
 var replayIdx=0;
@@ -5027,7 +5060,7 @@ function panelHTML(){
   var g=graded(),all=entries();
   if(mode==="delayed"){
     var last=g[g.length-1];
-    if(last)return "<div class='bmTitle'>Delayed · previous settled window</div><div>"+entryLine(last)+"</div><div class='bmNote'>History, not live. Record unchanged.</div>";
+    if(last)return "<div class='bmTitle'>Delayed · previous settled window</div><div>"+entryLine(last)+"</div><div class='bmNote'>History, not live. Archive only — headline is the server settlement record.</div>";
     var dp=document.getElementById("delayedPrev");
     if(dp&&dp.textContent&&!/loading/i.test(dp.textContent))return "<div class='bmTitle'>Delayed · previous settled window</div><div>"+esc(dp.textContent)+"</div><div class='bmNote'>History, not live.</div>";
     return "<div class='bmTitle'>Delayed</div><div class='bmNote'>No settled recorded window on this device yet — collecting. Nothing backfilled.</div>";
@@ -5040,7 +5073,7 @@ function panelHTML(){
     return "<div class='bmTitle'>Replay · window "+(replayIdx+1)+" of "+list.length+"</div><div>"+entryLine(e)+"</div>"
       +"<div class='bmNav'><button type='button' class='bmBtn' id='bmPrev' "+(replayIdx>=list.length-1?"disabled":"")+">← Older</button>"
       +"<button type='button' class='bmBtn' id='bmNext' "+(replayIdx<=0?"disabled":"")+">Newer →</button></div>"
-      +"<div class='bmNote'>Recorded calls only, as first seen. Replay never rewrites the record.</div>";
+      +"<div class='bmNote'>Archive recorded calls only, as first seen. Replay never rewrites any record.</div>";
   }
   if(mode==="backtest"){
     if(!g.length)return "<div class='bmTitle'>Backtest</div><div class='bmNote'>No graded recorded windows on this device yet — collecting. Rules will test here once windows grade; nothing is invented or borrowed.</div>";
@@ -5050,7 +5083,7 @@ function panelHTML(){
       +ruleRow("Confidence ≥ 55%",g.filter(function(e){return e.conf!=null&&e.conf>=55;}))
       +ruleRow("Confidence ≥ 65%",g.filter(function(e){return e.conf!=null&&e.conf>=65;}))
       +ruleRow("EV-positive at recorded ask",ev)
-      +"<div class='bmNote'>Estimate with taker fees, $5 stake, recorded asks only. Past windows do not promise future ones; the live record stays separate.</div>";
+      +"<div class='bmNote'>Estimate with taker fees, $5 stake, recorded asks only. Past windows do not promise future ones; the canonical server record stays separate.</div>";
   }
   return "";
 }
