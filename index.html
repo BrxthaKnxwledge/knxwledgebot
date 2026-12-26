@@ -3611,7 +3611,7 @@ function renderRecord(){
  const money=v=>v==null||isNaN(v)?'—':(Number(v)<0?'−$':'$')+Math.abs(Number(v)).toFixed(2);
  const pct=o.winPct==null?'—':o.winPct.toFixed(1)+'%';
  const sbGraded=kbServerRecentGraded(sb);
- $('recHead').textContent=sb?sb.right+'R / '+sb.wrong+'W · '+Number(sb.pct).toFixed(1)+'%':'Server record loading…';
+ $('recHead').textContent=sb?sb.right+'R / '+sb.wrong+'W'+(sb.pct!=null?' · '+Number(sb.pct).toFixed(1)+'%':' · collecting'):'Server record loading…';
  $('recStripTxt').textContent=sb?('🌐 Server '+sb.right+'R / '+sb.wrong+'W · '+Number(sb.pct).toFixed(1)+'% · '+sb.pending+' pending · $5 '+money(sb.book_5usd)+(kbServerMeta().stale?' · STALE feed':''))
   :'🌐 Server record loading/unavailable — archive is not the headline';
  $('recDots').setAttribute('aria-label','Neuron streak: last '+sbGraded.length+' graded server windows in feed, '
