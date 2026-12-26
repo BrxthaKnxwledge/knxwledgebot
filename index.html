@@ -513,6 +513,55 @@ body.kbNavy .kdchip.warn{background:rgba(245,158,11,.22);color:#fde68a}
 @media(prefers-reduced-motion:reduce){#ptr.refreshing img{animation:none}#kbWidgetPreview{transition:none}}
 body.kbReduceMotion #ptr.refreshing img{animation:none}
 @media(forced-colors:active){#kbStickyCall,#kbWidgetPreview,#kbConeChart,#kbRecSpark{border:2px solid ButtonText}}
+
+/* Quiet Zone (KnxwledgeBot display layer only): Early mode observes
+   while BTC hovers within the chosen $ of the exact target. Sky/pink/
+   coral, brain unchanged; probabilities/record untouched. */
+.kbQz{padding:16px 18px}
+.kbQzHead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.kbQzTitle{font-size:23px;font-weight:700;line-height:1.15;margin-top:2px}
+#kbQzToggle{flex:0 0 auto;min-width:68px;min-height:44px;border-radius:999px;cursor:pointer;
+ font:inherit;font-weight:950;padding:10px 16px;border:2px solid var(--skydeep);
+ background:#e0f2fe;color:var(--mut)}
+#kbQzToggle[aria-pressed="true"]{background:linear-gradient(90deg,var(--skydeep),var(--deeppink) 70%,var(--coral));
+ border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(2,80,120,.28)}
+.kbQzAmtRow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:8px}
+.kbQzAmt{font-size:44px;font-weight:950;line-height:1;color:var(--skydeep);font-variant-numeric:tabular-nums}
+.kbQzPick{background:linear-gradient(90deg,var(--brain),var(--coral));color:#07304d;border-radius:999px;
+ padding:5px 11px;font-size:12.5px;font-weight:950}
+.kbQzPick.muted{background:#e0f2fe;color:var(--mut)}
+.kbQzSide{font-weight:800;color:var(--mut);font-size:14px}
+#kbQzRange{width:100%;min-height:44px;margin:6px 0 0;cursor:pointer;accent-color:var(--deeppink);
+ -webkit-appearance:none;appearance:none;background:transparent}
+#kbQzRange::-webkit-slider-runnable-track{height:12px;border-radius:999px;
+ background:linear-gradient(90deg,var(--sky),var(--brain) 55%,var(--coral))}
+#kbQzRange::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;margin-top:-9px;
+ border-radius:50%;background:#fff;border:4px solid var(--deeppink);box-shadow:0 4px 12px rgba(7,48,77,.35)}
+#kbQzRange::-moz-range-track{height:12px;border-radius:999px;
+ background:linear-gradient(90deg,var(--sky),var(--brain) 55%,var(--coral))}
+#kbQzRange::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;
+ border:4px solid var(--deeppink);box-shadow:0 4px 12px rgba(7,48,77,.35)}
+#kbQzRange:focus-visible{outline:3px solid var(--deeppink);outline-offset:2px;border-radius:999px}
+.kbQzTicks{position:relative;height:20px;margin:0 2px;font-size:12px;font-weight:900;color:var(--mut)}
+.kbQzTicks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.kbQzTicks span:first-child{transform:none}
+.kbQzTicks span:last-child{transform:translateX(-100%)}
+.kbQzStats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.kbQzStats>div{border:2px solid rgba(125,211,252,.65);border-radius:16px;padding:9px 12px;
+ background:linear-gradient(135deg,rgba(224,242,254,.85),rgba(249,168,201,.28))}
+.kbQzStats span{display:block;font-size:11px;letter-spacing:.1em;font-weight:950;color:var(--mut);text-transform:uppercase}
+.kbQzStats b{display:block;font-size:24px;font-weight:950;line-height:1.2;font-variant-numeric:tabular-nums}
+.kbQzLive{font-weight:800;color:var(--ink)}
+.kbQz.off .kbQzAmt,.kbQz.off .kbQzStats b{opacity:.45}
+.kbstate.observing{background:linear-gradient(135deg,#f0f9ff,#fff1f2);border:2px dashed var(--deeppink);color:#831843}
+.heroCall .observing{color:var(--skydeep)}
+.tagpill.observing{border:2px dashed var(--deeppink);color:#9d174d;background:#fff1f2}
+#kbStickyCall.observing{border-style:dashed;border-color:var(--brain)}
+body.kbNavy .kbQzStats>div{background:rgba(125,211,252,.12)}
+body.kbNavy .kbQzLive{color:#e0f2fe}
+body.kbNavy .kbQzAmt{color:#7dd3fc}
+@media(orientation:landscape) and (min-width:700px){#kbQzCard{grid-column:1/-1}}
+@media(forced-colors:active){.kbQzStats>div,#kbQzToggle{border:2px solid ButtonText}}
 </style></head><body>
 <a class="skipLink" href="#main">Skip to KnxwledgeBot call</a>
 <div class="sr" id="kbAnnouncer" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -544,6 +593,23 @@ body.kbReduceMotion #ptr.refreshing img{animation:none}
    <button type="button" id="kdPatient" aria-pressed="false">🧠 Patient</button></div>
   <p class="note" id="kdModeNote">Early: act on the chart lean. Patient: only LOCKED counts — everything else is a sit-out, disclosed.</p>
  </div>
+ <div class="card kbQz" id="kbQzCard" aria-label="Quiet zone settings for Early mode">
+  <div class="kbQzHead"><div><div class="eyebrow">🤫 QUIET ZONE · EARLY MODE</div>
+   <div class="kbQzTitle serif">Observing near the target</div></div>
+   <button type="button" id="kbQzToggle" aria-pressed="true" aria-label="Toggle quiet zone">On</button></div>
+  <div class="kbQzAmtRow"><span class="kbQzAmt" id="kbQzAmt">$40</span>
+   <span class="kbQzPick" id="kbQzPick">KnxwledgeBot's pick</span>
+   <span class="kbQzSide">from the target, either side</span></div>
+  <input type="range" id="kbQzRange" min="1" max="100" step="1" value="40"
+   aria-label="Quiet zone size in dollars from the target, either side">
+  <div class="kbQzTicks" aria-hidden="true"><span style="left:0%">$1</span><span style="left:24.2%">$25</span><span style="left:39.4%">$40</span><span style="left:59.6%">$60</span><span style="left:100%">$100</span></div>
+  <div class="kbQzStats">
+   <div><span>Calls this window</span><b id="kbQzCalls">0</b></div>
+   <div><span>Observing</span><b id="kbQzObs">—</b></div>
+  </div>
+  <p class="note" id="kbQzNote">Early mode waits while BTC hovers within $40 of the target, then calls again once it breaks away. LOCKED always shows, even inside the zone. Paper only — exact probabilities and the record are unchanged.</p>
+  <p class="note kbQzLive" id="kbQzLive" role="status">Waiting for the live feed — the quiet zone never guesses.</p>
+ </div>
  <div id="kbStickyCall" role="status" aria-label="Live call summary: waiting for feed">
   <img src="brain.png" alt="" aria-hidden="true">
   <div class="kbStickyMain"><span id="kbStickySide">⏳ WAIT · KnxwledgeBot</span>
@@ -562,6 +628,7 @@ body.kbReduceMotion #ptr.refreshing img{animation:none}
     <div>🔒 <b>LOCKED UP/DOWN</b> — ≤5m left, chart confidence ≥80%, flip ≤20%, and spot-vs-target distance confirms (aligned z ≥1.0); or ≥88% / flip ≤12% / aligned z ≥1.25 with ≤7m left.</div>
     <div>▲▼ <b>UP / DOWN</b> — confidence ≥65% and flip ≤35%, distance not against the call, but lock conditions not met yet.</div>
     <div>⏳ <b>WAIT</b> — early window (&gt;10m left) and confidence &lt;60%: too weak to call a state yet.</div>
+    <div>👀 <b>OBSERVING</b> — Early mode only: BTC spot is inside your quiet zone (default $40 either side of the exact target), so KnxwledgeBot waits instead of calling. Exact % stays visible, paper sit-out disclosed, and 🔒 LOCKED always overrides the zone.</div>
     <div>🔓 <b>NOT LOCKED UP/DOWN</b> — flip &gt;35%, or distance against the call (aligned z &lt;−0.5 under 75%), or late (≤3m) under 75%, or stale feed. Direction shown, lock not earned.</div>
     <div>🧶 <b>RUG RISK</b> — 10-factor check (sudden dump/seller flow, whale/spoof-like, funding/OI/liquidations, vol regime, distance vs typical, time decay, depth/spread/ask collapse, cross-exchange disagreement, wicks/fakeouts, news/macro context). Watch ≥30, High ≥45, Severe ≥65 downgrades confidence (−2/−5/−9pp toward 50%) and forces 🔓 NOT LOCKED. Paper decision unchanged.</div>
     <div>🧭 <b>REGIME / DECAY / DISAGREEMENT</b> — chop or volatile regime, a stale unconfirmed signal, or high signal disagreement downgrades confidence toward 50% (combined cap −6pp, on top of rug) and can refuse 🔒 LOCKED. Session base rates are context only.</div>
@@ -723,7 +790,7 @@ body.kbReduceMotion #ptr.refreshing img{animation:none}
   <div class="plab">Original gates</div><div id="why" class="note" style="font-size:15px;color:var(--ink)"></div>
   <div class="plab">Checkpoints</div><div id="cps" class="note" style="font-size:15px;color:var(--ink)"></div>
   <div class="plab">Reversal advisory</div><div id="rev" class="note" style="font-size:15px;color:var(--ink)">—</div>
-  <div class="plab">Quiet zone</div><div id="quiet" class="note" style="font-size:15px;color:var(--ink)">—</div></div>
+  <div class="plab">Close to target (typical-move check)</div><div id="quiet" class="note" style="font-size:15px;color:var(--ink)">—</div></div>
  <div class="card glancehide">
   <div class="eyebrow">CONTRACT PRICE ACTION</div>
   <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
@@ -1409,6 +1476,107 @@ function kbAnnounce(msg,force){const now=Date.now();
  if(!force&&(msg===kbLastAnnounce||now-kbLastAnnounceAt<15000))return false;
  kbLastAnnounce=msg;kbLastAnnounceAt=now;
  const a=$('kbAnnouncer');if(a)a.textContent=msg;return true;}
+/* Quiet Zone (KnxwledgeBot display/decision-display layer only, outside
+   the frozen parity region): in Early mode, while BTC spot hovers
+   within the chosen $ of the exact target (either side), the display
+   sits out as OBSERVING instead of calling. LOCKED always overrides.
+   Probabilities, brain, paper record and server records unchanged;
+   exact % stays visible. Patient already sits out non-LOCKED, and a
+   stale feed / missing target or spot never guesses Observing. */
+const KB_QZ_KEY='kbQuietZoneV1',KB_QZ_PICK=40;
+let kbQz={on:true,amt:KB_QZ_PICK};
+try{const qzSaved=kbStore.get(KB_QZ_KEY,null);
+ if(qzSaved){kbQz.on=qzSaved.on!==false;
+  const qzAmt=Math.round(Number(qzSaved.amt));
+  if(qzAmt>=1&&qzAmt<=100)kbQz.amt=qzAmt;}}catch(e){}
+const kbQzSave=()=>kbStore.set(KB_QZ_KEY,{on:kbQz.on,amt:kbQz.amt});
+let kbQzWin={ticker:null,calls:0,phase:null,obsSince:null};
+let kbQzNow={observing:false,inside:false,locked:false,dist:null,calls:0,obsMs:0};
+const kbQzMoney=v=>'$'+(Math.abs(v)<10?Math.abs(v).toFixed(2)
+ :Math.round(Math.abs(v)).toLocaleString());
+const kbQzDur=ms=>{const sec=Math.max(0,Math.floor(ms/1000));
+ return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');};
+function kbQzPaintSettings(){
+ const cardEl=$('kbQzCard');if(!cardEl)return;
+ cardEl.classList.toggle('off',!kbQz.on);
+ const tg=$('kbQzToggle');
+ tg.textContent=kbQz.on?'On':'Off';
+ tg.setAttribute('aria-pressed',String(kbQz.on));
+ $('kbQzAmt').textContent='$'+kbQz.amt;
+ const pick=$('kbQzPick');
+ pick.textContent=kbQz.amt===KB_QZ_PICK?"KnxwledgeBot's pick"
+  :"KnxwledgeBot's pick: $"+KB_QZ_PICK;
+ pick.classList.toggle('muted',kbQz.amt!==KB_QZ_PICK);
+ const rg=$('kbQzRange');
+ if(Number(rg.value)!==kbQz.amt)rg.value=String(kbQz.amt);
+ rg.setAttribute('aria-valuetext','$'+kbQz.amt+' from the target, either side'
+  +(kbQz.amt===KB_QZ_PICK?", KnxwledgeBot's pick":''));
+ $('kbQzNote').textContent='Early mode waits while BTC hovers within $'+kbQz.amt
+  +' of the target, then calls again once it breaks away. LOCKED always shows, '
+  +'even inside the zone. Paper only — exact probabilities and the record are unchanged.';}
+function kbQzPaintLive(o,observing,obsMs){
+ const callsEl=$('kbQzCalls');if(!callsEl)return;
+ callsEl.textContent=String(kbQzWin.calls);
+ $('kbQzObs').textContent=observing?kbQzDur(obsMs):'—';
+ const live=$('kbQzLive'),where=o&&o.dist!=null
+  ?kbQzMoney(o.dist)+' '+(o.dist>=0?'above':'below')+' the target':null;
+ if(observing)live.textContent='👀 Observing — BTC is hovering '+where
+  +', inside your $'+kbQz.amt+' quiet zone. Observing for '+kbQzDur(obsMs)
+  +(o.mins!=null?' · '+Math.floor(o.mins)+':'
+    +String(Math.floor((o.mins%1)*60)).padStart(2,'0')+' left':'')
+  +'. KnxwledgeBot calls again once it breaks away.';
+ else if(!kbQz.on)live.textContent='Quiet zone off — Early mode calls through the hover near the target.';
+ else if((()=>{try{return kbKdMode!=='early';}catch(e){return false;}})())
+  live.textContent='Patient mode already sits out unless LOCKED — the quiet zone applies to Early mode.';
+ else if(!o||o.dist==null)live.textContent='Waiting for the live feed — the quiet zone never guesses.';
+ else if(o.stale)live.textContent='Feed stale — Observing is never guessed on old data.';
+ else if(o.locked&&Math.abs(o.dist)<=kbQz.amt)
+  live.textContent='🔒 LOCKED overrides the quiet zone — BTC is '+where
+   +', inside your $'+kbQz.amt+' zone, and the lock still shows.';
+ else live.textContent='BTC is '+where+', outside your $'+kbQz.amt
+  +' quiet zone — calling normally.';}
+function kbQzIdle(){
+ kbQzNow={observing:false,inside:false,locked:false,dist:null,
+  calls:kbQzWin.calls,obsMs:0};
+ kbQzPaintLive(null,false,0);return kbQzNow;}
+/* One update per live render. Phase transitions drive the stats:
+   entering calling (first call, breakaway, or a LOCKED entry from
+   Observing) increments Calls this window; the Observing timer is
+   the current stretch only. Stale data and Patient mode freeze the
+   phase instead of inventing a transition. */
+function kbQzUpdate(o){
+ const now=Date.now();
+ if(kbQzWin.ticker!==o.ticker)
+  kbQzWin={ticker:o.ticker,calls:0,phase:null,obsSince:null};
+ const early=kbKdMode==='early';
+ const fresh=!o.stale&&o.dist!=null&&isFinite(o.dist);
+ const inside=fresh&&Math.abs(o.dist)<=kbQz.amt;
+ const observing=!!(kbQz.on&&early&&inside&&!o.locked);
+ if(early&&fresh){
+  const phase=observing?'observing':'calling';
+  if(kbQzWin.phase!==phase){
+   const first=kbQzWin.phase===null;
+   if(phase==='calling'){kbQzWin.calls++;kbQzWin.obsSince=null;
+    if(!first)kbAnnounce('KnxwledgeBot is calling again: '+o.side+' '
+     +o.conf.toFixed(1)+' percent. Paper only.',true);}
+   else{kbQzWin.obsSince=now;
+    kbAnnounce('Observing. BTC is hovering inside your $'+kbQz.amt
+     +' quiet zone. KnxwledgeBot calls again once it breaks away.',true);}
+   kbQzWin.phase=phase;}
+  else if(observing&&kbQzWin.obsSince==null)kbQzWin.obsSince=now;
+ }else if(kbQzWin.phase==='observing')kbQzWin.obsSince=null;
+ const obsMs=observing&&kbQzWin.obsSince?now-kbQzWin.obsSince:0;
+ kbQzNow={observing,inside,locked:!!o.locked,dist:o.dist,
+  calls:kbQzWin.calls,obsMs,amt:kbQz.amt};
+ kbQzPaintLive(o,observing,obsMs);
+ return kbQzNow;}
+(function kbQzWire(){
+ kbQzPaintSettings();kbQzPaintLive(null,false,0);
+ const tg=$('kbQzToggle'),rg=$('kbQzRange');if(!tg||!rg)return;
+ tg.onclick=()=>{kbQz.on=!kbQz.on;kbQzSave();kbQzPaintSettings();render();};
+ rg.oninput=()=>{const v=Math.min(100,Math.max(1,Math.round(Number(rg.value)||KB_QZ_PICK)));
+  if(v!==kbQz.amt){kbQz.amt=v;kbQzSave();}
+  kbQzPaintSettings();render();};})();
 /* Rug pill UI state: expanded/dismissed are per window. Hiding stores
    the level hidden at, so a worse level in the same window re-shows;
    the next window always starts fresh. Display only. */
@@ -1470,8 +1638,11 @@ function kbDoExport(fromQueue){
   'application/json');kbToast('Record exported from this phone.');}
 function kbShareSummary(){const o=kbOwnRecord(),lr=S.lastResult,g=S.lastGauges;
  const lines=['🧠 KnxwledgeBot — It thinks so you don\'t guess. Knxwledge is power'];
- if(lr&&lr.kb)lines.push((lr.kbState?lr.kbState.label+' · ':'')+'Signaled '+lr.kb.side+' '
-  +lr.kb.conf.toFixed(1)+'% · flip '+lr.kb.flip.toFixed(1)+'% · PAPER TRADE '+lr.kb.side);
+ if(lr&&lr.kb)lines.push(lr.kbQz&&lr.kbQz.observing
+  ?'👀 OBSERVING · quiet zone sit-out (paper only) · lean '+lr.kb.side+' '
+   +lr.kb.conf.toFixed(1)+'% · flip '+lr.kb.flip.toFixed(1)+'%'
+  :(lr.kbState?lr.kbState.label+' · ':'')+'Signaled '+lr.kb.side+' '
+   +lr.kb.conf.toFixed(1)+'% · flip '+lr.kb.flip.toFixed(1)+'% · PAPER TRADE '+lr.kb.side);
  if(g)lines.push('Gauges: confidence '+g.conf.toFixed(1)+'% · flip index '+g.flipIndex.toFixed(0)
   +'/100 · target-touch '+g.touch.toFixed(1)+'% · agreement '+g.agree.toFixed(0)
   +'% · buyers '+g.buyPct.toFixed(0)+'% / sellers '+(100-g.buyPct).toFixed(0)+'%');
@@ -2745,13 +2916,20 @@ function kbUpdateSticky(o){
   $('kbStickyMeta').textContent='Waiting for the live feed — nothing guessed';
   $('kbStickyPct').textContent='—';
   bar.setAttribute('aria-label','Live call summary: waiting for feed');return;}
- const{kb,kbState,mins,leftTxt,stale}=o,fc=S.lastForecast;
- bar.className=(kbState.key.startsWith('locked')?'locked ':'')+(stale?'stale':'');
- $('kbStickySide').textContent=kbState.label+' · '+kb.side;
- $('kbStickyMeta').textContent=leftTxt+' left · flip '+kb.flip.toFixed(1)+'%'
-  +(fc?' · forecast '+fmt$(fc.median):'')+(stale?' · DELAYED':' · LIVE');
+ const{kb,kbState,mins,leftTxt,stale}=o,fc=S.lastForecast,qz=o.kbQz;
+ const observing=!!(qz&&qz.observing);
+ bar.className=(kbState.key.startsWith('locked')?'locked ':'')
+  +(observing?'observing ':'')+(stale?'stale':'');
+ $('kbStickySide').textContent=observing?'👀 OBSERVING · KnxwledgeBot'
+  :kbState.label+' · '+kb.side;
+ $('kbStickyMeta').textContent=observing
+  ?'hovering '+kbQzMoney(qz.dist)+' from target · inside $'+qz.amt+' zone · '
+   +leftTxt+' left · LIVE'
+  :leftTxt+' left · flip '+kb.flip.toFixed(1)+'%'
+   +(fc?' · forecast '+fmt$(fc.median):'')+(stale?' · DELAYED':' · LIVE');
  $('kbStickyPct').textContent=kb.conf.toFixed(1)+'%';
- bar.setAttribute('aria-label','Live call summary: '+kbState.label+', '+kb.side+' '
+ bar.setAttribute('aria-label','Live call summary: '
+  +(observing?'Observing, quiet zone sit-out, lean ':'')+kbState.label+', '+kb.side+' '
   +kb.conf.toFixed(1)+' percent, flip risk '+kb.flip.toFixed(1)+' percent, '
   +mins.toFixed(1)+' minutes left'+(fc?', forecast end '+fmt$(fc.median):'')
   +(stale?', delayed feed':', live'));}
@@ -2769,14 +2947,20 @@ function kbUpdateWidget(){
   pv.setAttribute('aria-label','KnxwledgeBot widget preview: waiting for live call, record '
    +o.right+' right, '+o.wrong+' wrong');return;}
  const kb=lr.kb,mins=lr.market?lr.market.minutes_left:null;
- $('kbWidgetState').textContent=lr.kbState.label+' · LIVE';
- $('kbWidgetSide').textContent=kb.side+' '+kb.conf.toFixed(1)+'%';
- $('kbWidgetMeta').textContent='Flip '+kb.flip.toFixed(1)+'%'
-  +(mins!=null?' · '+mins.toFixed(1)+'m left':'')+' · PAPER TRADE '+kb.side;
+ const qzObs=!!(lr.kbQz&&lr.kbQz.observing);
+ $('kbWidgetState').textContent=(qzObs?'👀 OBSERVING':lr.kbState.label)+' · LIVE';
+ $('kbWidgetSide').textContent=qzObs?'Observing · '+kb.side+' '+kb.conf.toFixed(1)+'%'
+  :kb.side+' '+kb.conf.toFixed(1)+'%';
+ $('kbWidgetMeta').textContent=qzObs
+  ?'Hovering '+kbQzMoney(lr.kbQz.dist)+' from target · inside $'+lr.kbQz.amt
+   +' quiet zone · paper sit-out'
+  :'Flip '+kb.flip.toFixed(1)+'%'
+   +(mins!=null?' · '+mins.toFixed(1)+'m left':'')+' · PAPER TRADE '+kb.side;
  $('kbWidgetForecast').textContent=fc?'Forecast end '+fmt$(fc.median)
   +' · 50% cone '+fmt$(fc.lo50)+'–'+fmt$(fc.hi50):'Forecast end — · paper only';
  $('kbWidgetFlipFill').style.width=clamp(kb.flip,0,100)+'%';
- pv.setAttribute('aria-label','KnxwledgeBot widget preview: '+lr.kbState.label+', '
+ pv.setAttribute('aria-label','KnxwledgeBot widget preview: '
+  +(qzObs?'Observing, quiet zone sit-out, lean ':'')+lr.kbState.label+', '
   +kb.side+' '+kb.conf.toFixed(1)+' percent, flip risk '+kb.flip.toFixed(1)+' percent'
   +(fc?', forecast end '+fmt$(fc.median):'')+', record '+o.right+' right, '+o.wrong+' wrong');}
 function kbRenderServerRecord(){
@@ -3261,33 +3445,35 @@ function kbDesk(o){
  $('kdChop').insertAdjacentHTML('afterbegin','<div class="kdmeter" role="img" aria-label="Choppiness meter: '+ld.changes+' lead changes"><i style="width:'+chopPct+'%"></i></div>');
  // 3) quiet zone + 7) Early/Patient
  const q=$('kdQuiet');
+ const qzObs=!!(o.kbQz&&o.kbQz.observing);
  if(quiet){if(!S.kdQuietSince||S.kdQuietTicker!==ticker){S.kdQuietSince=now;S.kdQuietTicker=ticker;}}
  else S.kdQuietSince=null;
  const quietExit=Math.max(0,0.25*typLeft-Math.abs(dist));
- if(quiet){q.className='on';
-  q.textContent='🤫 QUIET ZONE — spot is only '+fmt$(Math.abs(dist))+' from target ('
-   +distMult.toFixed(2)+'× the typical move left, in zone '+Math.round((now-S.kdQuietSince)/1000)+'s). '
-   +'Needs '+fmt$(quietExit)+' more distance to exit. Too close for a strong call'
+ if(quiet&&!qzObs){q.className='on';
+  q.textContent='🤫 CLOSE TO TARGET — spot is only '+fmt$(Math.abs(dist))+' from target ('
+   +distMult.toFixed(2)+'× the typical move left, this close for '+Math.round((now-S.kdQuietSince)/1000)+'s). '
+   +'Needs '+fmt$(quietExit)+' more distance to clear the typical-move check. Too close for a strong call'
    +(kbKdMode==='patient'?'; Patient mode sits this out unless it LOCKs.':'; Early mode still leans '+side+'.');}
  else{q.className='';q.textContent='';}
  const qEl=$('quiet');if(qEl)qEl.textContent=quiet
-  ?'🤫 In quiet zone: '+fmt$(Math.abs(dist))+' from target = '+distMult.toFixed(2)+'× typical-left; '
-   +fmt$(quietExit)+' more distance exits it.'
-  :'Not quiet: '+fmt$(Math.abs(dist))+' from target = '+distMult.toFixed(2)+'× typical-left (quiet under 0.25×).';
+  ?'🤫 Close to target: '+fmt$(Math.abs(dist))+' from target = '+distMult.toFixed(2)+'× typical-left; '
+   +fmt$(quietExit)+' more distance clears it.'
+  :'Not close: '+fmt$(Math.abs(dist))+' from target = '+distMult.toFixed(2)+'× typical-left (close under 0.25×).';
  const patientSit=kbKdMode==='patient'&&!kbState.key.startsWith('locked');
  $('kdModeNote').textContent=kbKdMode==='patient'
   ?(patientSit?'🧠 Patient: '+kbState.label+' is not LOCKED — sit-out (disclosed in Record). Paper lean stays '+side+' '+kb.conf.toFixed(1)+'%.'
     :'🧠 Patient: LOCKED '+side+' — the one state Patient acts on, paper only.')
+  :qzObs?'⚡ Early: 👀 Observing inside your $'+o.kbQz.amt+' quiet zone — paper sit-out until BTC breaks away or LOCKs. Lean stays '+side+' '+kb.conf.toFixed(1)+'%.'
   :'⚡ Early: act on the chart lean ('+side+' '+kb.conf.toFixed(1)+'%). Patient would wait for LOCKED.';
  // 14) sat-out disclosure: WAIT state, or Patient sit-out, once per window
- if((kbState.key==='wait'||patientSit)&&!kbKdLocal.satOut[ticker]){
-  kbKdLocal.satOut[ticker]={state:kbState.label,mode:kbKdMode,t:now};kbKdSave(kbKdLocal);}
+ if((kbState.key==='wait'||patientSit||qzObs)&&!kbKdLocal.satOut[ticker]){
+  kbKdLocal.satOut[ticker]={state:qzObs?'👀 OBSERVING':kbState.label,mode:kbKdMode,t:now};kbKdSave(kbKdLocal);}
  // 4) typical move
  rows($('kdTypical'),[
   ['Typical 15m move','±'+fmt$(typFull)+' (volatility estimate)'],
   ['Typical move left','±'+fmt$(typLeft)+' in '+mins.toFixed(1)+'m'],
   ['Distance vs typical',fmt$(Math.abs(dist))+' = '+distMult.toFixed(2)+'× typical-left'
-   +(quiet?' · quiet zone':distMult>=1?' · beyond one typical move':'')],
+   +(quiet?' · close to target':distMult>=1?' · beyond one typical move':'')],
   ['Typical band by close',fmt$(effSpot-typLeft)+' – '+fmt$(effSpot+typLeft)
    +' · target '+(Math.abs(dist)<=typLeft?'inside the band — flip is ordinary':'outside the band — flip needs a big move')]]);
  // 8) chance of losing the lead (distance/volatility estimate, labeled)
@@ -3385,8 +3571,11 @@ function kbDesk(o){
   txt:'🧭 Regime '+zero.regime.kind+' — '+zero.regime.detail+'. Lock refused until it clears.'};
  else if(kb.flip>=45)watch={k:'flip',src:'flip risk',
   txt:'Flip risk '+kb.flip.toFixed(1)+'% — near coin flip; distance can vanish in one candle.'};
- else if(quiet)watch={k:'quiet',src:'quiet zone (distance vs typical move)',
-  txt:'Quiet zone: only '+fmt$(Math.abs(dist))+' from target with '+mins.toFixed(1)+'m left.'};
+ else if(qzObs)watch={k:'qzobs',src:'quiet zone (Early mode sit-out)',
+  txt:'👀 Observing: BTC is hovering '+kbQzMoney(dist)+' from the target, inside your $'
+   +o.kbQz.amt+' quiet zone with '+mins.toFixed(1)+'m left. Calls again on breakaway; LOCKED overrides.'};
+ else if(quiet)watch={k:'quiet',src:'close-to-target check (distance vs typical move)',
+  txt:'Close to target: only '+fmt$(Math.abs(dist))+' from target with '+mins.toFixed(1)+'m left.'};
  else if(ld.changes>=3)watch={k:'chop',src:'lead-change counter',
   txt:'Chop: lead changed '+ld.changes+'× this window — state can flip again.'};
  else if(warns.some(w=>w[1]&&w[0]!=='Stale feed')){
@@ -3407,7 +3596,8 @@ function kbDesk(o){
   :'flip risk falls and distance confirms the '+side+' side';
  rows($('kdWatchRows'),[
   ['Source',watch.src],['Present for',watchHeld+'s on this phone'],['Clears when',watchClears],
-  ['State / mode',kbState.label+' · '+kbKdMode+(patientSit?' · Patient sit-out':'')]]);
+  ['State / mode',(qzObs?'👀 OBSERVING (underlying '+kbState.label+')':kbState.label)
+   +' · '+kbKdMode+(patientSit?' · Patient sit-out':qzObs?' · quiet-zone sit-out':'')]]);
  // 6) candlesticks + pattern; 12) measured base rates
  kbDrawCandles(market);
  const liveC=kbLiveCandles(S.candles1m||[],60).slice(-30);
@@ -3447,7 +3637,7 @@ function kbDesk(o){
  if(!S.kdPrevSavedAt||now-S.kdPrevSavedAt>10000){S.kdPrevSavedAt=now;kbKdSave(kbKdLocal);}
  const gc=$('kdGlanceChips');
  if(gc)gc.innerHTML='<span class="kdchip '+(ld.changes>=3?'warn':'')+'">chop '+ld.changes+' flip'+(ld.changes===1?'':'s')+'</span>'
-  +'<span class="kdchip '+(quiet?'warn':'')+'">'+(quiet?'🤫 quiet zone':distMult.toFixed(2)+'× typical')+'</span>'
+  +'<span class="kdchip '+(quiet?'warn':'')+'">'+(quiet?'🤫 close to target':distMult.toFixed(2)+'× typical')+'</span>'
   +'<span class="kdchip">'+side+' pressure '+(pressureC>=0?'+':'')+pressureC.toFixed(0)+'¢</span>'
   +(rug?'<span class="kdchip '+(rug.level==='low'?'':'warn')+'">🧶 rug '+rug.level+' '+rug.score+'/100</span>':'')
   +(zero?'<span class="kdchip '+(zero.regime.lockBlock?'warn':'')+'">🧭 '+esc(zero.regime.kind)+'</span>'
@@ -3484,7 +3674,7 @@ function render(){
   $('winTxt').textContent='waiting · '+missing;
   $('narr').textContent='Waiting for the live feed. Still missing: '+missing+'. No call is shown until both land — dashes mean “not in yet,” never a guess.'
    +(Object.keys(S.feedErr).length?' '+Object.values(S.feedErr).join('; ')+'.':'')+' Retrying automatically.';
-  setMood(('onLine' in navigator)&&!navigator.onLine?'sleepy':'thinking',(('onLine' in navigator)&&!navigator.onLine?'sleepy — offline, waiting to reconnect':'thinking… waiting for feed'));setRing(null);drawEeg(null,null);try{kbUpdateSticky(null);kbUpdateWidget();}catch(e){}return;}
+  setMood(('onLine' in navigator)&&!navigator.onLine?'sleepy':'thinking',(('onLine' in navigator)&&!navigator.onLine?'sleepy — offline, waiting to reconnect':'thinking… waiting for feed'));setRing(null);drawEeg(null,null);try{kbQzIdle();if(S.lastResult)S.lastResult.kbQz=kbQzNow;kbUpdateSticky(null);kbUpdateWidget();}catch(e){}return;}
  const m=S.mkt,close=new Date(m.close_time),open=new Date(m.open_time);
  const mins=Math.max(0,(close-now)/60000);
  const market={minutes_left:mins,target:parseFloat(m.floor_strike),
@@ -3532,10 +3722,25 @@ function render(){
  const kbAlignedZ=(side==='UP'?1:-1)*(kbZden?dist/kbZden:0);
  const kbState=kbCallState(kb,mins,kbAlignedZ,stale,rug,zero);
  S.lastResult.kbState=kbState;
- $('kbState').className='kbstate '+kbState.key;
- $('kbStateTxt').textContent=kbState.label;
- $('kbStateWhy').textContent=kbState.why;
- $('kbState').setAttribute('aria-label','Call state '+kbState.label+'. '+kbState.why);
+ const kbQzState=kbQzUpdate({ticker:m.ticker,dist,mins,stale,
+  locked:kbState.key.startsWith('locked'),side,conf:kb.conf});
+ S.lastResult.kbQz=kbQzState;
+ const qzHover='BTC is hovering '+kbQzMoney(dist)+' '+(dist>=0?'above':'below')
+  +' the target, inside your $'+kbQzState.amt+' quiet zone.';
+ const kbDispState=kbQzState.observing
+  ?{key:'observing',label:'👀 OBSERVING',
+    why:qzHover+' KnxwledgeBot calls again once it breaks away. Observing for '
+     +kbQzDur(kbQzState.obsMs)+' · '+leftTxt+' left. Lean stays '+side+' '
+     +kb.conf.toFixed(1)+'% (exact % unchanged) · flip '+kb.flip.toFixed(1)
+     +'%. Paper sit-out — LOCKED would override the zone.'}
+  :kbState;
+ if(kbQzState.observing){
+  $('eyebrow').textContent='OBSERVING · '+leftTxt+' LEFT · AUTO';
+  $('heroCall').innerHTML='<span class="observing">Observing.</span>';}
+ $('kbState').className='kbstate '+kbDispState.key;
+ $('kbStateTxt').textContent=kbDispState.label;
+ $('kbStateWhy').textContent=kbDispState.why;
+ $('kbState').setAttribute('aria-label','Call state '+kbDispState.label+'. '+kbDispState.why);
  try{kbLockedHaptic(m.ticker,kbState);}catch(e){}
  kbRenderRug(rug,kb,m.ticker);
  const rankedNoTrade=kbRankedNoTrade({kb,kbState,rug,zero,askC,maxC,jobs,stale,mins,dist,
@@ -3553,11 +3758,25 @@ function render(){
     +zero.decay.label.toLowerCase()+').':'')
   +' Always PAPER TRADE '+side+' on paper.';
  const decision=kbDecision(side);
- $('decPill').textContent=decision;
- $('decPill').className='tagpill paper';
- $('decPill').setAttribute('aria-label','Decision: '+decision+'.');
- $('donot').textContent='Ask '+askC.toFixed(1)+'¢ vs max '+(maxC==null?'—':maxC.toFixed(1)+'¢')
-  +'.';
+ if(kbQzState.observing){
+  $('narr').textContent=qzHover+' KnxwledgeBot is observing instead of calling — '
+   +'it calls again once BTC breaks away, and LOCKED always shows. Lean stays '
+   +side+' '+kb.conf.toFixed(1)+'% (exact % unchanged, frozen base '
+   +kb.frozenSide+' '+Math.max(kb.frozenUp,100-kb.frozenUp).toFixed(1)
+   +'%, flip risk '+kb.flip.toFixed(1)+'%) with '+mins.toFixed(1)
+   +' minutes left. Paper sit-out, disclosed.';
+  $('decPill').textContent='👀 OBSERVING — WAIT (paper sit-out)';
+  $('decPill').className='tagpill observing';
+  $('decPill').setAttribute('aria-label','Decision: observing, quiet zone paper sit-out. Lean '
+   +side+' '+kb.conf.toFixed(1)+' percent.');
+  $('donot').textContent='No paper call while observing · ask '+askC.toFixed(1)
+   +'¢ vs max '+(maxC==null?'—':maxC.toFixed(1)+'¢')+'.';
+ }else{
+  $('decPill').textContent=decision;
+  $('decPill').className='tagpill paper';
+  $('decPill').setAttribute('aria-label','Decision: '+decision+'.');
+  $('donot').textContent='Ask '+askC.toFixed(1)+'¢ vs max '+(maxC==null?'—':maxC.toFixed(1)+'¢')
+   +'.';}
  $('barU').style.width=kb.up+'%';$('barD').style.width=kb.down+'%';
  $('labU').textContent=kb.up>=22?'UP '+kb.up.toFixed(1)+'%':kb.up>=12?kb.up.toFixed(0)+'%':'';
  $('labD').textContent=kb.down>=22?'DOWN '+kb.down.toFixed(1)+'%':kb.down>=12?kb.down.toFixed(0)+'%':'';
@@ -3571,7 +3790,7 @@ function render(){
  try{kbRenderGauges({kb,r,flow,effSpot,market,mins,dist,ctx,stale,rug});}catch(e){kbErrAdd('gauges',e.message);}
  try{kbRenderForecast({kb,market,mins,effSpot,ctx,stale,jobs});}catch(e){kbErrAdd('forecast',e.message);}
  {const mood=kbMoodFor(kb,kbState,rug,stale);setMood(mood[0],mood[1]);
-  kbAnnounce(kbState.label+', '+side+' '+kb.conf.toFixed(1)+' percent, flip risk '+kb.flip.toFixed(1)+' percent.');}
+  kbAnnounce(kbDispState.label+', '+side+' '+kb.conf.toFixed(1)+' percent, flip risk '+kb.flip.toFixed(1)+' percent.');}
  const hr=session.hour_up_rate!=null?(session.hour_up_rate*100).toFixed(1):null;
  $('sessV').textContent=hr!=null?hr+'% up this hour':'—';
  $('sessS').textContent=(session.weekday_name||'—')+' '+(session.session||'—')+' ('+(session.day_type||'—')+') · session up '
@@ -3580,13 +3799,13 @@ function render(){
  $('coinflip').textContent=kb.conf<55?'Coin-flip territory. A lean near 50% is not a prophecy.':'';
  $('tNow').textContent=side+' '+kb.conf.toFixed(1)+'%';
  $('tNowS').textContent='flip '+kb.flip.toFixed(1)+'% · frozen grade '+r.signal_strength.grade;
- $('tDec').textContent=decision;
- $('tDec').className='v up';
+ $('tDec').textContent=kbQzState.observing?'👀 OBSERVING — WAIT':decision;
+ $('tDec').className='v '+(kbQzState.observing?'amber':'up');
  $('tDecS').textContent='ask '+askC.toFixed(1)+'¢ vs max '+(maxC==null?'—':maxC.toFixed(1)+'¢');
  const chartInd=r.disagreement.indicators.filter(i=>/EMA|VWAP|MACD|RSI/.test(i.name));
  rows($('evRows'),[
   ['Grade',r.signal_strength.grade+' · '+r.signal_strength.label+' · '+r.signal_strength.score+'/100'],
-  ['Call state',kbState.label],
+  ['Call state',kbDispState.label+(kbQzState.observing?' (underlying '+kbState.label+')':'')],
   ['Flip risk',kb.flip.toFixed(1)+'%'],
   ['Rug risk',rug.level.toUpperCase()+' '+rug.score+'/100'
    +(rug.penalty?' · −'+rug.penalty+'pp ('+kb.preRugConf.toFixed(1)+'% → '
@@ -3688,8 +3907,8 @@ function render(){
  $('desk').textContent=$('narr').textContent;
  rows($('deskRows'),[
   ['Regime',(ctx.live&&ctx.live.regime&&ctx.live.regime.label)||'—'],
-  ['Call state',kbState.label],
-  ['Decision',decision],
+  ['Call state',kbDispState.label+(kbQzState.observing?' (underlying '+kbState.label+')':'')],
+  ['Decision',kbQzState.observing?'👀 OBSERVING — WAIT (paper sit-out)':decision],
   ['Watch',oneThing(rD,market,mins,stale,ctx)]]);
  // Full desk detail: feeds, blend, flow, reversal, evidence — rendered values only.
  const revD=S.lastReversal;
@@ -3744,10 +3963,10 @@ function render(){
   ['Taker imbalance',S.kalshiFlow&&S.kalshiFlow.trade_imbalance!=null?S.kalshiFlow.trade_imbalance:'—']]
   :[['Tape','unavailable right now']]);
  recordReading(m,rD,market,mins);
- try{kbDesk({m,kb,kbState,market,mins,effSpot,dist,stale,ctx,flow,r,askC,rug,zero,ranked:rankedNoTrade});}catch(e){}
+ try{kbDesk({m,kb,kbState,market,mins,effSpot,dist,stale,ctx,flow,r,askC,rug,zero,ranked:rankedNoTrade,kbQz:kbQzState});}catch(e){}
  try{kbProphetInfo({m,r,kb,kbState,market,mins,askC,maxC,kbGuide,stale,rug,zero});}catch(e){}
  $('oneThingCall').textContent=$('oneThing').textContent;
- try{kbUpdateSticky({kb,kbState,mins,leftTxt,stale});kbUpdateWidget();}catch(e){}
+ try{kbUpdateSticky({kb,kbState,mins,leftTxt,stale,kbQz:kbQzState});kbUpdateWidget();}catch(e){}
  renderCharts(market);
 }
 /* tabs + density */

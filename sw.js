@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'knxwledgebot-rebuild-v42';
+const CACHE = 'knxwledgebot-rebuild-v43';
 const SHELL = ['./', 'index.html', 'brain.png', 'manifest.webmanifest'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
