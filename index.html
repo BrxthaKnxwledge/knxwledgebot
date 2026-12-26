@@ -858,6 +858,7 @@ body.kbNavy #kbSettingsSheet .card{background:#0a3555}
    <div id="kbDeepStatus" role="status" aria-live="polite">10,000 paths live · 1,000,000-path deep check on tap or auto at minute 5/11 · shadow only</div>
   </div>
   <div id="kbScalp" role="region" aria-label="Scalp Radar paper shadow"><button type="button" class="kbShadowPill" id="kbScalpPill" aria-expanded="false" aria-controls="kbScalpDetail" aria-label="Scalp Radar paper shadow: collecting"><span class="kbShadowPillTxt" id="kbScalpPillTxt">⚡ Scalp Radar (paper shadow) — collecting…</span><span class="kbShadowChev" id="kbScalpChev" aria-hidden="true">▾</span></button><div class="kbShadowDetail" id="kbScalpDetail" hidden></div></div>
+  <div id="kbNext" role="region" aria-label="Next Window Radar shadow"><button type="button" class="kbShadowPill" id="kbNextPill" aria-expanded="false" aria-controls="kbNextDetail" aria-label="Next Window Radar shadow: collecting, active minute 12 to 15"><span class="kbShadowPillTxt" id="kbNextPillTxt">🔭 Next Window Radar (shadow) — collecting · active minute 12–15</span><span class="kbShadowChev" id="kbNextChev" aria-hidden="true">▾</span></button><div class="kbShadowDetail" id="kbNextDetail" hidden></div></div>
   <div class="kdchips glancehide"><span class="kdchip" id="kdRsi" role="img" aria-label="RSI reading: waiting">RSI — reading, not a signal</span>
   <span class="kdchip" id="kdMtfMini">1m — · 5m — · 15m —</span></div>
   <div class="glancehide" id="kdQuiet" role="status"></div>
@@ -983,7 +984,7 @@ body.kbNavy #kbSettingsSheet .card{background:#0a3555}
   <h2 class="serif">State, pressure &amp; patience.</h2>
   <div class="plab">Rug-pull check · 10 factors</div><div id="kdRugRows"><p class="note">Loads with the live call.</p></div>
   <div class="plab">News context · shadow only, not applied</div><div id="kbNewsDeskRows"><p class="note">Collecting news context — unavailable feeds score 0, never guessed.</p></div>
-  <div class="plab">Flip Radar · Settlement Lens · Weather Ensemble · Scalp Radar · shadow only</div><div id="kbShadowDeskRows"><p class="note">Shadow radars load with the live call — evidence only, call unchanged.</p></div>
+  <div class="plab">Flip Radar · Settlement Lens · Weather Ensemble · Scalp Radar · Next Window Radar · shadow only</div><div id="kbShadowDeskRows"><p class="note">Shadow radars load with the live call — evidence only, call unchanged.</p></div>
   <div class="plab">Regime · decay · disagreement · session</div>
   <div class="kdmeter" id="kdDisagreeMeter" role="img" aria-label="Disagreement meter: waiting"><i style="width:0%"></i></div>
   <div id="kdZeroRows"><p class="note">Loads with the live call.</p></div>
@@ -1061,7 +1062,7 @@ body.kbNavy #kbSettingsSheet .card{background:#0a3555}
  <div class="card fullonly"><h2 class="serif">Archive · ledger detail (local/imported)</h2><div id="ledgerDetailRows"></div></div>
  <div class="card fullonly"><h2 class="serif">Archive · calibration honesty (local/imported)</h2><div id="calRows"><p class="note">Collecting KnxwledgeBot windows since Dec 25, 2026.</p></div>
   <p class="note">Calibration asks: when the model says 60%, does it win about 60% of the time? Brier scores probability honesty (lower is better; 0.25 is a coin flip saying 50% every time). ECE is the average gap between stated confidence and actual win rate. These are secondary archive numbers from locally recorded + Space-imported windows since creation — small samples are labeled collecting, not dressed up. The headline record is the server settlement record above.</p></div>
- <div class="card fullonly"><h2 class="serif">Shadow evidence · Flip / Settlement / Weather / Scalp</h2><div id="kbShadowEvidenceRows"><p class="note">Collecting shadow snapshots — graded after close, never merged into the server record.</p></div><p class="note">Flip Radar, Settlement Lens and Weather Ensemble snapshots log at minutes 1/3/5/7/11 on this phone and grade against official settlement where the server feed carries the window, else a labeled device-archive estimate. Scalp Radar keeps a separate paper book with entry, exit, fees and P&amp;L. None of this rewrites or merges into the canonical server settlement record.</p></div>
+ <div class="card fullonly"><h2 class="serif">Shadow evidence · Flip / Settlement / Weather / Scalp / Next Window</h2><div id="kbShadowEvidenceRows"><p class="note">Collecting shadow snapshots — graded after close, never merged into the server record.</p></div><p class="note">Flip Radar, Settlement Lens and Weather Ensemble snapshots log at minutes 1/3/5/7/11 on this phone and grade against official settlement where the server feed carries the window, else a labeled device-archive estimate. Scalp Radar keeps a separate paper book with entry, exit, fees and P&amp;L. Next Window Radar logs one snapshot per window in the minute 12–15 bucket and grades it against the next window's official settlement from the server record feed where available, else a labeled device-archive estimate, with its own Brier and calibration buckets. None of this rewrites or merges into the canonical server settlement record.</p></div>
  <div class="card fullonly"><h2 class="serif">Record honesty · server canonical + archive</h2><div id="ledgerHonestyRows"><p class="note">Loading server record…</p></div>
   <p class="note">Headline = server settlement record, losses included, never rewritten. The local/imported archive is secondary and never merged in. Accuracy and the $5 book are separate scoreboards.</p></div>
  <div class="card fullonly"><h2 class="serif">Archive · settled windows (local/imported)</h2><div id="ledgerRows" class="ledger"><p class="note">Settled KnxwledgeBot windows load with the record. Losses show here too — nothing is hidden.</p></div></div>
@@ -1116,6 +1117,7 @@ body.kbNavy #kbSettingsSheet .card{background:#0a3555}
   <p class="note"><b>🎯 Settlement Lens (shadow)</b> — forecasts the final 60-second BRTI-style average from constituent venue mids (BRTI approximation, never official BRTI; Crypto.com USDT is reference-only, stale/unavailable venues excluded). Final minute shows estimated locked prints and the exact remaining average needed to flip.</p>
   <p class="note"><b>🌦️ Weather Ensemble (shadow)</b> — nowcasting, data assimilation, 10,000 simulated settlement paths live plus an optional 1,000,000-path deep check (tap, or auto at minute 5/11, chunked in the background with progress and cancel) across trend/mean-reversion/breakout/flow-shock/liquidation/chop/settlement-average scenarios, analog forecasting, bias correction, regime models, uncertainty cones, warning integration, verification and model weighting by recent Brier.</p>
   <p class="note"><b>⚡ Scalp Radar (paper shadow)</b> — quick paper entry/exit plan only when expected move beats fees + spread: entry ask, target exit, stop, thesis break and minute-11 time stop, with a separate paper scalp book recording entry/exit/fees/P&amp;L. No orders; KnxwledgeBot PAPER lean unchanged.</p>
+  <p class="note"><b>🔭 Next Window Radar (shadow)</b> — active only in minute 12–15 of the current window (collecting/waiting before that, no early %). It reads the Settlement Lens settlement-average forecast as the estimated next target, spot distance vs that estimate, velocity/acceleration nowcast, buyer/seller imbalance + CVD proxy, order-book depth walls + wall thinning, chart breakout/rejection wick/EMA slope, volatility exhaustion / mean-reversion stretch, and analog next-window outcomes from recorded archive/server windows (sample size labeled; under 5 analogs scores 0). Output is next-window UP/DOWN exact %, continuation vs reversal, confidence/grade, ranked causes, and an opening scalp guard in Scalp Radar language (paper only: enter only if the opening ask is at/below the guard, spread ≤6¢, and the first minute confirms — the next ask is unavailable until the open and is never guessed). Unavailable factors score 0 and say so. One snapshot logs per window in the minute 12–15 bucket and grades against the next window's settlement, separate from the canonical server settlement record. Shadow only: brain %, side, state and PAPER lean unchanged.</p>
   <p class="note"><b>🧠 Brain glow</b> — the glow around the brain and call card grows with confidence and changes colour by state: green when LOCKED, amber while Observing or under high rug risk, pink at severe rug risk, grey when the feed is stale, sky/pink otherwise. It is a steady shadow — no flashing — and respects reduced-motion settings. Display only; the exact % stays in charge.</p>
   <p class="note"><b>📌 Sticky bar forecast</b> — the sticky call bar shows the forecast end price and how far it sits from the target, updating live. Waiting or stale feeds are labeled, never guessed.</p></div>
  <div class="card fullonly"><h2 class="serif">Signals</h2><div id="signalsFull"><p class="note">Signals load with the live call.</p></div></div>
@@ -1876,7 +1878,7 @@ function kbDownload(name,text,type){const blob=new Blob([text],{type:type||'text
 function kbDoExport(fromQueue){
  if(!fromQueue&&('onLine' in navigator)&&!navigator.onLine){kbQueueAdd('export','Export record JSON');return;}
  kbDownload('knxwledgebot-record.json',
-  JSON.stringify({bot:'KnxwledgeBot',canonical_record:'server settlement',server_record:(typeof kbServerBot==='function'?kbServerBot():null),server_feed:(typeof kbServerMeta==='function'?kbServerMeta():null),archive_local_imported_secondary:kbOwnRecord(),shadow_evidence:(typeof kbShadowLoad==='function'?kbShadowLoad():null),paper_scalp_book:(typeof kbScalpLoad==='function'?kbScalpLoad():null),weather_deep_check:(typeof KB_DEEP!=='undefined'?KB_DEEP.result:null)},null,2),
+  JSON.stringify({bot:'KnxwledgeBot',canonical_record:'server settlement',server_record:(typeof kbServerBot==='function'?kbServerBot():null),server_feed:(typeof kbServerMeta==='function'?kbServerMeta():null),archive_local_imported_secondary:kbOwnRecord(),shadow_evidence:(typeof kbShadowLoad==='function'?kbShadowLoad():null),paper_scalp_book:(typeof kbScalpLoad==='function'?kbScalpLoad():null),next_window_radar_shadow:(typeof kbNextLoad==='function'?kbNextLoad():null),weather_deep_check:(typeof KB_DEEP!=='undefined'?KB_DEEP.result:null)},null,2),
   'application/json');kbToast('Record exported from this phone.');}
 function kbShareSummary(){const o=kbOwnRecord(),lr=S.lastResult,g=S.lastGauges;
  const lines=['🧠 KnxwledgeBot — It thinks so you don\'t guess. Knxwledge is power'];
@@ -1893,6 +1895,7 @@ function kbShareSummary(){const o=kbOwnRecord(),lr=S.lastResult,g=S.lastGauges;
   +(fc.div==null?'':' · brain vs market '+(fc.div>=0?'+':'')+fc.div.toFixed(1)+'pp'));
  if(lr&&lr.rug&&lr.rug.level!=='low')lines.push('🧶 Rug risk '+lr.rug.level.toUpperCase()+' '+lr.rug.score+'/100 — NOT LOCKED');
  const shd=S.lastShadows;
+ if(shd&&shd.nextRadar&&shd.nextRadar.active)lines.push('🔭 Next Window Radar shadow: UP '+shd.nextRadar.pUp.toFixed(1)+'% / DOWN '+shd.nextRadar.pDown.toFixed(1)+'% · '+shd.nextRadar.label+' · grade '+shd.nextRadar.grade+' · opening scalp guard '+shd.nextRadar.scalpGuard.side+' only if ask ≤'+shd.nextRadar.scalpGuard.maxAskC.toFixed(1)+'¢, spread ≤'+shd.nextRadar.scalpGuard.spreadGuardC+'¢ + confirmation (paper shadow, call unchanged)');
  if(shd)lines.push('📡 Flip Radar shadow '+shd.flipRadar.level+' '+shd.flipRadar.p11.toFixed(1)+'% by minute 11 · 🎯 Settlement Lens settle UP '+shd.settlement.pUpSettle.toFixed(1)+'% · 🌦️ Weather '+shd.weather.side+' '+shd.weather.conf.toFixed(1)+'% · ⚡ Scalp '+shd.scalp.best.status+' '+shd.scalp.best.side+' (shadow/paper, call unchanged)');
  const sb=(typeof kbServerBot==='function')?kbServerBot():null;
  lines.push(sb?('🌐 Server settlement record (canonical): '+sb.right+'R / '+sb.wrong+'W · '+Number(sb.pct).toFixed(1)+'% · '+sb.pending+' pending · $5 book '+((sb.book_5usd<0?'−$':'$')+Math.abs(sb.book_5usd).toFixed(2))+' paper')
@@ -4642,6 +4645,151 @@ function kbDeepWire(){
  cancel.onclick=kbDeepCancel;
  auto.onclick=()=>{KB_DEEP.auto=!KB_DEEP.auto;kbStore.set('kbDeepAuto',KB_DEEP.auto);kbDeepPaint()};
  kbDeepPaint()}
+
+/* Next Window Radar (shadow): minute 12-15 read on the NEXT window.
+   Estimated next target = Settlement Lens settlement-average forecast.
+   Signed factors toward UP; unavailable factors score 0, never invented.
+   Never moves brain %/side/state/PAPER lean/canonical server record. */
+function kbNextAnalogRows(rows){
+ const byOpen={};
+ for(const r of rows||[]){if(!r||!isFinite(r.openMs)||(r.settled!=='UP'&&r.settled!=='DOWN'))continue;
+  const k=String(Math.round(r.openMs/60000)*60000),cur=byOpen[k];
+  if(!cur||r.source==='server')byOpen[k]={openMs:+k,settled:r.settled,source:r.source||'archive'}}
+ const sorted=Object.values(byOpen).sort((x,y)=>x.openMs-y.openMs),out=[];
+ for(let i=1;i<sorted.length;i++){const gap=sorted[i].openMs-sorted[i-1].openMs;
+  if(Math.abs(gap-900000)<=60000)out.push({prevSettled:sorted[i-1].settled,
+   nextSettled:sorted[i].settled,source:sorted[i].source,openMs:sorted[i-1].openMs})}
+ return out}
+function kbNextCalc(a){
+ const elapsed=a.elapsed!=null?a.elapsed:15-a.mins;
+ const curSide=a.settlement&&a.settlement.pUpSettle!=null
+  ?(a.settlement.pUpSettle>=50?'UP':'DOWN'):(a.side||'UP');
+ if(elapsed<12)return{active:false,waiting:true,elapsed,minsToActive:12-elapsed,
+  curSide,pUp:null,pDown:null,side:null,conf:null,grade:'collecting',label:'collecting',
+  causes:[],factors:[],unavailable:['all factors — Next Window Radar activates at minute 12'],
+  estNextTarget:null,analog:{n:0,pool:0,pUp:null,label:'collecting — activates at minute 12'},
+  scalpGuard:null};
+ const F=[],add=(name,score,weight,detail,avail)=>F.push({name,
+  score:avail?clamp(score,-1,1):0,weight,detail,avail:!!avail,
+  pts:avail?clamp(score,-1,1)*weight:0});
+ const spot=a.spot,nextSpread=Math.max(1,a.nextSpread||spot*(a.sig15||0.002));
+ const sl=a.settlement||null,est=sl&&isFinite(sl.forecastAvg)?sl.forecastAvg:null;
+ const distNext=est!=null?spot-est:null;
+ add('Spot vs estimated next target',distNext==null?0:clamp(distNext/nextSpread*0.9,-1,1),.55,
+  est==null?'Settlement Lens forecast unavailable — scored 0, not guessed'
+   :'spot '+fmt$(spot)+' vs est. next target '+fmt$(est)+' ('+(distNext>=0?'+':'−')
+    +fmt$(Math.abs(distNext))+', z '+(distNext/nextSpread).toFixed(2)
+    +' vs typical 15m move ≈ '+fmt$(nextSpread)+') · '+(sl.compositeSrc||'Settlement Lens'),
+  est!=null);
+ const cs=a.cs||[],cl=a.closes||[];let vel=null,acc=null;
+ if(cl.length>=7){vel=(cl.at(-1)-cl.at(-4))/3;acc=vel-(cl.at(-4)-cl.at(-7))/3}
+ add('Velocity + acceleration (nowcast)',
+  vel==null?0:clamp(vel*5/nextSpread+clamp((acc||0)*6/nextSpread,-1,1)*.35,-1,1),.45,
+  vel==null?'collecting candles — scored 0'
+   :'velocity '+(vel>=0?'+':'−')+'$'+Math.abs(vel).toFixed(1)+'/min · acceleration '
+    +(acc>=0?'+':'−')+'$'+Math.abs(acc).toFixed(1)+'/min²'
+    +(a.weatherNowcast?' · Weather nowcast score '+a.weatherNowcast.score.toFixed(2):''),
+  vel!=null);
+ const flow=a.tape?clamp((a.tape.buy-.5)*2.4,-1,1):null;
+ let cvd=null,cvdTxt='collecting candles';
+ if(cs.length>=12){const signed=cs.slice(-12).map(c=>clamp((c.c-c.o)/Math.max(c.h-c.l,.01),-1,1)*(c.v||0));
+  const nowS=signed.slice(-6).reduce((x,y)=>x+y,0),prevS=signed.slice(0,6).reduce((x,y)=>x+y,0);
+  cvd=clamp((nowS-prevS)/Math.max(1,Math.abs(nowS)+Math.abs(prevS)),-1,1);
+  cvdTxt='CVD proxy '+(cvd>=0?'buying':'selling')}
+ const flowAvail=flow!=null||cvd!=null;
+ add('Buyers/sellers + CVD proxy',
+  flowAvail?clamp((flow||0)*.65+(cvd||0)*.55,-1,1):0,.35,
+  flowAvail?((flow==null?'tape unavailable':Math.round(a.tape.buy*100)+'% buyers, last '+a.tape.n+' trades')
+    +' · '+cvdTxt):'tape + CVD unavailable — scored 0, not guessed',flowAvail);
+ let depthScore=null,depthTxt='order book unavailable — scored 0, not guessed';
+ if(a.depth&&a.now-a.depth.t<30000){const d=a.depth,tot=d.bidVol+d.askVol,
+   imb=tot?(d.bidVol-d.askVol)/tot:0,
+   wall=(d.bidWall+d.askWall)>0?(d.bidWall-d.askWall)/(d.bidWall+d.askWall):0;
+  let thin=0,txt='';
+  if(a.depthPrev){const thinOf=(cur,pre)=>pre>0?clamp((pre-cur)/pre,-1,1):0;
+   const bidThin=thinOf(d.bidWall,a.depthPrev.bidWall),
+    askThin=thinOf(d.askWall,a.depthPrev.askWall);
+   thin=clamp(askThin-bidThin,-1,1);
+   txt=' · bid wall '+(bidThin>.1?'thinning':bidThin<-.1?'building':'steady')
+    +' · ask wall '+(askThin>.1?'thinning':askThin<-.1?'building':'steady')}
+  depthScore=clamp(imb*.55+wall*.3+thin*.4,-1,1);
+  depthTxt='within $'+d.band+': bids '+d.bidVol.toFixed(1)+' vs asks '+d.askVol.toFixed(1)+' BTC'+txt+' · one venue'}
+ add('Depth walls + wall thinning',depthScore||0,.30,depthTxt,depthScore!=null);
+ let chartScore=null,chartTxt='collecting candles — scored 0';
+ if(cs.length>=10&&cl.length>=24){const seg=cs.slice(-15),
+   hi=Math.max(...seg.map(c=>c.h)),lo=Math.min(...seg.map(c=>c.l)),
+   rng=Math.max(hi-lo,1),pos=clamp((spot-lo)/rng,0,1),last=cs.at(-1),
+   body=Math.max(Math.abs(last.c-last.o),.01),
+   upWick=(last.h-Math.max(last.c,last.o))/body,
+   dnWick=(Math.min(last.c,last.o)-last.l)/body,
+   emaNow=kbEmaLast(cl,9),emaPrev=kbEmaLast(cl.slice(0,-3),9),
+   emaSlope=emaNow&&emaPrev?clamp((emaNow-emaPrev)/Math.max(nextSpread*.25,1),-1,1):0;
+  let breakout=0,bTxt='mid-range';
+  if(pos>.92){breakout=upWick>1.2?-.55:.6;bTxt=upWick>1.2?'rejection wick at range high':'breakout pressure at range high'}
+  else if(pos<.08){breakout=dnWick>1.2?.55:-.6;bTxt=dnWick>1.2?'rejection wick at range low':'breakdown pressure at range low'}
+  chartScore=clamp(breakout*.65+emaSlope*.55+(pos-.5)*.3,-1,1);
+  chartTxt=bTxt+' · range position '+Math.round(pos*100)+'% · EMA9 slope '
+   +(emaSlope>.15?'up':emaSlope<-.15?'down':'flat')}
+ add('Chart breakout / rejection wick / EMA slope',chartScore||0,.35,chartTxt,chartScore!=null);
+ let exhScore=null,exhTxt='collecting candles — scored 0';
+ if(cl.length>=20){const mean20=cl.slice(-20).reduce((x,y)=>x+y,0)/20,
+   stretch=(spot-mean20)/nextSpread,move15=cl.length>=15?spot-cl.at(-15):null,
+   rsi=a.r!=null?a.r:kbRsiLast(cl);
+  let stretchScore=clamp(-stretch*.8,-1,1);
+  if(rsi!=null&&rsi>=70)stretchScore=clamp(stretchScore-.35,-1,1);
+  if(rsi!=null&&rsi<=30)stretchScore=clamp(stretchScore+.35,-1,1);
+  if(acc!=null&&vel!=null&&Math.abs(vel)>nextSpread/12&&acc*vel<0)
+   stretchScore=clamp(stretchScore-Math.sign(vel)*.25,-1,1);
+  exhScore=stretchScore;
+  exhTxt='stretch '+(stretch>=0?'+':'−')+Math.abs(stretch).toFixed(2)
+   +' typical moves vs 20m mean '+fmt$(mean20)
+   +(move15!=null?' · 15m move '+(move15>=0?'+':'−')+fmt$(Math.abs(move15)):'')
+   +(rsi!=null?' · RSI '+rsi.toFixed(1):' · RSI collecting')
+   +(Math.abs(stretchScore)>.3?' · exhaustion / mean-reversion pull':' · no extreme stretch')}
+ add('Volatility exhaustion / mean-reversion stretch',exhScore||0,.40,exhTxt,exhScore!=null);
+ const transitions=a.analogRows||[],
+  matched=transitions.filter(x=>x.prevSettled===curSide),
+  analogN=matched.length,
+  analogPUp=analogN?matched.filter(x=>x.nextSettled==='UP').length/analogN*100:null,
+  analogAvail=analogN>=5,
+  analogSources=[...new Set(matched.map(x=>x.source||'archive'))];
+ add('Analog next-window outcomes',
+  analogAvail?clamp((analogPUp-50)/28,-1,1):0,
+  analogAvail?Math.min(.35,.12+analogN/250):.35,
+  analogAvail?'after a '+curSide+' settle, next window settled UP '+kbPct(analogPUp)
+    +' · n='+analogN+' matched analogs (pool '+transitions.length+' consecutive pairs · '
+    +analogSources.join(', ')+')'
+   :'collecting — n='+analogN+' matched analogs after a '+curSide
+    +' settle (pool '+transitions.length+' consecutive pairs), need 5+ · scored 0',
+  analogAvail);
+ const logit=clamp(F.reduce((x,f)=>x+f.pts,0),-2.2,2.2),
+  pUp=clamp(100/(1+Math.exp(-logit)),8,92),pDown=100-pUp,
+  side=pUp>=50?'UP':'DOWN',conf=Math.max(pUp,pDown),
+  availN=F.filter(f=>f.avail).length,
+  grade=conf>=68&&availN>=6?'A':conf>=60?'B':conf>=55?'C':conf>=52?'D':'coin flip',
+  relation=side===curSide?'continuation':'reversal',
+  label=relation+(conf<53?' lean (near coin flip)':'');
+ const causes=F.filter(f=>f.avail&&Math.abs(f.pts)>.02)
+  .sort((x,y)=>Math.abs(y.pts)-Math.abs(x.pts)).slice(0,4)
+  .map(f=>f.name.toLowerCase()+' '+(f.pts>=0?'→ UP':'→ DOWN'));
+ const feeC=7*(conf/100)*(1-conf/100),
+  maxAskC=Math.max(5,Math.min(55,Math.floor((conf-feeC-5)*10)/10)),
+  scalpGuard={side,status:conf>=55&&availN>=4?'WAIT FOR OPEN — ENTER PAPER only if guard met':'NO SCALP',
+   maxAskC,spreadGuardC:6,
+   confirmation:'first 60–90s of next window: spot holds '+(side==='UP'?'at/above':'below')
+    +' the estimated next target and buyers/sellers flow does not flip against '+side,
+   targetExit:clamp(maxAskC+Math.max(10,Math.min(22,(conf-maxAskC)*.75)),maxAskC+5,88),
+   stop:Math.max(2,maxAskC-8),timeStopMinute:11,
+   why:conf>=55&&availN>=4
+    ?'Scalp Radar language: expected move must beat fees + spread; next ask unavailable until the open — never guessed'
+    :'edge too thin for an opening scalp — expected move does not beat fees + spread with confidence'};
+ return{active:true,waiting:false,elapsed,curSide,estNextTarget:est,distNext,
+  nextSpread,pUp,pDown,side,conf,grade,label,relation,logit,availN,factors:F,
+  causes,unavailable:F.filter(f=>!f.avail).map(f=>f.name),
+  analog:{n:analogN,pool:transitions.length,pUp:analogPUp,sources:analogSources,
+   label:analogAvail?'n='+analogN+' matched analogs · next UP '+kbPct(analogPUp)
+    :'collecting — n='+analogN+' matched analogs, need 5+, scored 0'},
+  scalpGuard,vel,acc}}
 /* KB-SHADOW-CALC-END */
 async function kbPollShadowFeeds(){const now=Date.now();
  if(kbShadowState.busy||now-kbShadowState.lastPoll<4500)return;
@@ -4665,6 +4813,55 @@ async function kbPollShadowFeeds(){const now=Date.now();
  await Promise.allSettled(jobs);kbShadowState.busy=false;if(typeof render==='function')render()}
 function kbShadowLoad(){return kbStore.get('kbShadowV1',{windows:{},graded:[]})}
 function kbScalpLoad(){return kbStore.get('kbScalpV1',{open:null,closed:[]})}
+function kbNextLoad(){return kbStore.get('kbNextV1',{windows:{},graded:[]})}
+function kbNextTick(nx,c,now){const sh=kbNextLoad();let changed=false;
+ if(nx&&nx.active){const k=String(c.openMs);
+  if(!sh.windows[k]){sh.windows[k]={key:k,ticker:c.ticker,start:c.openMs,
+   nextStart:c.openMs+900000,minute:+(15-c.mins).toFixed(1),t:now,
+   curSide:nx.curSide,estNextTarget:nx.estNextTarget!=null?+nx.estNextTarget.toFixed(2):null,
+   distNext:nx.distNext!=null?+nx.distNext.toFixed(2):null,
+   pUp:+nx.pUp.toFixed(1),pDown:+nx.pDown.toFixed(1),side:nx.side,
+   conf:+nx.conf.toFixed(1),grade:nx.grade,label:nx.label,relation:nx.relation,
+   causes:nx.causes,unavailable:nx.unavailable,analogN:nx.analog.n,
+   analogPUp:nx.analog.pUp!=null?+nx.analog.pUp.toFixed(1):null,
+   scalpGuardSide:nx.scalpGuard.side,scalpGuardMaxAskC:nx.scalpGuard.maxAskC,
+   scalpGuardStatus:nx.scalpGuard.status};changed=true}}
+ const official=kbShadowOfficial();
+ for(const key of Object.keys(sh.windows)){const w=sh.windows[key];
+  if(w.nextStart+900000>now||(w.graded&&w.official))continue;
+  const settled=official[String(w.nextStart)]||kbShadowArchiveSettled(w.nextStart);
+  if(!settled)continue;
+  const isOfficial=!!official[String(w.nextStart)];
+  if(w.graded&&!isOfficial)continue;
+  const was=w.graded;w.graded=true;w.official=isOfficial;w.settledNext=settled;
+  w.gradeSource=isOfficial?'official settlement (server record feed)':'device archive settled side (estimate)';
+  w.right=w.side===settled;w.settledUp=settled==='UP';
+  if(!was)sh.graded.push(w);
+  else{const i=sh.graded.findIndex(g=>g.key===key);if(i>=0)sh.graded[i]=w}
+  changed=true}
+ const keys=Object.keys(sh.windows).sort();
+ if(keys.length>240){for(const key of keys.slice(0,keys.length-240))
+  if(sh.windows[key].graded)delete sh.windows[key];changed=true}
+ if(sh.graded.length>240)sh.graded=sh.graded.slice(-240);
+ if(changed)kbStore.set('kbNextV1',sh);return sh}
+function kbNextEvidence(){const sh=kbNextLoad(),
+ graded=(sh.graded||[]).filter(w=>w.settledUp!=null&&w.pUp!=null),
+ pending=Object.values(sh.windows||{}).filter(w=>!w.graded).length;
+ if(!graded.length)return 'collecting — one snapshot per window in minute 12–15, graded vs next-window settlement'
+  +(pending?' · '+pending+' pending':'');
+ const brier=graded.reduce((s,w)=>s+(w.pUp/100-(w.settledUp?1:0))**2,0)/graded.length,
+  right=graded.filter(w=>w.right).length,
+  officialN=graded.filter(w=>w.official).length,
+  calib=[[0,40],[40,50],[50,60],[60,70],[70,80],[80,101]].map(([lo,hi])=>{
+   const rows=graded.filter(w=>w.pUp>=lo&&w.pUp<hi);
+   return rows.length?lo+'–'+Math.min(hi,100)+'% UP: '
+    +rows.filter(w=>w.settledUp).length+'/'+rows.length:null}).filter(Boolean).join(' · ');
+ return graded.length+' graded next-window snapshots · '+right+'R–'+(graded.length-right)
+  +'W · Brier '+brier.toFixed(3)+' (lower better, 0.250 = coin flip)'
+  +(calib?' · calibration '+calib:'')
+  +' · graded vs next-window official settlement where server feed carries it ('
+  +officialN+' official), else labeled device estimate'
+  +(pending?' · '+pending+' pending':'')}
 function kbShadowOfficial(){const official={},sb=kbServerBot();
  for(const rc of (sb&&sb.recent_calls)||[]){if(!rc.settled)continue;const t=rc.window_open_et?Date.parse(rc.window_open_et):NaN;
   if(isFinite(t))official[String(t)]=rc.settled}return official}
@@ -4773,12 +4970,14 @@ function kbShadowPaint(id,text,html,level){const pill=$(id+'Pill'),txt=$(id+'Pil
 function kbShadowEvidencePaint(){const ev=$('kbShadowEvidenceRows');if(!ev)return;const e=kbShadowEvidence();
  ev.innerHTML=kbShadowRows([['📡 Flip Radar + 🎯 Settlement Lens shadow evidence',e.flip],
   ['🌦️ Weather Ensemble shadow evidence',e.weather],['⚡ Scalp Radar paper book (separate)',e.scalp],
+  ['🔭 Next Window Radar shadow evidence (separate)',kbNextEvidence()],
   ['Shadow rule','evidence only — never merged into canonical server settlement record']])}
 function kbRenderShadowsIdle(){const msg='collecting — live feed needed, nothing guessed';
  kbShadowPaint('kbFlip','📡 Flip Radar (shadow) — '+msg,'<p>Waiting for live market + spot.</p>','');
  kbShadowPaint('kbLens','🎯 Settlement Lens (shadow) — '+msg,'<p>Waiting for live market + spot.</p>','');
  kbShadowPaint('kbWeather','🌦️ Weather Ensemble (shadow) — '+msg,'<p>Waiting for live market + spot.</p>','');
  kbShadowPaint('kbScalp','⚡ Scalp Radar (paper shadow) — '+msg,'<p>Waiting for live market + spot.</p>','');
+ kbShadowPaint('kbNext','🔭 Next Window Radar (shadow) — collecting · active minute 12–15','<p>Waiting for live market + spot. Next Window Radar activates in minute 12–15 of the current window — no early % is guessed.</p>','');
  kbShadowEvidencePaint()}
 function kbRenderShadows(o){if(!o||!o.kb||!o.market){kbRenderShadowsIdle();return}
  const now=Date.now(),kb=o.kb,market=o.market,mins=o.mins,spot=o.effSpot;kbPollShadowFeeds();
@@ -4811,7 +5010,8 @@ function kbRenderShadows(o){if(!o||!o.kb||!o.market){kbRenderShadowsIdle();retur
   er=path?Math.abs(seg.at(-1)-seg[0])/path:null}
  const gradedSnaps=[];for(const w of kbShadowLoad().graded||[])for(const m of Object.keys(w.snaps||{})){
   const sn=w.snaps[m];if(sn.settledUp!=null)gradedSnaps.push(sn)}
- const history=kbOwnRecord().entries.filter(g=>g.outcome).map(g=>({source:g.source==='space-import'?'space-import':'archive',settled:g.outcome,side:g.side,conf:g.conf,minute:1}));
+ const ownEntries=kbOwnRecord().entries;
+ const history=ownEntries.filter(g=>g.outcome).map(g=>({source:g.source==='space-import'?'space-import':'archive',settled:g.outcome,side:g.side,conf:g.conf,minute:1}));
  const sb=kbServerBot(),wxKey=openMs+':'+Math.floor(now/1000)+':'+Math.round(spot)+':'+Math.round(kb.conf*2)+':'+(S.lastNewsShadow?S.lastNewsShadow.level:'');
  let weather;
  const weatherInput={now,key:String(openMs),mins,spot,target:market.target,dist,z,spread,sig:sigma/Math.sqrt(15),
@@ -4823,13 +5023,21 @@ function kbRenderShadows(o){if(!o||!o.kb||!o.market){kbRenderShadowsIdle();retur
  const scalp=kbScalpCalc({mins,side:kb.side,flipRadar,weather,settlement,yesAsk:market.yes_ask,yesBid:market.yes_bid,
   noAsk:market.no_ask,noBid:market.no_bid,rugLevel:o.rug?o.rug.level:null,
   observing:!!(o.kbQz&&o.kbQz.observing),stale:!!o.stale});
- const c={ticker:S.mkt?S.mkt.ticker:String(openMs),openMs,mins,side:kb.side,conf:kb.conf,target:market.target,market,flipRadar,settlement,weather,weatherInput,scalp};
+ const analogRows=kbNextAnalogRows([
+  ...ownEntries.filter(g=>g.outcome&&g.closeMs).map(g=>({openMs:g.closeMs-900000,settled:g.outcome,source:g.source==='space-import'?'space-import':'archive'})),
+  ...((sb&&sb.recent_calls)||[]).filter(rc=>rc.settled&&rc.window_open_et).map(rc=>({openMs:Date.parse(rc.window_open_et),settled:rc.settled,source:'server'}))]);
+ const nextRadar=kbNextCalc({now,elapsed:15-mins,mins,side:kb.side,spot,cs,closes,
+  r:ind.rsi_14!=null?ind.rsi_14:null,tape,depth:kbShadowState.depth,
+  depthPrev:kbShadowState.depthPrev,settlement,analogRows,
+  nextSpread:Math.max(1,spot*sigma),sig15:sigma,weatherNowcast:weather.nowcast});
+ const c={ticker:S.mkt?S.mkt.ticker:String(openMs),openMs,mins,side:kb.side,conf:kb.conf,target:market.target,market,flipRadar,settlement,weather,weatherInput,scalp,nextRadar};
  S.lastShadows=c;kbDeepWire();
  if(KB_DEEP.auto&&!KB_DEEP.running){const elapsed=15-mins;
   for(const mark of [5,11]){const ak=openMs+':'+mark;
    if(elapsed>=mark&&elapsed<mark+1&&!KB_DEEP.autoDone[ak]){
     KB_DEEP.autoDone[ak]=true;kbDeepStart('auto minute '+mark);break}}}
  try{kbShadowTick(c,now)}catch(e){kbErrAdd('shadow evidence',e.message)}
+ try{kbNextTick(nextRadar,c,now)}catch(e){kbErrAdd('next window evidence',e.message)}
  let scalpBook=null;try{scalpBook=kbScalpTick(c,now)}catch(e){kbErrAdd('scalp book',e.message)}
  const ak=openMs+':'+weather.level;
  if((weather.level==='High'||weather.level==='Severe')&&!kbShadowState.announced[ak]){
@@ -4884,13 +5092,45 @@ function kbRenderShadows(o){if(!o||!o.kb||!o.market){kbRenderShadowsIdle();retur
     ['DOWN card',scalp.down.status+' · ask '+(scalp.down.askC!=null?scalp.down.askC.toFixed(1)+'¢':'—')+' · fair '+scalp.down.fair.toFixed(1)+'¢ · net EV '+(scalp.down.netEv!=null?(scalp.down.netEv>=0?'+':'')+scalp.down.netEv.toFixed(1)+'¢':'—')],
     ['Paper scalp book',openTxt]])
    +'<p>'+kbEsc(kbShadowEvidence().scalp)+'.</p>',scalp.level);
+ if(!nextRadar.active){
+  kbShadowPaint('kbNext','🔭 Next Window Radar (shadow) — collecting · minute '
+   +nextRadar.elapsed.toFixed(1)+' of 15 · active minute 12–15 ('
+   +nextRadar.minsToActive.toFixed(1)+'m to go)',
+   '<p><b>Collecting/waiting, shadow only.</b> Next Window Radar activates in minute 12–15 of the current window — no early next-window % is guessed. It will read the Settlement Lens settlement-average forecast as the estimated next target, spot distance vs that estimate, velocity/acceleration nowcast, buyers/sellers + CVD proxy, depth walls + thinning, breakout/rejection wick/EMA slope, exhaustion/mean-reversion stretch, and analog next-window outcomes (sample size labeled).</p>'
+   +kbShadowRows([['Current settle lean (context only)',nextRadar.curSide],
+    ['Shadow evidence',kbNextEvidence()]]),'');
+ }else{const g=nextRadar.scalpGuard;
+  kbShadowPaint('kbNext','🔭 Next Window Radar (shadow): UP '+kbPct(nextRadar.pUp)
+   +' / DOWN '+kbPct(nextRadar.pDown)+' · '+nextRadar.label+' · grade '+nextRadar.grade
+   +' · opening scalp guard '+g.side+' only if ask ≤'+g.maxAskC.toFixed(1)+'¢',
+   '<p><b>Next-window read, shadow only.</b> Never moves brain %, side, state, PAPER lean, or the canonical server settlement record. Estimated next target is the Settlement Lens settlement-average forecast — an estimate, not the official strike.</p>'
+   +kbShadowRows([['Next window','UP '+kbPct(nextRadar.pUp)+' / DOWN '+kbPct(nextRadar.pDown)
+     +' · '+nextRadar.side+' '+kbPct(nextRadar.conf)+' · grade '+nextRadar.grade],
+    ['Continuation vs reversal',nextRadar.label+' (current settle lean '+nextRadar.curSide+')'],
+    ['Estimated next target',(nextRadar.estNextTarget!=null?fmt$(nextRadar.estNextTarget):'unavailable — scored 0')
+     +(nextRadar.distNext!=null?' · spot '+(nextRadar.distNext>=0?'+':'−')+fmt$(Math.abs(nextRadar.distNext))+' vs estimate':'')],
+    ['Top causes (ranked)',nextRadar.causes.length?nextRadar.causes.join(' · '):'no factor clearing the noise floor — near coin flip'],
+    ['Analog next-window outcomes',nextRadar.analog.label],
+    ['Opening scalp side + entry guard',g.side+' · '+g.status+' · only if ask ≤'+g.maxAskC.toFixed(1)
+     +'¢ · spread guard ≤'+g.spreadGuardC+'¢ · confirmation: '+g.confirmation],
+    ['Scalp Radar guard plan','target exit '+g.targetExit.toFixed(1)+'¢ · stop '+g.stop.toFixed(1)
+     +'¢ · thesis break / minute-'+g.timeStopMinute+' time stop · '+g.why],
+    ['Shadow evidence',kbNextEvidence()]])
+   +nextRadar.factors.map(f=>'<div class="row"><span>'+kbEsc(f.name)+(f.avail?'':' · unavailable, scored 0')+'</span><b>'+kbEsc(f.detail)+'</b></div>').join('')
+   +(nextRadar.unavailable.length?'<p>Unavailable, scored 0: '+kbEsc(nextRadar.unavailable.join(', '))+'.</p>':''),
+   nextRadar.conf>=62?'Watch':'')}
  kbShadowEvidencePaint();
  const desk=$('kbShadowDeskRows');
  if(desk)desk.innerHTML=kbShadowRows([
   ['📡 Flip Radar (shadow)',flipRadar.level+' · '+kbPct(flipRadar.p11)+' by minute 11 · '+kbPct(flipRadar.pSettle)+' by settlement → '+flipRadar.flipSide],
   ['🎯 Settlement Lens (shadow)','forecast avg '+fmt$(settlement.forecastAvg)+' · settle UP '+kbPct(settlement.pUpSettle)+' · '+settlement.compositeSrc],
   ['🌦️ Weather Ensemble (shadow)',weather.side+' '+kbPct(weather.conf)+' · '+weather.totalPaths.toLocaleString()+' paths · '+weather.regime+' · integrated flip '+kbPct(weather.integratedFlip)],
-  ['⚡ Scalp Radar (paper shadow)',b.status+' '+b.side+' · '+b.why]])}
+  ['⚡ Scalp Radar (paper shadow)',b.status+' '+b.side+' · '+b.why],
+  ['🔭 Next Window Radar (shadow)',nextRadar.active
+   ?'UP '+kbPct(nextRadar.pUp)+' / DOWN '+kbPct(nextRadar.pDown)+' · '+nextRadar.label
+    +' · grade '+nextRadar.grade+' · opening scalp guard '+nextRadar.scalpGuard.side
+    +' only if ask ≤'+nextRadar.scalpGuard.maxAskC.toFixed(1)+'¢'
+   :'collecting · minute '+nextRadar.elapsed.toFixed(1)+' of 15 · active minute 12–15']])}
 
 function render(){
  kbLiveTick();
