@@ -810,6 +810,55 @@ body.kbNavy #kbSettingsSheet .card{background:#0a3555}
 .kbThemeName{color:var(--deeppink);font-weight:950}
 .kbRadarHead{margin-top:14px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;
  color:var(--skydeep);font-weight:950}
+/* Radar gauge + themed mini-gauge pills (display only): big
+   confidence/Updated Call gauge on top of Radar, icon + meter pills
+   below. Every value mirrors an existing element/status text — no
+   probability, decision, record, shadow, Quiet, mode or store change. */
+#kbRadarGauge{margin:10px 0 4px;border:2px solid rgba(249,168,201,.85);
+ border-radius:24px;padding:12px 14px 10px;text-align:center;
+ background:linear-gradient(150deg,#ffffff 0%,#f0f9ff 55%,#fff1f2 100%);
+ box-shadow:0 12px 30px rgba(2,80,120,.16),0 0 var(--kbGlowPx,16px) var(--kbGlowHeroC,rgba(56,189,248,.30))}
+.kbRgTop{display:flex;justify-content:space-between;gap:8px;font-size:11px;
+ font-weight:950;letter-spacing:.12em;text-transform:uppercase;color:var(--skydeep)}
+.kbRgTop .kbRgLive{color:var(--deeppink)}
+#kbRadarGauge svg{width:min(340px,100%);height:auto;display:block;margin:2px auto 0}
+#kbRgArc{stroke:url(#kbRgGrad);transition:stroke-dasharray .35s ease}
+#kbRadarGauge.down #kbRgArc{stroke:var(--down)}
+#kbRadarGauge.up #kbRgArc{stroke:var(--up)}
+#kbRgNeedle{transition:transform .35s ease;transform-origin:160px 165px}
+#kbRgSide{font-family:Georgia,'Playfair Display','Times New Roman',serif;
+ font-size:17px;font-weight:700;letter-spacing:.04em}
+#kbRgPct{font-size:44px;font-weight:950;font-variant-numeric:tabular-nums}
+.kbRgUpdated{font-size:15px;font-weight:950;margin-top:-6px;overflow-wrap:anywhere}
+.kbRgMeta{font-size:12.5px;color:var(--mut);font-weight:750;line-height:1.55;overflow-wrap:anywhere}
+.kbRgMeta b{color:var(--ink)}
+.kbShadowPill{border-radius:20px;align-items:center}
+.kbPillIcon{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;
+ border:2px solid rgba(249,168,201,.8);border-radius:13px;color:var(--deeppink);
+ background:linear-gradient(145deg,#f0f9ff,#fff1f2)}
+.kbPillIcon svg{width:28px;height:28px;display:block;overflow:visible}
+.kbPillMain{flex:1 1 auto;min-width:0;display:block}
+.kbPillHead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.kbPillHead b{font-size:15.5px;font-weight:950}
+.kbPillSub{font-size:11.5px;font-weight:850;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.kbPillMain .kbShadowPillTxt{display:block;margin-top:1px}
+.kbPillMeter{display:block;height:7px;border-radius:99px;margin-top:6px;overflow:hidden;
+ background:rgba(125,211,252,.35);border:1px solid rgba(249,168,201,.65)}
+.kbPillMeter>i{display:block;height:100%;width:0;border-radius:99px;
+ background:linear-gradient(90deg,#38bdf8,#f9a8c9 60%,#ff8a7a);transition:width .35s ease}
+.kbPillMeter.indet>i{width:100%;opacity:.4;
+ background:repeating-linear-gradient(45deg,#f9a8c9 0 6px,transparent 6px 12px)}
+.kbCPill{min-width:150px;border-radius:20px}
+.kbCPill .kbPillRow{display:flex;align-items:center;gap:8px}
+.kbCPill .kbPillIcon{flex-basis:34px;width:34px;height:34px;border-radius:11px}
+.kbCPill .kbPillIcon svg{width:24px;height:24px}
+.kbCPill .kbPillMeter{margin-top:6px}
+body.kbNavy #kbRadarGauge{background:linear-gradient(150deg,#0a3555,#07304d 60%,#4a1f3d);color:#e0f2fe}
+body.kbNavy .kbRgMeta{color:#bae6fd}body.kbNavy .kbRgMeta b{color:#fff}
+body.kbNavy .kbPillIcon{background:rgba(249,168,201,.14)}
+body.kbNavy .kbPillSub{color:#bae6fd}
+@media(prefers-reduced-motion:reduce){#kbRgArc,#kbRgNeedle,.kbPillMeter>i{transition:none}}
+@media(forced-colors:active){#kbRadarGauge,.kbPillIcon,.kbPillMeter{border:2px solid ButtonText}}
 body.kbNavy #kbCoreHero{background:linear-gradient(150deg,#0a3555,#07304d 60%,#4a1f3d);color:#e0f2fe}
 body.kbNavy .kbCTile{background:rgba(255,255,255,.07);border-color:rgba(125,211,252,.35)}
 body.kbNavy .kbCPill{background:rgba(249,168,201,.14);color:#e0f2fe}
@@ -952,7 +1001,24 @@ body:not(.full) #kbLearnCard{display:block}
    <button type="button" id="kbNewsPill" aria-expanded="false" aria-controls="kbNewsDetail" aria-label="News context shadow: collecting"><span aria-hidden="true">📰</span><span id="kbNewsPillTxt">News context (shadow) — collecting…</span><span id="kbNewsChev" aria-hidden="true">▾</span></button>
    <div id="kbNewsDetail" hidden></div>
   </div>
-  <div class="kbRadarHead" id="kbRadarHead">Radar · shadow pills — evidence only, call unchanged</div>
+  <div class="kbRadarHead" id="kbRadarHead">Radar · confidence gauge + shadow pills — evidence only, call unchanged</div>
+  <div id="kbRadarGauge" role="status" aria-label="Radar confidence and Updated Call gauge: waiting for live feed">
+   <div class="kbRgTop"><span>🧠 Radar gauge</span><span class="kbRgLive" id="kbRgLive">WAITING</span></div>
+   <svg viewBox="0 0 320 190" role="img" aria-label="Confidence gauge">
+    <defs><linearGradient id="kbRgGrad" x1="0" x2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset=".55" stop-color="#f9a8c9"/><stop offset="1" stop-color="#ff8a7a"/></linearGradient></defs>
+    <path d="M30 165 A130 130 0 0 1 290 165" fill="none" stroke="rgba(125,211,252,.45)" stroke-width="26" stroke-linecap="round"/>
+    <path id="kbRgArc" d="M30 165 A130 130 0 0 1 290 165" fill="none" stroke-width="26" stroke-linecap="round" stroke-dasharray="0 999"/>
+    <line id="kbRgNeedle" x1="160" y1="165" x2="160" y2="58" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="160" cy="165" r="12" fill="#f9a8c9" stroke="#fff" stroke-width="4"/>
+    <text x="160" y="104" text-anchor="middle" fill="currentColor" id="kbRgSide">Signaled —.</text>
+    <text x="160" y="146" text-anchor="middle" fill="currentColor" id="kbRgPct">—</text>
+    <text x="28" y="188" font-size="13" fill="currentColor">0</text><text x="282" y="188" font-size="13" fill="currentColor">100</text>
+   </svg>
+   <div class="kbRgUpdated" id="kbRgUpdated">Updated Call —</div>
+   <div class="kbRgMeta"><b id="kbRgState">⏳ WAIT</b> · flip risk <b id="kbRgFlip">—</b> · <b id="kbRgDecision">WAITING</b></div>
+   <div class="kbRgMeta">ask / max <span id="kbRgAskMax">—</span> · server record <span id="kbRgRecord">loading…</span></div>
+   <div class="kbRgMeta">Shadow pills below tap to expand — none move the brain %, Updated Call, or canonical server record.</div>
+  </div>
   <div id="kbFlip" role="region" aria-label="Mind Change · Flip Radar shadow"><button type="button" class="kbShadowPill" id="kbFlipPill" aria-expanded="false" aria-controls="kbFlipDetail" aria-label="Flip Radar shadow: collecting"><span class="kbThemeName">Mind Change · </span><span class="kbShadowPillTxt" id="kbFlipPillTxt">📡 Flip Radar (shadow) — collecting…</span><span class="kbShadowChev" id="kbFlipChev" aria-hidden="true">▾</span></button><div class="kbShadowDetail" id="kbFlipDetail" hidden></div></div>
   <div id="kbLens" role="region" aria-label="Settlement Lens shadow"><button type="button" class="kbShadowPill" id="kbLensPill" aria-expanded="false" aria-controls="kbLensDetail" aria-label="Settlement Lens shadow: collecting"><span class="kbThemeName">Final Thought · </span><span class="kbShadowPillTxt" id="kbLensPillTxt">🎯 Settlement Lens (shadow) — collecting…</span><span class="kbShadowChev" id="kbLensChev" aria-hidden="true">▾</span></button><div class="kbShadowDetail" id="kbLensDetail" hidden></div></div>
   <div id="kbWeather" role="region" aria-label="Weather Ensemble shadow"><button type="button" class="kbShadowPill" id="kbWeatherPill" aria-expanded="false" aria-controls="kbWeatherDetail" aria-label="Weather Ensemble shadow: collecting"><span class="kbThemeName">Brainstorm · </span><span class="kbShadowPillTxt" id="kbWeatherPillTxt">🌦️ Weather Ensemble (shadow) — collecting…</span><span class="kbShadowChev" id="kbWeatherChev" aria-hidden="true">▾</span></button><div class="kbShadowDetail" id="kbWeatherDetail" hidden></div></div>
@@ -964,6 +1030,7 @@ body:not(.full) #kbLearnCard{display:block}
   <div id="kbScalp" role="region" aria-label="Scalp Radar paper shadow"><button type="button" class="kbShadowPill" id="kbScalpPill" aria-expanded="false" aria-controls="kbScalpDetail" aria-label="Scalp Radar paper shadow: collecting"><span class="kbThemeName">Quick Wit · </span><span class="kbShadowPillTxt" id="kbScalpPillTxt">⚡ Scalp Radar (paper shadow) — collecting…</span><span class="kbShadowChev" id="kbScalpChev" aria-hidden="true">▾</span></button><div class="kbShadowDetail" id="kbScalpDetail" hidden></div></div>
   <div id="kbNext" role="region" aria-label="Next Window Radar shadow"><button type="button" class="kbShadowPill" id="kbNextPill" aria-expanded="false" aria-controls="kbNextDetail" aria-label="Next Window Radar shadow: collecting, active minute 12 to 15"><span class="kbThemeName">Next Lesson · </span><span class="kbShadowPillTxt" id="kbNextPillTxt">🔭 Next Window Radar (shadow) — collecting · active minute 12–15</span><span class="kbShadowChev" id="kbNextChev" aria-hidden="true">▾</span></button><div class="kbShadowDetail" id="kbNextDetail" hidden></div></div>
   <div id="kbFeeds" role="region" aria-label="Data Feeds shadow"><button type="button" class="kbShadowPill" id="kbFeedsPill" aria-expanded="false" aria-controls="kbFeedsDetail" aria-label="Data Feeds shadow: collecting"><span class="kbThemeName">Knowledge Stream · </span><span class="kbShadowPillTxt" id="kbFeedsPillTxt">🛰️ Data Feeds (shadow) — collecting · unavailable feeds score 0</span><span class="kbShadowChev" id="kbFeedsChev" aria-hidden="true">▾</span></button><div class="kbShadowDetail" id="kbFeedsDetail" hidden></div></div>
+  <div id="kbDeepThink" role="region" aria-label="Deep Think · Quiet Zone settings"><button type="button" class="kbShadowPill" id="kbDeepThinkPill" aria-label="Deep Think · Quiet Zone settings"><span class="kbThemeName">Deep Think · </span><span class="kbShadowPillTxt" id="kbDeepThinkPillTxt">Quiet Zone — tap for settings</span><span class="kbShadowChev" id="kbDeepThinkChev" aria-hidden="true">›</span></button></div>
   <div id="kbData" role="region" aria-label="Data Intelligence shadow"><button type="button" class="kbShadowPill" id="kbDataPill" aria-expanded="false" aria-controls="kbDataDetail" aria-label="Data Intelligence shadow: collecting"><span class="kbShadowPillTxt" id="kbDataPillTxt">🧬 Data Intelligence (shadow) — collecting…</span><span class="kbShadowChev" id="kbDataChev" aria-hidden="true">▾</span></button><div class="kbShadowDetail" id="kbDataDetail" hidden></div></div>
   <div class="kdchips glancehide"><span class="kdchip" id="kdRsi" role="img" aria-label="RSI reading: waiting">RSI — reading, not a signal</span>
   <span class="kdchip" id="kdMtfMini">1m — · 5m — · 15m —</span></div>
@@ -7437,6 +7504,88 @@ if(!$("kbCoreHero"))return;
 var THEMED={kbFlipPill:"Mind Change",kbLensPill:"Final Thought",
  kbWeatherPill:"Brainstorm",kbNextPill:"Next Lesson",
  kbFeedsPill:"Knowledge Stream",kbScalpPill:"Quick Wit"};
+/* Themed pill icons (approved set) + mini-gauge meters. Display
+   only: meters parse the existing pill status text; indeterminate
+   striped while collecting — no value is ever invented. */
+var KB_ICONS={
+ mind:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 6a4 4 0 1 0-4 4 4.5 4.5 0 0 0-2 8 4 4 0 0 0 6 3.4V10A4 4 0 0 0 13 6z"/><path d="M19 6a4 4 0 1 1 4 4 4.5 4.5 0 0 1 2 8 4 4 0 0 1-6 3.4"/><path d="M24.5 3.5a9 9 0 0 1 3 5M27.8 4.2l-.3 4.4-4.2-1.3"/></svg>',
+ thought:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 22a7 7 0 1 1 3.2-13.2A8 8 0 0 1 28 13a6.5 6.5 0 0 1-2 12.6H14"/><circle cx="9" cy="26" r="2.2"/><circle cx="5" cy="29.5" r="1.3"/><path d="M15.5 16.5l3 3 5.5-6"/></svg>',
+ storm:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21a6 6 0 1 1 1.6-11.8A8 8 0 0 1 26 12a5.5 5.5 0 0 1-1 10.9H10"/><path d="M16.5 17l-3.5 6h4l-2.5 6 6.5-8h-4.2l2.7-4z" fill="currentColor" fill-opacity=".35"/></svg>',
+ book:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8C13 5.5 8.5 5 4 6v19c4.5-1 9-.5 12 2 3-2.5 7.5-3 12-2V6c-4.5-1-9-.5-12 2z"/><path d="M16 8v19M21 12h4M21 16h4"/><path d="M24.5 21.5l3 3-3 3" transform="translate(-1 -4)"/></svg>',
+ stream:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10c4-3 7 3 11 0s7 3 11 0M3 17c4-3 7 3 11 0s7 3 11 0M3 24c4-3 7 3 11 0s7 3 11 0"/><path d="M8 5h9M8 28h6" stroke-opacity=".55"/></svg>',
+ wit:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 5a8 8 0 0 1 4.6 14.5c-.8.7-1.6 1.6-1.6 3h-6c0-1.4-.8-2.3-1.6-3A8 8 0 0 1 16 5z"/><path d="M13 26.5h6M14 29.5h4M16 1.5v2M5.5 6l1.6 1.6M26.5 6l-1.6 1.6"/><path d="M18.5 10l-3 5h3.4l-2.4 4.5" stroke-width="1.8"/></svg>',
+ calm:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="8" r="3.6"/><path d="M16 12v6M9 15.5c2.2 1.8 4.6 2.7 7 2.7s4.8-.9 7-2.7"/><path d="M5 26c3.5-3.4 7.2-5 11-5s7.5 1.6 11 5c-3.6 1.6-7.3 2.4-11 2.4S8.6 27.6 5 26z"/></svg>'};
+var KB_PILLS={
+ kbFlipPill:["Mind Change","Flip Radar · shadow",KB_ICONS.mind,/(\d+(?:\.\d+)?)% flip/],
+ kbLensPill:["Final Thought","Settlement Lens · shadow",KB_ICONS.thought,/flip (\d+(?:\.\d+)?)%/],
+ kbWeatherPill:["Brainstorm","Weather Ensemble · 10,000 paths",KB_ICONS.storm,/(?:UP|DOWN) (\d+(?:\.\d+)?)%/],
+ kbScalpPill:["Quick Wit","Scalp Radar · paper shadow",KB_ICONS.wit,/ask (\d+(?:\.\d+)?)¢/],
+ kbNextPill:["Next Lesson","Next Window · shadow",KB_ICONS.book,/UP (\d+(?:\.\d+)?)%/],
+ kbFeedsPill:["Knowledge Stream","Data Feeds · shadow",KB_ICONS.stream,/coverage (\d+(?:\.\d+)?)%/],
+ kbDeepThinkPill:["Deep Think","Quiet Zone · settings",KB_ICONS.calm,null]};
+function kbPillMeter(id,status){
+ var cfg=KB_PILLS[id];if(!cfg)return null;
+ if(id==="kbDeepThinkPill"){
+  var amt=parseFloat((txt("kbQzAmt")||"").replace(/[^0-9.]/g,""));
+  return isFinite(amt)?Math.max(0,Math.min(100,amt)):null;}
+ if(!cfg[3])return null;
+ var m=String(status||"").match(cfg[3]);
+ return m?Math.max(0,Math.min(100,parseFloat(m[1]))):null;}
+function kbMeterHtml(pct){
+ return pct==null?'<span class="kbPillMeter indet" aria-hidden="true"><i></i></span>'
+  :'<span class="kbPillMeter" aria-hidden="true"><i style="width:'+pct.toFixed(1)+'%"></i></span>';}
+Object.keys(KB_PILLS).forEach(function(id){
+ var b=$(id),cfg=KB_PILLS[id];if(!b||b.querySelector(".kbPillIcon"))return;
+ var t=$(id+"Txt"),chev=$(id+"Chev");
+ var status=t?t.textContent:"";
+ b.innerHTML='<span class="kbPillIcon" aria-hidden="true">'+cfg[2]+'</span>'
+  +'<span class="kbPillMain"><span class="kbPillHead"><b>'+cfg[0]+'</b>'
+  +'<span class="kbPillSub">'+cfg[1]+'</span></span>'
+  +'<span class="kbShadowPillTxt" id="'+id+'Txt"></span>'
+  +'<span class="kbPillMeterSlot">'+kbMeterHtml(kbPillMeter(id,status))+'</span></span>'
+  +'<span class="kbShadowChev" id="'+id+'Chev" aria-hidden="true">'
+  +(chev?chev.textContent:"▾")+'</span>';
+ var nt=$(id+"Txt");if(nt)nt.textContent=status;});
+document.querySelectorAll(".kbCPill").forEach(function(b){
+ var cfg=KB_PILLS[b.dataset.kbGo];if(!cfg||b.querySelector(".kbPillIcon"))return;
+ b.innerHTML='<span class="kbPillRow"><span class="kbPillIcon" aria-hidden="true">'
+  +cfg[2]+'</span><span><b>'+cfg[0]+'</b><span>'+cfg[1].replace(" · shadow","").replace(" · settings","")+'</span></span></span>'
+  +'<span class="kbPillMeterSlot">'+kbMeterHtml(null)+'</span>';});
+function kbSyncPillMeters(){
+ Object.keys(KB_PILLS).forEach(function(id){
+  var pct=kbPillMeter(id,txt(id+"Txt"));
+  var b=$(id);
+  if(b){var slot=b.querySelector(".kbPillMeterSlot");
+   if(slot)slot.innerHTML=kbMeterHtml(pct);}
+  document.querySelectorAll('.kbCPill[data-kb-go="'+id+'"] .kbPillMeterSlot')
+   .forEach(function(slot){slot.innerHTML=kbMeterHtml(pct);});});
+ var dt=$("kbDeepThinkPillTxt");
+ if(dt){var on=($("kbQzToggle")||{}).getAttribute
+   &&$("kbQzToggle").getAttribute("aria-pressed")==="true";
+  dt.textContent="Quiet Zone "+(on?"on":"off")+" · within "
+   +(txt("kbQzAmt")||"$40")+" of the target · tap for settings";}}
+function kbSyncRadarGauge(){
+ var g=$("kbRadarGauge");if(!g)return;
+ var pctTxt=txt("kbCPct")||"—",conf=parseFloat(pctTxt);
+ if(!isFinite(conf))conf=null;
+ var side=txt("kbCSide")||"Signaled —.";
+ g.className=/DOWN/.test(side)?"down":/UP/.test(side)?"up":"";
+ set("kbRgSide",side);set("kbRgPct",pctTxt);
+ var arc=$("kbRgArc"),needle=$("kbRgNeedle");
+ if(arc)arc.setAttribute("stroke-dasharray",
+  (conf==null?0:408*Math.max(0,Math.min(100,conf))/100)+" 999");
+ if(needle)needle.setAttribute("transform","rotate("
+  +(((conf==null?50:Math.max(0,Math.min(100,conf)))-50)*1.8)+" 160 165)");
+ set("kbRgLive",txt("liveTxt")||"WAITING");
+ set("kbRgUpdated",txt("kbCUpdated")||"Updated Call —");
+ set("kbRgState",txt("kbCState")||"⏳ WAIT");
+ set("kbRgFlip",txt("kbCFlip")||"—");
+ set("kbRgDecision",txt("kbCDecision")||"WAITING");
+ set("kbRgAskMax",txt("kbCAskMax")||"—");
+ set("kbRgRecord",txt("kbCRecord")||"loading…");
+ g.setAttribute("aria-label","Radar gauge. "+side+" "+pctTxt+". "
+  +(txt("kbCUpdated")||"")+". Flip risk "+(txt("kbCFlip")||"—")
+  +". Shadow pills below tap to expand; none move the brain %, Updated Call, or canonical server record.");}
 function sync(){
  var sideEl=$("heroCall"),side=txt("heroCall")||"Signaled —.";
  set("kbCSide",side);
@@ -7471,6 +7620,7 @@ function sync(){
   var a=b.getAttribute("aria-label")||"";
   if(a&&a.indexOf(THEMED[id])!==0)
    b.setAttribute("aria-label",THEMED[id]+" · "+a);});
+ kbSyncPillMeters();kbSyncRadarGauge();
 }
 sync();setInterval(function(){if(!document.hidden)sync();},400);
 function goCore(){
@@ -7488,6 +7638,8 @@ function goTarget(id){
  },70);}
 document.querySelectorAll(".kbCPill").forEach(function(b){
  b.addEventListener("click",function(){goTarget(b.dataset.kbGo);});});
+var dtPill=$("kbDeepThinkPill");
+if(dtPill)dtPill.addEventListener("click",function(){goTarget("kbQzCard");});
 var radar=$("kbRadarBtn");
 if(radar)radar.onclick=function(){
  goCore();
