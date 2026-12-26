@@ -760,7 +760,7 @@ body.kbNavy .kbQzAmt{color:#7dd3fc}
   </div>
   <div class="tile sessionTile glancehide"><div class="k">SESSION BASE RATE · HISTORICAL, LABELED</div><div class="v" id="sessV">—</div><div class="s" id="sessS">hourly up-rate loads with the live call</div></div>
   <div class="glancehide" id="evRows"></div><div class="plab glancehide">Chart read</div><div class="glancehide" id="chartReadRows" role="img" aria-label="Chart read breakdown"></div><p class="note glancehide">Weights (max pp): EMA 9/21/200 trend 2.5 · RSI 1.25 · MACD 1.25 · VWAP 1.75 · flow imbalance 2.0 · candle structure 1.25 · spot-vs-target distance 2.0 base. Distance is scaled by volatility + time left and weighs more late in the window; chart trend weighs more early. Total adjustment capped ±12pp, renormalized UP+DOWN=100%.</p>
-  <p class="note glancehide" id="sleepNote">This phone may sleep. A window that was not on screen is counted not recorded in KnxwledgeBot's own record — never backfilled.</p>
+  <p class="note glancehide" id="sleepNote">This phone may sleep. A window that was not on screen is counted not recorded in KnxwledgeBot's own record — apart from the disclosed Space-imported windows in Record, history is never invented.</p>
   <p class="note glancehide" id="missNote"></p>
  </div>
  <div class="card glancehide" id="kdCard"><div class="eyebrow">KNXWLEDGE DESK</div>
@@ -820,8 +820,9 @@ body.kbNavy .kbQzAmt{color:#7dd3fc}
   <p class="note" id="recStreak"></p>
   <div class="plab">Record sparkline · cumulative win %</div>
   <canvas id="kbRecSpark" width="700" height="172" role="img" aria-label="Record sparkline: collecting"></canvas>
-  <p class="note" id="kbRecSparkTxt">Collecting — sparkline starts after 2 recorded graded windows. Nothing backfilled.</p>
-  <p class="note glancehide">This is KnxwledgeBot's own record, restarted from its creation on Dec 25, 2026. Windows whose exact KnxwledgeBot call was not recorded are disclosed as not recorded — never backfilled from another bot.</p>
+  <p class="note" id="kbSpaceImportNote">Space import disclosure loads with the record.</p>
+  <p class="note" id="kbRecSparkTxt">Collecting — sparkline starts after 2 recorded graded windows. Gaps are never invented.</p>
+  <p class="note glancehide">This is KnxwledgeBot's own record, restarted from its creation on Dec 25, 2026. Windows whose exact KnxwledgeBot call was not recorded are disclosed as not recorded — apart from the disclosed KnxwledgeBot Space import above, nothing is borrowed from another bot.</p>
   <div class="condonly glanceextras"><div id="recMini"></div></div>
   <p class="denshint condonly">Condensed glance: record, streak, dots, $5 book and previous window. Switch to Full for book detail, Brier and export.</p>
   <div class="fullonly">
@@ -833,8 +834,8 @@ body.kbNavy .kbQzAmt{color:#7dd3fc}
   <p class="note">Recorded on the server every window at minute 1 — even when this app is closed — and graded on official settlement. Separate from this phone's record above; never merged, never backfilled. Updates automatically.</p></div>
  <div class="card glancehide"><h2 class="serif">Sat-outs &amp; record by state</h2>
   <div id="kdSatOut"><p class="note">Local disclosure loads with the live call.</p></div>
-  <div class="plab">Record by call state · local, starting now</div>
-  <div id="kdByState"><p class="note">No locally graded windows yet — counting starts now, nothing backfilled.</p></div>
+  <div class="plab">Record by call state · local + disclosed Space import</div>
+  <div id="kdByState"><p class="note">Record by state loads with the record — gaps are never invented.</p></div>
   <p class="note">Local to this phone only. A window is graded here from the last spot seen near its close vs target (tie = UP) — an estimate for state tracking, never official settlement. Windows not seen near the close are counted ungraded, disclosed above.</p></div>
  <div class="card fullonly"><h2 class="serif">Paper book</h2><div id="paperRows"></div></div>
  <div class="card fullonly"><h2 class="serif">Ledger detail</h2><div id="ledgerDetailRows"></div></div>
@@ -842,7 +843,7 @@ body.kbNavy .kbQzAmt{color:#7dd3fc}
   <p class="note">Calibration asks: when the model says 60%, does it win about 60% of the time? Brier scores probability honesty (lower is better; 0.25 is a coin flip saying 50% every time). ECE is the average gap between stated confidence and actual win rate. These numbers are KnxwledgeBot's own, from its recorded windows since creation — small samples are labeled collecting, not dressed up.</p></div>
  <div class="card fullonly"><h2 class="serif">Ledger &amp; record honesty</h2><div id="ledgerHonestyRows"><p class="note">Collecting since Dec 25, 2026.</p></div>
   <p class="note">KnxwledgeBot own record since creation, losses included, never rewritten. Accuracy and the $5 book are separate scoreboards. Exact calls not recorded are disclosed, never guessed or borrowed.</p></div>
- <div class="card fullonly"><h2 class="serif">Settled windows</h2><div id="ledgerRows" class="ledger"><p class="note">No recorded settled KnxwledgeBot windows yet on this phone. Losses will show here too — nothing is hidden.</p></div></div>
+ <div class="card fullonly"><h2 class="serif">Settled windows</h2><div id="ledgerRows" class="ledger"><p class="note">Settled KnxwledgeBot windows load with the record. Losses show here too — nothing is hidden.</p></div></div>
 </section>
 <section class="tab" id="tab-chart" aria-label="Chart">
  <div class="card"><h2 class="serif">Maxi charts</h2>
@@ -2854,12 +2855,17 @@ function kbOwnRecord(){
  const graded=(typeof kbKdLocal!=='undefined'&&kbKdLocal.graded)?kbKdLocal.graded:{};
  const entries=Object.entries(graded).map(([ticker,g])=>({ticker,...g}))
   .filter(g=>g&&typeof g.right==='boolean'&&(g.t==null||g.t>=KB_RECORD_START))
-  .sort((a,b)=>(a.t||0)-(b.t||0));
+  .sort((a,b)=>((a.closeMs||a.t||0)-(b.closeMs||b.t||0)));
  const right=entries.filter(g=>g.right).length,wrong=entries.length-right;
  let cur=0,best=0,run=0;
  for(const g of entries){run=g.right?run+1:0;best=Math.max(best,run);}
  for(let i=entries.length-1;i>=0&&entries[i].right;i--)cur++;
- const withAsk=entries.filter(g=>g.askC>0&&g.askC<100);
+ // $5 book = paper trades only: a sat-out window is graded for accuracy
+ // but was never traded, so it never enters the book (Space book parity).
+ const withAsk=entries.filter(g=>!g.satOut&&g.askC>0&&g.askC<100);
+ const importedN=entries.filter(g=>g.source==='space-import').length;
+ const satOutN=entries.filter(g=>g.satOut).length;
+ const noAskN=entries.filter(g=>!g.satOut&&!(g.askC>0&&g.askC<100)).length;
  let pnl=0;for(const g of withAsk){const pr=g.askC/100,contracts=5/pr,fee=0.07*pr*(1-pr)*contracts;
   pnl+=g.right?(contracts-5-fee):-5;}
  const confs=entries.filter(g=>g.conf!=null);
@@ -2874,6 +2880,7 @@ function kbOwnRecord(){
   recent:entries.slice(-50).map(g=>g.right?'W':'L'),
   bookWins:withAsk.filter(g=>g.right).length,bookLosses:withAsk.filter(g=>!g.right).length,
   bookN:withAsk.length,pnl:withAsk.length?pnl:null,brier,meanConf,settled,notRecorded,
+  importedN,satOutN,noAskN,
   previous:entries.length?entries[entries.length-1]:null};}
 
 function kbDrawRecordSpark(o){
@@ -2889,7 +2896,7 @@ function kbDrawRecordSpark(o){
   c.font='700 24px sans-serif';c.fillStyle='#47657d';c.textAlign='center';
   c.fillText(pts.length?'1 recorded window — collecting':'Collecting — no recorded windows yet',W/2,H/2+8);
   cv.setAttribute('aria-label','Record sparkline: collecting, '+pts.length+' recorded graded window(s)');
-  if(txt)txt.textContent='Collecting — sparkline starts after 2 recorded graded windows. Nothing backfilled.';
+  if(txt)txt.textContent='Collecting — sparkline starts after 2 recorded graded windows. Gaps are never invented.';
   return;}
  const X=i=>34+i*(W-68)/Math.max(pts.length-1,1),Y=v=>18+(100-v)/100*(H-42);
  const grad=c.createLinearGradient(0,0,W,0);
@@ -2992,13 +2999,21 @@ function renderRecord(){
  $('recDots').setAttribute('aria-label','Neuron streak: last '+o.recent.length+' recorded graded, '
   +o.recent.filter(x=>x!=='L').length+' right, '+o.recent.filter(x=>x==='L').length+' wrong, oldest to newest');
  $('recSub').textContent='KnxwledgeBot own record · started Dec 25, 2026 (creation day) · '
-  +o.n+' recorded graded · '+o.settled+' settled windows since creation · '
-  +o.notRecorded+' not recorded (exact call not saved — disclosed, never backfilled)';
+  +o.n+' graded in record'+(o.importedN?' (incl. '+o.importedN+' Space-imported)':'')
+  +' · '+o.settled+' settled windows since creation · '
+  +o.notRecorded+' not recorded (exact call not saved — disclosed, gaps never invented)';
+ const impNote=$('kbSpaceImportNote');
+ if(impNote)impNote.textContent=o.importedN
+  ?'Includes '+o.importedN+' window'+(o.importedN===1?'':'s')
+   +' imported from the KnxwledgeBot Space on Dec 25, 2026 (marked “Space import” below) — those were recorded in the Space, not locally on this phone, and their Space W/L results are kept exactly as stored. The Space window still pending at import (KXBTC15M-26DEC252115-15) was not imported; it counts only if this phone recorded it itself. Gaps stay not recorded.'
+  :'Space import checked: 0 windows added — every graded Space window was already in this phone’s record, so nothing was overwritten. The Space window still pending at import (KXBTC15M-26DEC252115-15) was not imported; it counts only if this phone recorded it itself.';
  $('recDots').innerHTML=o.recent.length?o.recent.map(x=>'<i class="'+(x==='L'?'l':'')+'" title="'+x+'"></i>').join('')
   :'<span class="note">No recorded graded windows yet — first recorded call starts the dots.</span>';
  $('recStreak').textContent='🔥 '+o.cur+' straight · best '+o.best+' · last '+o.recent.length+' recorded graded shown, oldest → newest';
  const prevTxt=o.previous?(o.previous.side+' → '+(o.previous.outcome||'—')+' · '+(o.previous.right?'right':'wrong')
-  +(o.previous.conf!=null?' · '+Number(o.previous.conf).toFixed(1)+'%':'')+' · '+o.previous.ticker)
+  +(o.previous.conf!=null?' · '+Number(o.previous.conf).toFixed(1)+'%':'')+' · '+o.previous.ticker
+  +(o.previous.source==='space-import'?' · Space import':'')
+  +(o.previous.satOut?' · sat out (no $5 trade)':''))
   :'unavailable — no recorded settled KnxwledgeBot window yet';
  rows($('recMini'),[['$5 book (paper)',o.bookN?o.bookWins+'W–'+o.bookLosses+'L · '+money(o.pnl):'collecting — no recorded ask yet'],
   ['Previous recorded window',prevTxt]]);
@@ -3007,27 +3022,33 @@ function renderRecord(){
   ['Settled recorded trades',o.bookN],
   ['Win rate',o.bookN?(100*o.bookWins/o.bookN).toFixed(1)+'%':'—'],
   ['P&L (paper)',money(o.pnl)],
-  ['Windows without recorded ask',(o.n-o.bookN)+' · excluded from $5 book, never guessed'],
+  ['Windows without recorded ask',o.noAskN+' · excluded from $5 book, never guessed'],
+  ['Sat-out windows',o.satOutN+' · graded for accuracy, excluded from $5 book (no paper trade)'],
+  ['Space-imported windows',o.importedN+' · imported Dec 25, 2026, marked in ledger, not locally recorded'],
   ['Not-recorded settled windows',o.notRecorded+' · exact call was not saved, never backfilled']]);
  rows($('ledgerDetailRows'),[['Record start','Dec 25, 2026 · KnxwledgeBot creation'],
-  ['Recorded graded',o.n+' windows'],
+  ['Graded in record',o.n+' windows'+(o.importedN?' (incl. '+o.importedN+' Space-imported)':'')],
   ['Right / wrong',o.right+'R / '+o.wrong+'W · '+pct],
   ['Brier (own)',o.brier!=null?o.brier.toFixed(3)+(o.n<30?' · collecting, small n':''):'collecting'],
   ['Mean confidence (own)',o.meanConf!=null?o.meanConf.toFixed(1)+'%':'collecting'],
   ['Current / best streak',o.cur+' / '+o.best],
   ['Settled since creation',o.settled+' windows · '+o.notRecorded+' not recorded'],
   ['Paper only','yes — no orders, no real money'],
-  ['Grading','recorded call vs last spot near close vs target (tie = UP), labeled estimate']]);
+  ['Grading','local: recorded call vs last spot near close vs target (tie = UP), labeled estimate; Space-imported: W/L kept exactly as the Space stored it']]);
  $('ledgerRows').innerHTML='<div class="row"><span>Previous recorded window</span><b>'+esc(prevTxt)+'</b></div>'
   +o.entries.slice().reverse().map(g=>'<div class="row"><span>'+esc(g.ticker)+' · '+esc(g.side||'—')
-    +(g.conf!=null?' '+Number(g.conf).toFixed(1)+'%':'')+'</span><b class="'+(g.right?'up':'down')+'">'
+    +(g.conf!=null?' '+Number(g.conf).toFixed(1)+'%':'')
+    +(g.entrySide&&g.entrySide!==g.side?' · entry side '+esc(g.entrySide):'')
+    +(g.source==='space-import'?' · Space import':'')
+    +(g.satOut?' · sat out':'')+'</span><b class="'+(g.right?'up':'down')+'">'
     +(g.right?'W — right':'L — wrong')+'</b></div>').join('')
   +'<p class="note">KnxwledgeBot own settled windows since Dec 25, 2026, losses included. '
-  +o.notRecorded+' settled window(s) since creation had no exact recorded KnxwledgeBot call and are counted not recorded — never borrowed from another bot or backfilled.</p>';
+  +(o.importedN?o.importedN+' window(s) above were imported from the KnxwledgeBot Space on Dec 25, 2026 and were not locally recorded on this phone. ':'')
+  +o.notRecorded+' settled window(s) since creation had no exact recorded KnxwledgeBot call and are counted not recorded — gaps are never invented or borrowed from another bot.</p>';
  rows($('calRows'),[
   ['Brier (lower = honester)',o.brier!=null?o.brier.toFixed(3)+' · coin-flip baseline 0.25 · n='+o.n+(o.n<30?' · collecting, too small to judge':''):'collecting · n=0'],
   ['Mean confidence vs win rate',(o.meanConf!=null?o.meanConf.toFixed(1)+'% stated':'collecting')+' vs '+(o.winPct!=null?o.winPct.toFixed(1)+'% won':'—')],
-  ['Evidence',o.n+' recorded graded windows since Dec 25, 2026'],
+  ['Evidence',o.n+' graded windows since Dec 25, 2026'+(o.importedN?' (incl. '+o.importedN+' Space-imported)':'')],
   ['Not recorded',o.notRecorded+' settled windows · disclosed, excluded'],
   ['KnxwledgeBot','calibration is its own now — earned window by window']]);
  rows($('ledgerHonestyRows'),[
@@ -3273,7 +3294,8 @@ async function shareCard(fromQueue){
    warning checklist, multi-timeframe strip, measured pattern base
    rates, RSI reading chip, sat-out WAIT disclosure, local record by
    state. Nothing here moves the probability or the paper decision.
-   Local tracking starts now; nothing is backfilled or invented. */
+   Local tracking starts now; apart from the disclosed Space import
+   seeded below, nothing is backfilled or invented. */
 let kbKdMode='early';try{kbKdMode=localStorage.getItem('kbKdMode')==='patient'?'patient':'early';}catch(e){}
 const kbKdLoad=()=>{try{return JSON.parse(localStorage.getItem('kbKdLocal')||'null')||{}}catch(e){return{}}};
 /* One-time migration: carry desk mode/local record over from the previous
@@ -3287,6 +3309,48 @@ let kbKdLocal=kbKdLoad();
 if(!kbKdLocal.startedAt){kbKdLocal={startedAt:Date.now(),satOut:{},byState:{},graded:{},ungraded:0};kbKdSave(kbKdLocal);}
 kbKdLocal.satOut=kbKdLocal.satOut||{};kbKdLocal.byState=kbKdLocal.byState||{};
 kbKdLocal.graded=kbKdLocal.graded||{};kbKdLocal.ungraded=kbKdLocal.ungraded||0;
+/* Space record import (owner request Dec 25, 2026): the KnxwledgeBot
+   Space's graded windows, retrieved that evening, seeded into this
+   phone's own record so a fresh phone shows the same headline, book,
+   streak, sparkline and previous window. Idempotent: dedupe by ticker,
+   an existing local entry for a ticker is never overwritten, and
+   re-running adds nothing. Space W/L is preserved exactly (right comes
+   from the stored result, never regraded here); outcome is the settled
+   side implied by the stored settlement value vs target. Sat-out
+   windows are graded for accuracy but excluded from the $5 book.
+   The window still pending in the Space at import
+   (KXBTC15M-26DEC252115-15, side DOWN, entry side UP, 52.6%) is NOT
+   seeded: seeding it as prev/pending would let local rollover grading
+   invent a result the Space never stored. It counts only if this
+   phone recorded it itself. Gaps in the Space record stay gaps and
+   remain in the not-recorded count. Server record stays separate. */
+const KB_SPACE_IMPORT=[
+ {ticker:'KXBTC15M-26DEC251715-15',closeMs:1798236900000,side:'UP',entrySide:'UP',conf:99,entryAskCents:98.4,state:'LOCKED',result:'W',satOut:false,target:49785.41,settlementValue:50066.85,lastSpot:50113.3,mode:'early'},
+ {ticker:'KXBTC15M-26DEC251730-30',closeMs:1798237800000,side:'DOWN',entrySide:'UP',conf:52.9,entryAskCents:52,state:'NOT LOCKED',result:'W',satOut:true,target:50066.85,settlementValue:49825.83,lastSpot:50054.54,mode:'early'},
+ {ticker:'KXBTC15M-26DEC251830-30',closeMs:1798241400000,side:'DOWN',entrySide:'DOWN',conf:90.7,entryAskCents:97.5,state:'LOCKED',result:'W',satOut:false,target:49980.88,settlementValue:49833.02,lastSpot:49835.92,mode:'early'},
+ {ticker:'KXBTC15M-26DEC252015-15',closeMs:1798247700000,side:'DOWN',entrySide:'DOWN',conf:61.4,entryAskCents:64,state:'NOT LOCKED',result:'W',satOut:true,target:49880.25,settlementValue:49804.2,lastSpot:49841.45,mode:'early'},
+ {ticker:'KXBTC15M-26DEC252030-30',closeMs:1798248600000,side:'UP',entrySide:'UP',conf:95.2,entryAskCents:80,state:'LOCKED',result:'W',satOut:false,target:49804.2,settlementValue:49971.66,lastSpot:49962.18,mode:'early'},
+ {ticker:'KXBTC15M-26DEC252045-45',closeMs:1798249500000,side:'UP',entrySide:'UP',conf:83.3,entryAskCents:55,state:'UP/DOWN lean',result:'W',satOut:false,target:49971.66,settlementValue:49974.35,lastSpot:49992.17,mode:'early'},
+ {ticker:'KXBTC15M-26DEC252100-00',closeMs:1798250400000,side:'UP',entrySide:'UP',conf:50.3,entryAskCents:41,state:'WAIT',result:'L',satOut:true,target:49974.35,settlementValue:49967.4,lastSpot:49959.79,mode:'early'}];
+function kbSeedSpaceImport(){
+ let changed=false;
+ for(const w of KB_SPACE_IMPORT){
+  if(kbKdLocal.graded[w.ticker])continue; // dedupe: never overwrite local
+  const right=w.result==='W';
+  kbKdLocal.graded[w.ticker]={side:w.side,entrySide:w.entrySide,state:w.state,
+   outcome:w.settlementValue>=w.target?'UP':'DOWN',right,result:w.result,
+   conf:w.conf,askC:w.entryAskCents,entryAskCents:w.entryAskCents,
+   closeMs:w.closeMs,t:w.closeMs,target:w.target,
+   settlementValue:w.settlementValue,lastSpot:w.lastSpot,satOut:w.satOut,
+   mode:w.mode,source:'space-import',importedOn:'2026-12-25'};
+  kbKdLocal.byState[w.state]=kbKdLocal.byState[w.state]||{r:0,w:0};
+  if(right)kbKdLocal.byState[w.state].r++;else kbKdLocal.byState[w.state].w++;
+  if(w.satOut&&!kbKdLocal.satOut[w.ticker])
+   kbKdLocal.satOut[w.ticker]={state:w.state,mode:w.mode,t:w.closeMs,source:'space-import'};
+  changed=true;}
+ if(changed)kbKdSave(kbKdLocal);
+ return changed;}
+kbSeedSpaceImport();
 const kbKdStateBucket=k=>k.startsWith('locked')?'LOCKED':k.startsWith('lean')?'UP/DOWN lean':k==='wait'?'WAIT':'NOT LOCKED';
 const kbPhi=z=>{const t=1/(1+0.2316419*Math.abs(z));
  const d=0.3989423*Math.exp(-z*z/2);
@@ -3373,9 +3437,15 @@ function kbKdRenderRecord(){
  const so=Object.keys(kbKdLocal.satOut).length;
  const since=new Date(kbKdLocal.startedAt).toLocaleDateString();
  const satList=Object.entries(kbKdLocal.satOut).slice(-3).reverse();
+ const gradedVals=Object.values(kbKdLocal.graded);
+ const importedHere=gradedVals.filter(g=>g&&g.source==='space-import').length;
+ const importedSat=Object.values(kbKdLocal.satOut).filter(v=>v&&v.source==='space-import').length;
  rows($('kdSatOut'),[
-  ['WAIT / sat-out windows (local)',so+' disclosed · counting since '+since],
-  ['Locally graded windows',Object.keys(kbKdLocal.graded).length],
+  ['WAIT / sat-out windows',so+' disclosed · counting since '+since
+   +(importedSat?' · incl. '+importedSat+' Space-imported':'')],
+  ['Graded windows in record',gradedVals.length
+   +(importedHere?' · incl. '+importedHere+' imported from the Space on Dec 25, 2026 (not locally recorded)':'')],
+  ['Locally graded windows',gradedVals.length-importedHere],
   ['Ungraded (not seen near close)',kbKdLocal.ungraded+' · disclosed, never guessed'],
   ['Most recent sat-outs',satList.length?satList.map(([t,v])=>v.state+' · '+v.mode+' · '
    +new Date(v.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit',hour12:true})).join(' | '):'none yet']]);
