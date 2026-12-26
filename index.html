@@ -933,6 +933,44 @@ body.kbLargeText #kbCSide,body.kbLargeText #kbCPct{font-size:clamp(27px,10vw,44p
 @media(orientation:landscape) and (min-width:700px){
  #kbCSide,#kbCPct{font-size:40px}
  body.kbLargeText #kbCSide,body.kbLargeText #kbCPct{font-size:44px}}
+
+/* Settlement Lock shadow card (v57, display weight 0): sky/pink/coral,
+   reads live state only — never moves brain/Updated Call/record. */
+#kbLockCard{margin:10px 0;border:2px solid #7dd3fc;border-radius:18px;padding:12px 14px;
+ background:linear-gradient(135deg,rgba(56,189,248,.14),rgba(249,168,201,.16) 55%,rgba(255,138,122,.14))}
+.kbLockHead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:950;font-size:14px}
+.kbLockHead span:last-child{color:var(--mut);font-size:12px}
+.kbLockBig{font-size:34px;font-weight:950;line-height:1.1;margin-top:4px;overflow-wrap:anywhere}
+.kbLockLine{font-size:13px;font-weight:750;color:var(--mut);line-height:1.5;overflow-wrap:anywhere}
+.kbLockLine b{color:inherit}
+.kbLockRows{margin-top:8px;display:grid;gap:4px}
+.kbLockRow{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:800}
+.kbLockRow span:first-child{color:var(--mut)}
+.kbLockRow span:last-child{text-align:right;overflow-wrap:anywhere}
+.kbLockBeat{margin-top:9px;padding:8px 10px;border-radius:12px;background:rgba(56,189,248,.16);
+ font-size:13px;font-weight:850;line-height:1.45;overflow-wrap:anywhere}
+.kbLockAction{margin-top:8px;font-size:14.5px;font-weight:950;line-height:1.45;overflow-wrap:anywhere}
+.kbLockProg{height:8px;border-radius:99px;background:rgba(125,211,252,.35);overflow:hidden;margin-top:5px}
+.kbLockProg i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#f9a8c9,#ff8a7a)}
+
+/* Chart steals shadow (v57, display weight 0): MTF strip, auto S/R,
+   pivots, paper markers, volume, OHLC. Own implementation; reads
+   candles/state already fetched, never moves brain/Updated Call. */
+#kbTvCard{margin:10px 0;border:2px solid #f9a8c9;border-radius:18px;padding:12px 14px;
+ background:linear-gradient(135deg,rgba(249,168,201,.14),rgba(56,189,248,.12) 55%,rgba(255,138,122,.12))}
+.kbTvHead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:950;font-size:14px}
+.kbTvHead span:last-child{color:var(--mut);font-size:12px}
+.kbTvOhlc{font-size:13px;font-weight:850;line-height:1.55;overflow-wrap:anywhere;margin-top:4px}
+.kbTvStrip{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}
+.kbTvTf{border:1px solid rgba(125,211,252,.55);border-radius:12px;padding:6px 4px;text-align:center;
+ font-size:11.5px;font-weight:850;line-height:1.45;overflow-wrap:anywhere;background:rgba(56,189,248,.10)}
+.kbTvTf b{display:block;font-size:12.5px}
+.kbTvTf .up{color:#059669}.kbTvTf .down{color:#e11d48}.kbTvTf .flat{color:var(--mut)}
+.kbTvLine{font-size:13px;font-weight:750;color:var(--mut);line-height:1.55;overflow-wrap:anywhere;margin-top:6px}
+.kbTvLine b{color:inherit}
+#kbTvChart{width:100%;height:230px;background:#f8fdff;border:1px solid #e0f2fe;border-radius:16px;margin-top:8px}
+body.kbNavy #kbTvChart{background:#06263f;border-color:rgba(125,211,252,.35)}
+@media(max-width:380px){.kbTvStrip{grid-template-columns:repeat(5,1fr);gap:3px}.kbTvTf{font-size:10.5px;padding:5px 2px}}
 </style></head><body>
 <script>(function(){try{var t=localStorage.getItem('kbTheme');if(t!=='sky'&&t!=='navy'&&t!=='sunset'&&t!=='mint')t=localStorage.getItem('kbNavy')==='1'?'navy':'sky';document.body.dataset.theme=t;if(t==='navy')document.body.classList.add('kbNavy');if(t==='sunset')document.body.classList.add('kbThemeSunset');if(t==='mint')document.body.classList.add('kbThemeMint');}catch(e){}})();</script>
 <a class="skipLink" href="#main">Skip to KnxwledgeBot call</a>
@@ -992,6 +1030,38 @@ body.kbLargeText #kbCSide,body.kbLargeText #kbCPct{font-size:clamp(27px,10vw,44p
    <button type="button" class="kbCPill" data-kb-go="kbScalpPill" aria-label="Quick Wit · Scalp Radar paper shadow"><b>Quick Wit</b><span>Scalp Radar</span></button>
    <button type="button" class="kbCPill" data-kb-go="kbQzCard" aria-label="Deep Think · Quiet Zone settings"><b>Deep Think</b><span>Quiet Zone</span></button>
   </div>
+ </div>
+
+ <div class="card" id="kbLockCard" role="region" aria-label="Settlement Lock shadow, weight zero">
+  <div class="kbLockHead"><span>🔐 Settlement Lock · shadow</span><span>weight 0 · display only</span></div>
+  <div class="kbLockBig" id="kbLockRes">Collecting…</div>
+  <div class="kbLockLine" id="kbLockResSub">Resolution probability loads with live spot, exact target and sigma — nothing guessed. Capped 99.5% / floored 0.5%, never 100% or 0%.</div>
+  <div class="kbLockLine" id="kbLockTouch">Target-touch vs no-touch loads live · touching is not settling.</div>
+  <div class="kbLockRows" aria-label="Three-line confidence, shadow">
+   <div class="kbLockRow"><span>Model (recorded brain)</span><span id="kbLockModel">—</span></div>
+   <div class="kbLockRow"><span>Market implied</span><span id="kbLockMarket">—</span></div>
+   <div class="kbLockRow"><span>Blended (shadow)</span><span id="kbLockBlend">—</span></div>
+  </div>
+  <div class="kbLockLine">Blend formula disclosed: Blended UP = 60% Model UP + 40% Market-implied UP (simple average, capped 0.5–99.5%). No edge claim from the blend — the model already sees the market, so blending can double-count it. It never replaces the brain or Updated Call.</div>
+  <div class="kbLockRows" aria-label="Locked initial call versus live">
+   <div class="kbLockRow"><span>Locked initial (device-local)</span><span id="kbLockInit">—</span></div>
+   <div class="kbLockRow"><span>Live now</span><span id="kbLockLive">—</span></div>
+   <div class="kbLockRow"><span>Held</span><span id="kbLockHeld">—</span></div>
+  </div>
+  <div class="kbLockBeat" id="kbLockBeat" role="status">ON TRACK heartbeat collecting — updates about every 10s while visible, pauses while hidden.</div>
+  <div class="kbLockAction" id="kbLockAction">Plain action loads live · PAPER/NO gates unchanged.</div>
+  <div class="kbLockRows" aria-label="Kalshi telemetry, shadow">
+   <div class="kbLockRow"><span>Kalshi volume</span><span id="kbLockVol">unavailable</span></div>
+   <div class="kbLockRow"><span>Open interest</span><span id="kbLockOi">unavailable</span></div>
+   <div class="kbLockRow"><span>YES bid / ask</span><span id="kbLockYes">unavailable</span></div>
+   <div class="kbLockRow"><span>NO bid / ask</span><span id="kbLockNo">unavailable</span></div>
+   <div class="kbLockRow"><span>Last price</span><span id="kbLockLast">unavailable</span></div>
+   <div class="kbLockRow"><span>Measured latency</span><span id="kbLockLat">unavailable</span></div>
+   <div class="kbLockRow"><span>Window progress</span><span id="kbLockProgTxt">—</span></div>
+  </div>
+  <div class="kbLockProg" aria-hidden="true"><i id="kbLockProgBar"></i></div>
+  <div class="kbLockLine" id="kbLockSigma">1-min sigma $ estimate collecting — unavailable until enough 1m candles land, never invented.</div>
+  <div class="kbLockLine">Shadow/display only (weight 0): this card never changes the brain %, Updated Call, PAPER/NO gates or the canonical server record. Telemetry comes only from fields already fetched; missing fields stay labeled unavailable.</div>
  </div>
  <div class="kdModeTop">
   <div class="kdseg" role="group" aria-label="Early or Patient mode">
@@ -1297,6 +1367,19 @@ body.kbLargeText #kbCSide,body.kbLargeText #kbCPct{font-size:clamp(27px,10vw,44p
   <div class="tf glancehide" id="tf"><button type="button" data-tf="1s" aria-pressed="false" aria-label="1s chart timeframe">1s</button><button type="button" data-tf="1m" class="on" aria-pressed="true" aria-label="1m chart timeframe">1m</button><button type="button" data-tf="5m" aria-pressed="false" aria-label="5m chart timeframe">5m</button><button type="button" data-tf="15m" aria-pressed="false" aria-label="15m chart timeframe">15m</button></div>
   <p class="note glancehide" id="tfNote">Panels are device-sampled from live feeds; no backfilled history is invented.</p>
   <div class="plab">Price · EMA 9/21/50/200 · VWAP · target</div><canvas class="chart" id="chPrice" role="img" aria-label="Price chart with EMA, VWAP and target" width="700" height="300"></canvas>
+
+ <div class="card" id="kbTvCard" role="region" aria-label="Chart tools shadow, weight zero">
+  <div class="kbTvHead"><span>📐 Chart tools · shadow</span><span>weight 0 · display only</span></div>
+  <div class="kbTvOhlc" id="kbTvOhlc">OHLC collecting — waiting for candles, nothing guessed.</div>
+  <div class="kbTvStrip" id="kbTvStrip" role="img" aria-label="Multi-timeframe confluence collecting"></div>
+  <div class="kbTvLine" id="kbTvAgree">MTF agreement collecting…</div>
+  <canvas id="kbTvChart" width="700" height="460" role="img" aria-label="Candles with support resistance bands, pivot lines, paper markers and volume bars: collecting"></canvas>
+  <div class="kbTvLine" id="kbTvSr">Auto support / resistance collecting…</div>
+  <div class="kbTvLine" id="kbTvPivot">Pivot levels collecting…</div>
+  <div class="kbTvLine" id="kbTvVol">Volume collecting…</div>
+  <div class="kbTvLine" id="kbTvMarkers">Paper markers: none recorded on this device yet. Markers are device-local, written once, never moved or repainted.</div>
+  <div class="kbTvLine">Marker TP/SL in cents: Scalp uses its own target/stop; Updated Call TP = ask + max(10¢, 75% of confidence−ask) capped 88¢, SL = ask − 8¢ (floor 2¢) — display plan only. Shadow/display only (weight 0): resampled from candles already fetched (1m + 15m). Never changes the brain %, Updated Call, PAPER/NO gates or the canonical server record.</div>
+ </div>
   <div class="condonly glanceextras"><div class="kdchips" role="group" aria-label="Chart glance chips"><span class="kdchip" id="cgEma">EMA —</span><span class="kdchip" id="cgVwap">VWAP —</span><span class="kdchip" id="cgRsi">RSI —</span></div><div id="chartMini"></div></div>
   <p class="denshint condonly">Condensed glance: price, EMA/VWAP/RSI chips and target. Switch to Full for MACD, volume, candles, ticker detail and tape.</p>
   <div class="fullonly">
@@ -8083,6 +8166,502 @@ if(nav)nav.addEventListener("keydown",function(e){
  items[(i+d+items.length)%items.length].focus();},true);
 var chip=document.querySelector('#fullNav button[data-fulljump="call"]');
 if(chip)chip.textContent="1 Core";
+})();
+</script>
+
+<script>
+/* Settlement Lock shadow (v57): reads S.lastResult/S.mkt only.
+   Weight 0 — never writes brain, Updated Call, gates or record. */
+(function(){'use strict';
+var $=function(id){return document.getElementById(id)};
+var clampL=function(x,a,b){return Math.max(a,Math.min(b,x))};
+var capPct=function(x){return clampL(x,0.5,99.5)}; /* never 100 / 0 */
+var phi=function(x){return (typeof erf==='function')
+ ?0.5*(1+erf(x/Math.sqrt(2)))
+ :0.5*(1+Math.tanh(0.7978845608*x))};
+var money=function(x){return (x<0?'-$':'$')+Math.abs(x).toLocaleString('en-US',
+ {minimumFractionDigits:2,maximumFractionDigits:2})};
+var pct1=function(x){return x==null||!isFinite(x)?'unavailable':x.toFixed(1)+'%'};
+var time12=function(t){return new Date(t).toLocaleTimeString([],
+ {hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true})};
+var dur=function(ms){var sec=Math.max(0,Math.floor(ms/1000));
+ return Math.floor(sec/60)+'m '+String(sec%60).padStart(2,'0')+'s'};
+var numField=function(m,names){for(var i=0;i<names.length;i++){
+ if(m&&m[names[i]]!=null&&m[names[i]]!==''){var v=parseFloat(m[names[i]]);
+  if(isFinite(v))return v}}return null};
+var cents=function(v){return v==null?null:(v<=1?v*100:v)};
+var centTxt=function(v){return v==null?'unavailable':v.toFixed(1)+'¢'};
+var lastBeat=0,lastBeatTicker='';
+function sigma1m(spot){
+ try{var c=(typeof S!=='undefined'&&S.candles1m)||[];
+  var closes=c.map(function(x){return x&&x.close}).filter(function(v){return v>0}).slice(-61);
+  if(closes.length<11)return null;
+  var rets=[];for(var i=1;i<closes.length;i++)rets.push(Math.log(closes[i]/closes[i-1]));
+  var mean=rets.reduce(function(a,b){return a+b},0)/rets.length;
+  var varr=rets.reduce(function(a,b){return a+(b-mean)*(b-mean)},0)/(rets.length-1);
+  var sd=Math.sqrt(varr);if(!(sd>0))return null;
+  return{usd:sd*spot,pct:sd*100,n:rets.length};
+ }catch(e){return null}}
+function latencyMs(){
+ try{var es=performance.getEntriesByType('resource').filter(function(e){
+   return /\/markets(\?|$)|kalshi/i.test(e.name)&&e.duration>0});
+  if(!es.length)return null;
+  return Math.round(es[es.length-1].duration);
+ }catch(e){return null}}
+function lockInitial(ticker,side,conf,up,openMs,now,stale){
+ var key='kbLockInitialV1:'+ticker,cur=null;
+ try{cur=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
+ if(cur&&cur.ticker===ticker&&cur.side&&isFinite(cur.conf))return cur;
+ if(stale)return null; /* never lock a first call off stale data */
+ cur={ticker:ticker,side:side,conf:conf,up:up,t:now,
+  minute:clampL(Math.floor((now-openMs)/60000)+1,1,15)};
+ try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);
+   if(k&&k.indexOf('kbLockInitialV1:')===0&&k!==key)localStorage.removeItem(k)}
+  localStorage.setItem(key,JSON.stringify(cur))}catch(e){}
+ return cur}
+function tick(){
+ if(document.hidden)return; /* heartbeat + card pause while hidden */
+ if(!$('kbLockCard'))return;
+ var lr=(typeof S!=='undefined')?S.lastResult:null;
+ var m=(typeof S!=='undefined')?S.mkt:null;
+ var kb=lr&&lr.kb,market=lr&&lr.market,ctx=lr&&lr.ctx;
+ var spot=(typeof S!=='undefined'&&(S.effSpot||S.spot))||null;
+ if(!m||!kb||!market||!spot||!(market.target>0))return;
+ var now=Date.now(),openMs=new Date(m.open_time).getTime(),
+  closeMs=new Date(m.close_time).getTime();
+ var mins=Math.max(0,(closeMs-now)/60000);
+ var stale=((S.spotT&&now-S.spotT>10000)||(S.mktT&&now-S.mktT>10000));
+ var side=kb.side,target=market.target,dist=spot-target;
+ var sig1=sigma1m(spot);
+ var sigma15=(ctx&&ctx.sigma>0)?ctx.sigma
+  :(sig1?sig1.usd/spot*Math.sqrt(15):null);
+ /* 1) Resolution probability incl. final-60s averaging, capped. */
+ var callRes=null,pUp=null;
+ if(sigma15){
+  var sigMinUsd=spot*sigma15/Math.sqrt(15),mean,sd,avgNote;
+  if(mins>1){mean=spot;sd=sigMinUsd*Math.sqrt((mins-1)+1/3);
+   avgNote='final-60s averaging modeled (variance ∝ (mins−1)+⅓)'}
+  else{var f=clampL((60-mins*60)/60,0,1);
+   var samples=((S.settleSamples)||[]).filter(function(x){
+    return x&&x.p>0&&x.t>=closeMs-60000});
+   if(samples.length>=2){
+    var obs=samples.reduce(function(a,x){return a+x.p},0)/samples.length;
+    mean=f*obs+(1-f)*spot;
+    sd=Math.max((1-f)*sigMinUsd*Math.sqrt(Math.max(mins,0.001)/3),0.01);
+    avgNote='final-60s averaging: '+samples.length
+     +' device spot samples already in the average (not official BRTI)'}
+   else{mean=spot;sd=sigMinUsd*Math.sqrt(Math.max(mins,0.01));
+    avgNote='final minute: averaging prints still collecting, conservative sigma'}}
+  pUp=capPct(phi((mean-target)/sd)*100);
+  callRes=capPct(side==='UP'?pUp:100-pUp);
+  var distSigma=dist/(spot*sigma15*Math.sqrt(Math.max(mins,0.05)/15));
+  $('kbLockRes').textContent=side+' resolution '+callRes.toFixed(1)+'%';
+  $('kbLockResSub').textContent='Settlement-lock (shadow): P(settle UP) '
+   +pUp.toFixed(1)+'% · P(settle DOWN) '+(100-pUp).toFixed(1)
+   +'% · spot '+money(spot)+' vs exact target '+money(target)+' ('
+   +(dist>=0?'+':'')+money(dist)+', '+distSigma.toFixed(2)
+   +'σ over time left) · '+mins.toFixed(1)+' min left · '+avgNote
+   +' · capped 99.5% / floored 0.5%, never 100% or 0%'
+   +(stale?' · feed stale — treat as old':'')+'.';
+  var touch=capPct(200*(1-phi(Math.abs(dist)
+   /(spot*sigma15*Math.sqrt(Math.max(mins,0.05)/15)))));
+  $('kbLockTouch').textContent='Target-touch (shadow est.) '+touch.toFixed(1)
+   +'% · no-touch complement '+(100-touch).toFixed(1)
+   +'% — touching the target is not settling on that side.';
+ }else{
+  $('kbLockRes').textContent='Resolution unavailable';
+  $('kbLockResSub').textContent='No sigma data yet — labeled unavailable, never invented. Capped 99.5% / floored 0.5% when it loads.';
+  $('kbLockTouch').textContent='Target-touch unavailable — no sigma data yet.'}
+ /* 2) Three-line confidence. */
+ var modelUp=kb.up;
+ var yesBid=market.yes_bid>0?market.yes_bid:null,
+  yesAsk=market.yes_ask>0?market.yes_ask:null,
+  noBid=market.no_bid>0?market.no_bid:null,
+  noAsk=market.no_ask>0?market.no_ask:null;
+ var marketUp=(yesBid!=null&&yesAsk!=null)?(yesBid+yesAsk)/2*100
+  :(yesAsk!=null?yesAsk*100:null);
+ var blendUp=marketUp==null?null:capPct(0.6*modelUp+0.4*marketUp);
+ var line=function(up){return up==null?'unavailable'
+  :'UP '+up.toFixed(1)+'% · DOWN '+(100-up).toFixed(1)+'%'};
+ $('kbLockModel').textContent=line(modelUp);
+ $('kbLockMarket').textContent=marketUp==null?'unavailable'
+  :line(marketUp)+((yesBid!=null&&yesAsk!=null)?' (YES mid)':' (YES ask)');
+ $('kbLockBlend').textContent=blendUp==null?'unavailable (no market line)'
+  :line(blendUp);
+ /* 3) Locked initial call (immutable, device-local, by ticker) vs live. */
+ var init=lockInitial(m.ticker,side,kb.conf,kb.up,openMs,now,stale);
+ $('kbLockInit').textContent=init
+  ?init.side+' '+init.conf.toFixed(1)+'% · '+time12(init.t)
+   +' · minute '+init.minute+' · first lock on this device, immutable'
+  :'collecting — locks on first fresh live call this window';
+ $('kbLockLive').textContent=side+' '+kb.conf.toFixed(1)+'% · '+time12(now);
+ $('kbLockHeld').textContent=init
+  ?(init.side===side?'held '+side+' for '+dur(now-init.t)
+    :'flipped '+init.side+' → '+side+' · '+dur(now-init.t)+' since lock')
+  :'—';
+ /* 4) ON TRACK heartbeat ~10s while visible. */
+ if(now-lastBeat>=10000||lastBeatTicker!==m.ticker){
+  lastBeat=now;lastBeatTicker=m.ticker;
+  var aligned=(side==='UP')===(dist>=0);
+  $('kbLockBeat').textContent=(aligned?'● ON TRACK ':'● ON TRACK check — spot is on the other side · ')
+   +time12(now)+' · spot '+money(spot)+' vs target '+money(target)
+   +' ('+(dist>=0?'+':'')+money(dist)+') · '
+   +Math.floor(mins)+':'+String(Math.floor((mins%1)*60)).padStart(2,'0')
+   +' left · '+side+' call-side resolution '
+   +(callRes==null?'unavailable':callRes.toFixed(1)+'% (capped 99.5%)')
+   +' · heartbeat ~10s while visible, pauses hidden.'}
+ /* 5) Plain action; PAPER/NO gates unchanged. */
+ var askC=cents(side==='UP'?yesAsk:noAsk),fairC=kb.conf;
+ $('kbLockAction').textContent=askC==null
+  ?'Ask unavailable — no plain-action price check guessed. PAPER/NO gates unchanged above.'
+  :(askC>=fairC-1
+   ?'HOLD — already priced in, ask '+askC.toFixed(1)+'¢ vs fair '
+    +fairC.toFixed(1)+'¢, don’t chase. PAPER/NO gates unchanged.'
+   :'Not priced in on this shadow check — ask '+askC.toFixed(1)
+    +'¢ vs fair '+fairC.toFixed(1)
+    +'¢. PAPER/NO gates unchanged above; this line adds no trade.');
+ /* 6) Telemetry from fields already fetched; missing = unavailable. */
+ var vol=numField(m,['volume_fp','volume','volume_24h_fp','volume_24h']);
+ var oi=numField(m,['open_interest_fp','open_interest']);
+ var last=cents(numField(m,['last_price_dollars','last_price','last_price_cents']));
+ $('kbLockVol').textContent=vol==null?'unavailable':Math.round(vol).toLocaleString('en-US');
+ $('kbLockOi').textContent=oi==null?'unavailable':Math.round(oi).toLocaleString('en-US');
+ $('kbLockYes').textContent=(yesBid==null&&yesAsk==null)?'unavailable'
+  :centTxt(cents(yesBid))+' / '+centTxt(cents(yesAsk));
+ $('kbLockNo').textContent=(noBid==null&&noAsk==null)?'unavailable'
+  :centTxt(cents(noBid))+' / '+centTxt(cents(noAsk));
+ $('kbLockLast').textContent=centTxt(last);
+ var lat=latencyMs();
+ $('kbLockLat').textContent=lat==null?'unavailable'
+  :lat+' ms (measured, last market fetch on this device)';
+ var prog=clampL((now-openMs)/Math.max(closeMs-openMs,1)*100,0,100);
+ $('kbLockProgTxt').textContent=prog.toFixed(1)+'% · minute '
+  +clampL(Math.floor((now-openMs)/60000)+1,1,15)+' of 15';
+ $('kbLockProgBar').style.width=prog+'%';
+ /* 7) 1-min sigma $ estimate. */
+ $('kbLockSigma').textContent=sig1
+  ?'1-min sigma ≈ '+money(sig1.usd)+' ('+sig1.pct.toFixed(3)
+   +'% per minute, estimate from last '+sig1.n
+   +' one-minute candle returns, shadow).'
+  :'1-min sigma $ estimate unavailable — not enough 1m candles yet, never invented.';
+}
+setInterval(tick,1000);tick();
+document.addEventListener('visibilitychange',function(){
+ if(!document.hidden){lastBeat=0;tick()}});
+})();
+</script>
+
+<script>
+/* Chart tools shadow (v57): own MTF/S/R/pivot/markers/volume/OHLC.
+   Weight 0 — reads S only; markers first-write immutable per ticker. */
+(function(){'use strict';
+var $=function(id){return document.getElementById(id)};
+var money=function(x){return (x<0?'-$':'$')+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
+var dist=function(x){return (x>=0?'+':'')+money(x)};
+var time12=function(t){return new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit',hour12:true})};
+function resample(candles,sec){
+ var out=[],cur=null;
+ (candles||[]).forEach(function(c){
+  if(!c||!(c.close>0))return;
+  var b=Math.floor(c.ts/sec)*sec;
+  if(!cur||cur.ts!==b){cur={ts:b,open:c.open,high:c.high,low:c.low,close:c.close,volume:c.volume||0,n:1};out.push(cur)}
+  else{cur.high=Math.max(cur.high,c.high);cur.low=Math.min(cur.low,c.low);cur.close=c.close;cur.volume+=(c.volume||0);cur.n++}});
+ return out}
+function emaLast(v,p){if(v.length<p)return null;var k=2/(p+1),e=v[0];
+ for(var i=1;i<v.length;i++)e=v[i]*k+e*(1-k);return e}
+function rsiLast(v,p){if(v.length<p+1)return null;var g=0,l=0;
+ for(var i=v.length-p;i<v.length;i++){var d=v[i]-v[i-1];if(d>0)g+=d;else l-=d}
+ return l===0?100:100-100/(1+g/l)}
+function tfRead(label,candles){
+ var closes=candles.map(function(c){return c.close});
+ var rsi=rsiLast(closes,14),e9=emaLast(closes,9),e21=emaLast(closes,21);
+ if(rsi==null||e9==null||e21==null||!closes.length)
+  return{label:label,ok:false,n:candles.length};
+ var last=closes[closes.length-1],rel=(e9-e21)/last*100;
+ var trend=Math.abs(rel)<0.02?'FLAT':e9>e21?'UP':'DOWN';
+ var bias=rsi>55?'UP':rsi<45?'DOWN':'FLAT';
+ var vote=(trend==='UP'?1:trend==='DOWN'?-1:0)+(bias==='UP'?1:bias==='DOWN'?-1:0);
+ return{label:label,ok:true,n:candles.length,rsi:rsi,trend:trend,bias:bias,
+  dir:vote>0?'UP':vote<0?'DOWN':'FLAT'}}
+function swings(candles){
+ var lv=[],k=3;
+ for(var i=k;i<candles.length-k;i++){
+  var hi=true,lo=true;
+  for(var j=i-k;j<=i+k;j++){if(j===i)continue;
+   if(candles[j].high>=candles[i].high)hi=false;
+   if(candles[j].low<=candles[i].low)lo=false}
+  if(hi)lv.push({price:candles[i].high,kind:'swing high'});
+  if(lo)lv.push({price:candles[i].low,kind:'swing low'})}
+ /* cluster levels within 0.04% — touches strengthen, price = mean */
+ lv.sort(function(a,b){return a.price-b.price});
+ var out=[];
+ lv.forEach(function(x){var last=out[out.length-1];
+  if(last&&Math.abs(x.price-last.price)/last.price<0.0004){
+   last.price=(last.price*last.touches+x.price)/(last.touches+1);
+   last.touches++;if(last.kind.indexOf(x.kind)<0)last.kind+='+'+x.kind}
+  else out.push({price:x.price,kind:x.kind,touches:1})});
+ return out}
+function poc(candles){
+ if(candles.length<20)return null;
+ var lo=Math.min.apply(null,candles.map(function(c){return c.low})),
+     hi=Math.max.apply(null,candles.map(function(c){return c.high}));
+ if(!(hi>lo))return null;
+ var bins=40,w=(hi-lo)/bins,vol=new Array(bins).fill(0);
+ candles.forEach(function(c){
+  var mid=(c.high+c.low+c.close)/3,
+      i=Math.max(0,Math.min(bins-1,Math.floor((mid-lo)/w)));
+  vol[i]+=(c.volume||0)});
+ var best=0;for(var i=1;i<bins;i++)if(vol[i]>vol[best])best=i;
+ if(!(vol[best]>0))return null;
+ return{price:lo+(best+0.5)*w,kind:'volume POC',touches:0}}
+function nearest(levels,ref){
+ var above=null,below=null;
+ levels.forEach(function(x){
+  if(x.price>ref&&(!above||x.price<above.price))above=x;
+  if(x.price<ref&&(!below||x.price>below.price))below=x});
+ return{above:above,below:below}}
+function lvlTxt(x,ref){return x?money(x.price)+' ('+dist(x.price-ref)+', '+x.kind
+ +(x.touches>1?', '+x.touches+' touches':'')+')':'none in fetched history'}
+/* Paper markers: first write per kind+ticker wins, never edited.
+   Grading only adds settled/result fields once official is known;
+   entry price/time/TP/SL are never moved (no repaint). */
+function markerKey(t){return 'kbTvMarkersV1:'+t}
+function loadMarkers(t){try{return JSON.parse(localStorage.getItem(markerKey(t))||'[]')}catch(e){return[]}}
+function saveMarkers(t,a){try{localStorage.setItem(markerKey(t),JSON.stringify(a));
+ var idx=[];try{idx=JSON.parse(localStorage.getItem('kbTvMarkersIdx')||'[]')}catch(e){}
+ if(idx.indexOf(t)<0){idx.push(t);if(idx.length>24){
+  var drop=idx.splice(0,idx.length-24);
+  drop.forEach(function(x){try{localStorage.removeItem(markerKey(x))}catch(e){}})}
+  localStorage.setItem('kbTvMarkersIdx',JSON.stringify(idx))}}catch(e){}}
+function officialSettled(openMs){
+ try{if(typeof kbShadowOfficial==='function'){
+  var m=kbShadowOfficial();return m[String(openMs)]||null}}catch(e){}
+ return null}
+function tickMarkers(now,spot){
+ var m=(typeof S!=='undefined')?S.mkt:null;
+ if(!m||!m.ticker||!(spot>0))return[];
+ var arr=loadMarkers(m.ticker),changed=false;
+ var has=function(kind){return arr.some(function(x){return x.kind===kind})};
+ var scalp=S.lastShadows&&S.lastShadows.scalp&&S.lastShadows.scalp.best;
+ if(scalp&&scalp.status==='ENTER PAPER'&&!has('scalp')){
+  arr.push({kind:'scalp',label:'Scalp ENTER PAPER',ticker:m.ticker,t:now,
+   side:scalp.side,entrySpot:spot,entryAskC:scalp.askC,
+   tpC:scalp.targetExit,slC:scalp.stop,openMs:new Date(m.open_time).getTime()});
+  changed=true}
+ var upd=S.lastUpdated;
+ if(upd&&upd.action==='PAPER TRADE'&&!has('updated')){
+  var ask=upd.askC,tp=ask==null?null:Math.min(88,ask+Math.max(10,(upd.confPct-ask)*0.75)),
+      sl=ask==null?null:Math.max(2,ask-8);
+  arr.push({kind:'updated',label:'Updated Call PAPER',ticker:m.ticker,t:now,
+   side:upd.side,entrySpot:spot,entryAskC:ask,tpC:tp,slC:sl,
+   conf:upd.confPct,openMs:new Date(m.open_time).getTime()});
+  changed=true}
+ /* grade vs official settlement when known — adds result only */
+ var idx=[];try{idx=JSON.parse(localStorage.getItem('kbTvMarkersIdx')||'[]')}catch(e){}
+ idx.concat([m.ticker]).forEach(function(t){
+  var a=(t===m.ticker)?arr:loadMarkers(t),ch=false;
+  a.forEach(function(x){
+   if(x.settled||!x.openMs)return;
+   var settled=officialSettled(x.openMs);
+   if(settled){x.settled=settled;x.result=(x.side===settled)?'W':'L';
+    x.gradedAt=now;ch=true}});
+  if(ch){if(t===m.ticker)changed=true;else saveMarkers(t,a)}});
+ if(changed)saveMarkers(m.ticker,arr);
+ return arr}
+function draw(candles,levels,piv,markers,target,spot,volInfo){
+ var cv=$('kbTvChart');if(!cv)return;
+ var x=cv.getContext('2d'),W=cv.width,H=cv.height;
+ x.clearRect(0,0,W,H);
+ var dark=document.body.classList.contains('kbNavy');
+ if(candles.length<3){x.fillStyle=dark?'#bae6fd':'#47657d';
+  x.font='28px sans-serif';x.fillText('Collecting 1m candles…',24,60);return}
+ var c=candles.slice(-60);
+ var lo=Math.min.apply(null,c.map(function(k){return k.low})),
+     hi=Math.max.apply(null,c.map(function(k){return k.high})),
+     refs=[target,spot];
+ levels.forEach(function(l){refs.push(l.price)});
+ if(piv)refs.push(piv.P,piv.R1,piv.S1);
+ refs.forEach(function(v){if(v>0){lo=Math.min(lo,v);hi=Math.max(hi,v)}});
+ var pad=(hi-lo)*0.06||1;hi+=pad;lo-=pad;
+ var priceH=H*0.76,volTop=H*0.80,volH=H*0.17;
+ var Y=function(v){return 10+(hi-v)/(hi-lo)*(priceH-20)};
+ var bw=(W-90)/c.length,CX=function(i){return 20+bw*i+bw/2};
+ /* S/R bands */
+ levels.forEach(function(l){
+  var band=Math.max(l.price*0.0003,2),y1=Y(l.price+band),y2=Y(l.price-band);
+  x.fillStyle=l.kind.indexOf('POC')>=0?'rgba(255,138,122,.30)'
+   :(l.price>=spot?'rgba(225,29,72,.16)':'rgba(5,150,105,.16)');
+  x.fillRect(0,y1,W,Math.max(y2-y1,3));
+  x.strokeStyle=l.kind.indexOf('POC')>=0?'#ff8a7a'
+   :(l.price>=spot?'#e11d48':'#059669');
+  x.lineWidth=2;x.setLineDash([6,5]);x.beginPath();
+  x.moveTo(0,Y(l.price));x.lineTo(W,Y(l.price));x.stroke();x.setLineDash([]);
+  x.fillStyle=dark?'#e0f2fe':'#17324a';x.font='700 19px sans-serif';
+  x.fillText((l.kind.indexOf('POC')>=0?'POC ':'S/R ')+money(l.price),
+   W-215,Math.max(22,Y(l.price)-6))});
+ /* pivot lines */
+ if(piv)[['P',piv.P,'#38bdf8'],['R1',piv.R1,'#e11d48'],['S1',piv.S1,'#059669'],
+  ['R2',piv.R2,'#f472b6'],['S2',piv.S2,'#34d399']].forEach(function(r){
+  if(r[1]<lo||r[1]>hi)return;
+  x.strokeStyle=r[2];x.lineWidth=2;x.setLineDash([2,6]);x.beginPath();
+  x.moveTo(0,Y(r[1]));x.lineTo(W,Y(r[1]));x.stroke();x.setLineDash([]);
+  x.fillStyle=r[2];x.font='700 19px sans-serif';
+  x.fillText(r[0]+' '+money(r[1]),24,Math.max(22,Y(r[1])-6))});
+ if(target>0){x.strokeStyle='#f59e0b';x.lineWidth=3;x.setLineDash([10,7]);
+  x.beginPath();x.moveTo(0,Y(target));x.lineTo(W,Y(target));x.stroke();
+  x.setLineDash([]);x.fillStyle=dark?'#fde68a':'#92400e';
+  x.font='700 20px sans-serif';
+  x.fillText('target '+money(target),24,Math.max(24,Y(target)-8))}
+ /* volume bars under price */
+ var vmax=Math.max.apply(null,c.map(function(k){return k.volume||0}).concat([1e-9]));
+ c.forEach(function(k,i){var up=k.close>=k.open,cx=CX(i);
+  x.strokeStyle=up?'#059669':'#e11d48';x.fillStyle=up?'#059669':'#e11d48';
+  x.lineWidth=3;x.beginPath();x.moveTo(cx,Y(k.high));x.lineTo(cx,Y(k.low));x.stroke();
+  var y1=Y(Math.max(k.open,k.close)),y2=Y(Math.min(k.open,k.close));
+  x.fillRect(cx-bw*0.32,y1,Math.max(bw*0.64,3),Math.max(y2-y1,3));
+  x.globalAlpha=0.55;var vh=(k.volume||0)/vmax*volH;
+  x.fillRect(cx-bw*0.32,volTop+volH-vh,Math.max(bw*0.64,3),vh);x.globalAlpha=1});
+ if(volInfo&&volInfo.spike){x.fillStyle='#e11d48';x.font='800 21px sans-serif';
+  x.fillText('⚡ volume spike '+volInfo.ratio.toFixed(1)+'× avg',24,volTop+24)}
+ /* paper markers: fixed at entry time/spot, never moved */
+ markers.forEach(function(mk){
+  var mt=Math.floor(mk.t/1000),bestI=-1,bestD=1e18;
+  c.forEach(function(k,i){var d=Math.abs(k.ts-mt);if(d<bestD){bestD=d;bestI=i}});
+  if(bestI<0||bestD>3600)return;
+  var cx=CX(bestI),cy=Y(Math.max(lo,Math.min(hi,mk.entrySpot))),up=mk.side==='UP';
+  x.fillStyle=mk.kind==='scalp'?'#ff8a7a':'#38bdf8';
+  x.strokeStyle='#17324a';x.lineWidth=2;x.beginPath();
+  if(up){x.moveTo(cx,cy-16);x.lineTo(cx-11,cy+6);x.lineTo(cx+11,cy+6)}
+  else{x.moveTo(cx,cy+16);x.lineTo(cx-11,cy-6);x.lineTo(cx+11,cy-6)}
+  x.closePath();x.fill();x.stroke();
+  x.font='800 18px sans-serif';x.fillStyle=dark?'#e0f2fe':'#17324a';
+  x.fillText((mk.kind==='scalp'?'Scalp ':'Upd ')+mk.side+' PAPER',
+   Math.min(cx+14,W-190),Math.max(22,cy+(up?-20:34)))});
+ cv.setAttribute('aria-label','Last '+c.length+' one-minute candles with '
+  +levels.length+' support resistance levels, pivot lines, '
+  +markers.length+' device-local paper markers and volume bars under price'
+  +(volInfo&&volInfo.spike?', volume spike '+volInfo.ratio.toFixed(1)+' times average':''))}
+function tick(){
+ if(document.hidden||!$('kbTvCard'))return;
+ if(typeof S==='undefined')return;
+ var now=Date.now(),spot=S.effSpot||S.spot||null;
+ var c1=(S.candles1m||[]).filter(function(c){return c&&c.close>0});
+ var c15=(S.candles15||[]).filter(function(c){return c&&c.close>0});
+ if(spot>0&&c1.length){c1=c1.slice();var last=c1[c1.length-1],
+  bucket=Math.floor(now/60000)*60;
+  if(last.ts>=bucket)c1[c1.length-1]={ts:last.ts,open:last.open,
+   high:Math.max(last.high,spot),low:Math.min(last.low,spot),
+   close:spot,volume:last.volume};
+  else if(bucket-last.ts<=120)c1.push({ts:bucket,open:last.close,
+   high:Math.max(last.close,spot),low:Math.min(last.close,spot),
+   close:spot,volume:0})}
+ var m=S.mkt,target=(S.lastResult&&S.lastResult.market
+  &&S.lastResult.market.target>0)?S.lastResult.market.target
+  :(m&&parseFloat(m.floor_strike)>0?parseFloat(m.floor_strike):null);
+ /* 6) OHLC + % change: current 1m candle and current window */
+ if(c1.length&&spot>0){
+  var cur=c1[c1.length-1],pct=(cur.close-cur.open)/cur.open*100;
+  var txt='1m candle '+time12(cur.ts*1000)+' · O '+money(cur.open)
+   +' H '+money(cur.high)+' L '+money(cur.low)+' C '+money(cur.close)
+   +' · '+(pct>=0?'+':'')+pct.toFixed(3)+'%';
+  if(m){var openMs=new Date(m.open_time).getTime(),
+    win=c1.filter(function(c){return c.ts*1000>=openMs-60000});
+   if(win.length){var wo=win[0].open,
+     wh=Math.max.apply(null,win.map(function(c){return c.high})),
+     wl=Math.min.apply(null,win.map(function(c){return c.low})),
+     wp=(spot-wo)/wo*100;
+    txt+=' | Window '+time12(openMs)+' · O '+money(wo)+' H '+money(wh)
+     +' L '+money(wl)+' C '+money(spot)+' · '+(wp>=0?'+':'')
+     +wp.toFixed(3)+'% · target '+(target?money(target):'unavailable')}}
+  $('kbTvOhlc').textContent=txt}
+ /* 1) MTF confluence strip */
+ var tfs=[tfRead('1m',c1),tfRead('5m',resample(c1,300)),
+  tfRead('15m',c15.length?resample(c15,900):resample(c1,900)),
+  tfRead('30m',resample(c15,1800)),tfRead('1h',resample(c15,3600))];
+ $('kbTvStrip').innerHTML=tfs.map(function(t){
+  if(!t.ok)return '<div class="kbTvTf"><b>'+t.label+'</b>unavailable<br>'
+   +t.n+' candles<br>history short</div>';
+  var cls=t.dir==='UP'?'up':t.dir==='DOWN'?'down':'flat';
+  return '<div class="kbTvTf"><b>'+t.label+' <span class="'+cls+'">'
+   +(t.dir==='UP'?'▲':t.dir==='DOWN'?'▼':'■')+' '+t.dir+'</span></b>'
+   +'RSI '+t.rsi.toFixed(0)+'<br>EMA '+t.trend+'</div>'}).join('');
+ var avail=tfs.filter(function(t){return t.ok}),
+     ups=avail.filter(function(t){return t.dir==='UP'}).length,
+     downs=avail.filter(function(t){return t.dir==='DOWN'}).length,
+     flats=avail.length-ups-downs,
+     maj=Math.max(ups,downs,flats),
+     majDir=maj===ups&&ups>downs?'UP':maj===downs&&downs>ups?'DOWN':'FLAT/mixed';
+ $('kbTvAgree').innerHTML=avail.length
+  ?'MTF agreement: <b>'+maj+'/'+avail.length+' '+majDir+'</b> · '
+   +ups+' UP · '+downs+' DOWN · '+flats+' flat'
+   +(avail.length<5?' · '+(5-avail.length)+' timeframe(s) unavailable (insufficient fetched history, labeled — never invented)':'')
+   +' · RSI14 + EMA9/21 per timeframe, last candle forming · weight 0'
+  :'MTF agreement unavailable — not enough fetched candle history yet, never invented.';
+ $('kbTvStrip').setAttribute('aria-label','Multi-timeframe confluence: '
+  +tfs.map(function(t){return t.label+' '+(t.ok?t.dir+' RSI '+t.rsi.toFixed(0):'unavailable')}).join(', '));
+ /* 2) Auto S/R + POC */
+ var hist=c1.slice(-240),levels=swings(hist),pc=poc(hist);
+ if(pc)levels=levels.concat([pc]);
+ var nearSpot=spot>0?nearest(levels,spot):{above:null,below:null},
+     nearTgt=target?nearest(levels,target):{above:null,below:null};
+ $('kbTvSr').innerHTML=(spot>0&&levels.length)
+  ?'Auto S/R (swing highs/lows + volume POC, last '+hist.length+'m): '
+   +'above spot <b>'+lvlTxt(nearSpot.above,spot)+'</b> · below spot <b>'
+   +lvlTxt(nearSpot.below,spot)+'</b>'
+   +(target?' · above target <b>'+lvlTxt(nearTgt.above,target)
+    +'</b> · below target <b>'+lvlTxt(nearTgt.below,target)+'</b>':'')
+  :'Auto S/R unavailable — not enough fetched 1m history yet, never invented.';
+ var drawLevels=[nearSpot.above,nearSpot.below,pc].filter(Boolean)
+  .filter(function(v,i,a){return a.indexOf(v)===i});
+ /* 3) Classic pivots from prior completed 1h period */
+ var h1=resample(c15,3600),piv=null;
+ if(h1.length>=2){var prev=h1[h1.length-2],
+   P=(prev.high+prev.low+prev.close)/3;
+  piv={P:P,R1:2*P-prev.low,S1:2*P-prev.high,
+   R2:P+(prev.high-prev.low),S2:P-(prev.high-prev.low),ts:prev.ts};
+  $('kbTvPivot').innerHTML='Pivot HL (classic, prior completed 1h '
+   +time12(prev.ts*1000)+' O '+money(prev.open)+' H '+money(prev.high)
+   +' L '+money(prev.low)+' C '+money(prev.close)+'): <b>P '+money(P)
+   +'</b> · R1 '+money(piv.R1)+' · R2 '+money(piv.R2)
+   +' · S1 '+money(piv.S1)+' · S2 '+money(piv.S2)
+   +(spot>0?' · spot '+dist(spot-P)+' vs P':'')}
+ else $('kbTvPivot').textContent='Pivot HL unavailable — prior completed 1h period not in fetched history yet, never invented.';
+ /* 5) Volume + spike (last completed vs rolling 20 avg) */
+ var volInfo=null;
+ if(c1.length>=22){
+  var done=c1.slice(0,-1),lastDone=done[done.length-1],
+      prior=done.slice(-21,-1),
+      avg=prior.reduce(function(a,c){return a+(c.volume||0)},0)/prior.length,
+      ratio=avg>0?(lastDone.volume||0)/avg:null;
+  volInfo={ratio:ratio,spike:ratio!=null&&ratio>2};
+  $('kbTvVol').innerHTML='Volume: last completed 1m '
+   +(lastDone.volume||0).toFixed(2)+' BTC vs 20-candle avg '+avg.toFixed(2)
+   +' BTC'+(ratio!=null?' · <b>'+ratio.toFixed(2)+'×</b>':'')
+   +(volInfo.spike?' · <b>⚡ spike &gt;2× rolling avg</b>':' · no spike')
+   +' · bars under price, green up / red down'}
+ else $('kbTvVol').textContent='Volume spike check collecting — needs 22+ fetched 1m candles, never invented.';
+ /* 4) Paper markers */
+ var markers=tickMarkers(now,spot);
+ var idx=[];try{idx=JSON.parse(localStorage.getItem('kbTvMarkersIdx')||'[]')}catch(e){}
+ var all=[];idx.forEach(function(t){loadMarkers(t).forEach(function(x){all.push(x)})});
+ if(m&&all.every(function(x){return x.ticker!==m.ticker}))
+  markers.forEach(function(x){all.push(x)});
+ var recent=all.slice(-4).reverse();
+ $('kbTvMarkers').innerHTML=recent.length
+  ?'Paper markers (device-local, first-write, never moved/repainted): '
+   +recent.map(function(x){
+    return '<b>'+x.label+' '+x.side+'</b> '+time12(x.t)+' @ spot '
+     +money(x.entrySpot)
+     +(x.entryAskC!=null?' · ask '+x.entryAskC.toFixed(1)+'¢':'')
+     +' · TP '+(x.tpC!=null?x.tpC.toFixed(1)+'¢':'—')
+     +' / SL '+(x.slC!=null?x.slC.toFixed(1)+'¢':'—')
+     +' · '+(x.settled?'graded '+x.result+' vs official settlement '+x.settled
+      :'pending official settlement')}).join(' · ')
+  :'Paper markers: none recorded on this device yet — Scalp ENTER PAPER and Updated Call PAPER entries will pin here once, device-local, never moved or repainted.';
+ draw(c1,drawLevels,piv,markers,target,spot||0,volInfo)}
+setInterval(tick,1000);tick();
+document.addEventListener('visibilitychange',function(){
+ if(!document.hidden)tick()});
 })();
 </script>
 </body></html>
