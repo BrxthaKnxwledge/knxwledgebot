@@ -798,6 +798,28 @@ body.kbNavy #kbSettingsSheet .card{background:#0a3555}
 .kbCTile .v{font-size:16px;font-weight:950;margin-top:2px;overflow-wrap:anywhere;line-height:1.25}
 .kbCTile .s{font-size:12px;color:var(--mut);font-weight:700;overflow-wrap:anywhere;line-height:1.3}
 .kbCUpdated{font-size:12.5px;font-weight:800;color:var(--mut);margin-top:9px;overflow-wrap:anywhere}
+/* Updated Call blend (Space parity): leads the Core hero. Sky/pink,
+   LIVE glow inherited from hero; recorded brain % below unchanged. */
+#kbUpdCard{margin-top:10px;border:2px solid rgba(56,189,248,.75);border-radius:20px;
+ padding:10px 12px 9px;background:linear-gradient(145deg,#f0f9ff 0%,#ffffff 52%,#fff1f2 100%);
+ box-shadow:0 8px 22px rgba(2,80,120,.14),0 0 var(--kbGlowPx,16px) var(--kbGlowC,rgba(249,168,201,.45))}
+.kbUpdTop{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:950;
+ letter-spacing:.12em;text-transform:uppercase;color:var(--skydeep)}
+#kbUpdGrade{color:var(--deeppink)}
+.kbUpdMain{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:2px}
+#kbUpdSide{font-family:Georgia,'Playfair Display','Times New Roman',serif;font-size:34px;
+ font-weight:700;line-height:1.05;overflow-wrap:anywhere}
+#kbUpdSide.up{color:var(--up)}#kbUpdSide.down{color:var(--down)}
+#kbUpdPct{font-size:34px;font-weight:950;color:var(--deeppink);font-variant-numeric:tabular-nums;line-height:1}
+.kbUpdDec{font-size:14.5px;font-weight:900;margin-top:2px;overflow-wrap:anywhere}
+.kbUpdLine{font-size:12.5px;font-weight:750;color:var(--mut);line-height:1.45;margin-top:3px;overflow-wrap:anywhere}
+.kbUpdLine b{color:var(--ink)}
+.kbUpdNote{font-size:11.5px;font-weight:700;color:var(--mut);margin-top:5px;overflow-wrap:anywhere}
+body.kbNavy #kbUpdCard{background:linear-gradient(145deg,#0a3555,#07304d 60%,#4a1f3d);color:#e0f2fe}
+body.kbNavy .kbUpdLine,body.kbNavy .kbUpdNote{color:#bae6fd}
+body.kbNavy .kbUpdLine b{color:#fff}
+@media(max-width:380px){#kbUpdSide,#kbUpdPct{font-size:29px}}
+@media(forced-colors:active){#kbUpdCard{border:2px solid ButtonText}}
 .kbCPills{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;
  scrollbar-width:none;margin:10px -4px 0;padding:2px 4px 4px;scroll-snap-type:x proximity}
 .kbCPills::-webkit-scrollbar{display:none}
@@ -891,6 +913,26 @@ body:not(.full) #kbLearnCard{display:block}
  #kbCoreHero{grid-column:1/-1}
  .kbCGrid{grid-template-columns:repeat(4,1fr)}}
 @media(prefers-reduced-motion:reduce){#kbCoreHero,.kbCMain img{transition:none}}
+/* Hero state-word wrap fix (2026-12-26, display only): "Observing"
+   was breaking mid-word ("Obse / rving") beside the brain icon and
+   percentage on iPhone portrait. The state word and percentage now
+   never break internally and shrink fluidly with viewport width;
+   on very narrow widths the percentage wraps below as a whole
+   instead of squeezing the word. Brains/records/menus unchanged. */
+.kbCMain{flex-wrap:wrap}
+#kbCSide{overflow-wrap:normal;word-break:normal;hyphens:none;white-space:nowrap;
+ font-size:clamp(25px,9.2vw,40px)}
+#kbCPct{white-space:nowrap;font-size:clamp(25px,9.2vw,40px);margin-left:auto}
+#kbCState{overflow-wrap:normal;word-break:normal;white-space:nowrap}
+body.kbLargeText #kbCSide,body.kbLargeText #kbCPct{font-size:clamp(27px,10vw,44px)}
+@media(max-width:480px){.kbCMain{gap:10px}.kbCMain img{width:48px;height:48px}
+ #kbCSide,#kbCPct{font-size:clamp(22px,7.4vw,30px)}
+ body.kbLargeText #kbCSide,body.kbLargeText #kbCPct{font-size:clamp(23px,8vw,33px)}}
+@media(max-width:350px){.kbCMain img{width:42px;height:42px}
+ #kbCSide,#kbCPct{font-size:clamp(21px,7.2vw,27px)}}
+@media(orientation:landscape) and (min-width:700px){
+ #kbCSide,#kbCPct{font-size:40px}
+ body.kbLargeText #kbCSide,body.kbLargeText #kbCPct{font-size:44px}}
 </style></head><body>
 <script>(function(){try{var t=localStorage.getItem('kbTheme');if(t!=='sky'&&t!=='navy'&&t!=='sunset'&&t!=='mint')t=localStorage.getItem('kbNavy')==='1'?'navy':'sky';document.body.dataset.theme=t;if(t==='navy')document.body.classList.add('kbNavy');if(t==='sunset')document.body.classList.add('kbThemeSunset');if(t==='mint')document.body.classList.add('kbThemeMint');}catch(e){}})();</script>
 <a class="skipLink" href="#main">Skip to KnxwledgeBot call</a>
@@ -920,6 +962,15 @@ body:not(.full) #kbLearnCard{display:block}
 <section class="tab on" id="tab-call" aria-label="Core">
  <div id="kbCoreHero" aria-label="Decision hero: live call, flip risk, paper decision, ask versus max, server record">
   <div class="kbCEye" id="kbCEye">Decision · waiting for live feed</div>
+  <div id="kbUpdCard" role="region" aria-label="Updated Call blend: collecting">
+   <div class="kbUpdTop"><span>🧠 Updated Call · blend</span><span id="kbUpdGrade">grade —</span></div>
+   <div class="kbUpdMain"><span id="kbUpdSide">Collecting…</span><span id="kbUpdPct">—</span></div>
+   <div class="kbUpdDec"><b id="kbUpdDecision">NO TRADE — collecting</b> · flip risk <b id="kbUpdFlip">—</b></div>
+   <div class="kbUpdLine" id="kbUpdComp">Chart brain 40% · Weather Ensemble/deep 30% · Settlement Lens 20% · Flip Radar 10% — waiting for live components, nothing invented.</div>
+   <div class="kbUpdLine" id="kbUpdAdj">Adjusted for news backdrop, uncertainty cone, measured bias and disagreement — loads live.</div>
+   <div class="kbUpdLine" id="kbUpdPrice">Ask vs max / EV price check loads live · paper only.</div>
+   <div class="kbUpdNote" id="kbUpdNote">Recorded brain % and canonical server settlement record unchanged. Blend logs per minute on this phone for Brier grading.</div>
+  </div>
   <div class="kbCMain"><img src="brain.png" alt="" aria-hidden="true">
    <div class="kbCSideWrap"><div id="kbCSide">Signaled —.</div>
    <div id="kbCState">⏳ WAIT</div></div>
@@ -931,7 +982,7 @@ body:not(.full) #kbLearnCard{display:block}
    <div class="kbCTile"><div class="k">Ask / Max</div><div class="v" id="kbCAskMax">—</div><div class="s" id="kbCAskMaxS">ask vs max loads live</div></div>
    <div class="kbCTile"><div class="k">Server record · $5</div><div class="v" id="kbCRecord">Server record · loading…</div><div class="s">canonical · losses included</div></div>
   </div>
-  <div class="kbCUpdated" id="kbCUpdated">Updated Call — · Signaled — · Prophet price check loads live</div>
+  <div class="kbCUpdated" id="kbCUpdated">Updated Call collecting · recorded brain loads live</div>
   <div class="kbCPills" role="group" aria-label="Themed shortcuts to shadow pills and Quiet Zone">
    <button type="button" class="kbCPill" data-kb-go="kbFlipPill" aria-label="Mind Change · Flip Radar shadow"><b>Mind Change</b><span>Flip Radar</span></button>
    <button type="button" class="kbCPill" data-kb-go="kbLensPill" aria-label="Final Thought · Settlement Lens shadow"><b>Final Thought</b><span>Settlement Lens</span></button>
@@ -1001,7 +1052,7 @@ body:not(.full) #kbLearnCard{display:block}
    <button type="button" id="kbNewsPill" aria-expanded="false" aria-controls="kbNewsDetail" aria-label="News context shadow: collecting"><span aria-hidden="true">📰</span><span id="kbNewsPillTxt">News context (shadow) — collecting…</span><span id="kbNewsChev" aria-hidden="true">▾</span></button>
    <div id="kbNewsDetail" hidden></div>
   </div>
-  <div class="kbRadarHead" id="kbRadarHead">Radar · confidence gauge + shadow pills — evidence only, call unchanged</div>
+  <div class="kbRadarHead" id="kbRadarHead">Radar · Updated Call gauge + shadow pills</div>
   <div id="kbRadarGauge" role="status" aria-label="Radar confidence and Updated Call gauge: waiting for live feed">
    <div class="kbRgTop"><span>🧠 Radar gauge</span><span class="kbRgLive" id="kbRgLive">WAITING</span></div>
    <svg viewBox="0 0 320 190" role="img" aria-label="Confidence gauge">
@@ -1017,7 +1068,7 @@ body:not(.full) #kbLearnCard{display:block}
    <div class="kbRgUpdated" id="kbRgUpdated">Updated Call —</div>
    <div class="kbRgMeta"><b id="kbRgState">⏳ WAIT</b> · flip risk <b id="kbRgFlip">—</b> · <b id="kbRgDecision">WAITING</b></div>
    <div class="kbRgMeta">ask / max <span id="kbRgAskMax">—</span> · server record <span id="kbRgRecord">loading…</span></div>
-   <div class="kbRgMeta">Shadow pills below tap to expand — none move the brain %, Updated Call, or canonical server record.</div>
+   <div class="kbRgMeta">Gauge leads with the Updated Call blend. Shadow pills below tap to expand — none move the recorded brain % or canonical server record.</div>
   </div>
   <div id="kbFlip" role="region" aria-label="Mind Change · Flip Radar shadow"><button type="button" class="kbShadowPill" id="kbFlipPill" aria-expanded="false" aria-controls="kbFlipDetail" aria-label="Flip Radar shadow: collecting"><span class="kbThemeName">Mind Change · </span><span class="kbShadowPillTxt" id="kbFlipPillTxt">📡 Flip Radar (shadow) — collecting…</span><span class="kbShadowChev" id="kbFlipChev" aria-hidden="true">▾</span></button><div class="kbShadowDetail" id="kbFlipDetail" hidden></div></div>
   <div id="kbLens" role="region" aria-label="Settlement Lens shadow"><button type="button" class="kbShadowPill" id="kbLensPill" aria-expanded="false" aria-controls="kbLensDetail" aria-label="Settlement Lens shadow: collecting"><span class="kbThemeName">Final Thought · </span><span class="kbShadowPillTxt" id="kbLensPillTxt">🎯 Settlement Lens (shadow) — collecting…</span><span class="kbShadowChev" id="kbLensChev" aria-hidden="true">▾</span></button><div class="kbShadowDetail" id="kbLensDetail" hidden></div></div>
@@ -1236,7 +1287,7 @@ body:not(.full) #kbLearnCard{display:block}
  <div class="card fullonly"><h2 class="serif">Archive · ledger detail (local/imported)</h2><div id="ledgerDetailRows"></div></div>
  <div class="card fullonly"><h2 class="serif">Archive · calibration honesty (local/imported)</h2><div id="calRows"><p class="note">Collecting KnxwledgeBot windows since Dec 25, 2026.</p></div>
   <p class="note">Calibration asks: when the model says 60%, does it win about 60% of the time? Brier scores probability honesty (lower is better; 0.25 is a coin flip saying 50% every time). ECE is the average gap between stated confidence and actual win rate. These are secondary archive numbers from locally recorded + Space-imported windows since creation — small samples are labeled collecting, not dressed up. The headline record is the server settlement record above.</p></div>
- <div class="card fullonly"><h2 class="serif">Shadow evidence · Flip / Settlement / Weather / Scalp / Next Window / Data Feeds / Data Intelligence</h2><div id="kbShadowEvidenceRows"><p class="note">Collecting shadow snapshots — graded after close, never merged into the server record.</p></div><p class="note">Flip Radar, Settlement Lens and Weather Ensemble snapshots log at minutes 1/3/5/7/11 on this phone and grade against official settlement where the server feed carries the window, else a labeled device-archive estimate. Scalp Radar keeps a separate paper book with entry, exit, fees and P&amp;L. Next Window Radar logs one snapshot per window in the minute 12–15 bucket and grades it against the next window's official settlement from the server record feed where available, else a labeled device-archive estimate, with its own Brier and calibration buckets. Data Feeds shadow P(UP), coverage, direction and risk log with the same checkpoint snapshots and grade with their own Brier and calibration buckets. None of this rewrites or merges into the canonical server settlement record.</p></div>
+ <div class="card fullonly"><h2 class="serif">Shadow evidence · Updated Call / Flip / Settlement / Weather / Scalp / Next Window / Data Feeds / Data Intelligence</h2><div id="kbShadowEvidenceRows"><p class="note">Collecting shadow snapshots — graded after close, never merged into the server record.</p></div><p class="note">Flip Radar, Settlement Lens and Weather Ensemble snapshots log at minutes 1/3/5/7/11 on this phone and grade against official settlement where the server feed carries the window, else a labeled device-archive estimate. Scalp Radar keeps a separate paper book with entry, exit, fees and P&amp;L. Next Window Radar logs one snapshot per window in the minute 12–15 bucket and grades it against the next window's official settlement from the server record feed where available, else a labeled device-archive estimate, with its own Brier and calibration buckets. Data Feeds shadow P(UP), coverage, direction and risk log with the same checkpoint snapshots and grade with their own Brier and calibration buckets. The Updated Call blend (chart brain 40% · Weather Ensemble/deep 30% · Settlement Lens 20% · Flip Radar 10%, logit-blended, adjusted for news backdrop, uncertainty cone cap, measured bias and component disagreement, then an ask-vs-max/EV price check) logs per minute on this phone and grades by Brier against official settlement where the server feed carries the window, else a labeled device-archive estimate. None of this rewrites or merges into the canonical server settlement record, and the recorded brain % is untouched.</p></div>
  <div class="card fullonly"><h2 class="serif">Record honesty · server canonical + archive</h2><div id="ledgerHonestyRows"><p class="note">Loading server record…</p></div>
   <p class="note">Headline = server settlement record, losses included, never rewritten. The local/imported archive is secondary and never merged in. Accuracy and the $5 book are separate scoreboards.</p></div>
  <div class="card fullonly"><h2 class="serif">Archive · settled windows (local/imported)</h2><div id="ledgerRows" class="ledger"><p class="note">Settled KnxwledgeBot windows load with the record. Losses show here too — nothing is hidden.</p></div></div>
@@ -2056,10 +2107,12 @@ function kbDownload(name,text,type){const blob=new Blob([text],{type:type||'text
 function kbDoExport(fromQueue){
  if(!fromQueue&&('onLine' in navigator)&&!navigator.onLine){kbQueueAdd('export','Export record JSON');return;}
  kbDownload('knxwledgebot-record.json',
-  JSON.stringify({bot:'KnxwledgeBot',canonical_record:'server settlement',server_record:(typeof kbServerBot==='function'?kbServerBot():null),server_feed:(typeof kbServerMeta==='function'?kbServerMeta():null),archive_local_imported_secondary:kbOwnRecord(),shadow_evidence:(typeof kbShadowLoad==='function'?kbShadowLoad():null),paper_scalp_book:(typeof kbScalpLoad==='function'?kbScalpLoad():null),next_window_radar_shadow:(typeof kbNextLoad==='function'?kbNextLoad():null),data_feeds_shadow:{current:(typeof S!=='undefined'&&S.lastDataFeeds)?{coverage:S.lastDataFeeds.coverage,dir:S.lastDataFeeds.dir,risk:S.lastDataFeeds.risk,score:S.lastDataFeeds.score,level:S.lastDataFeeds.level,live:S.lastDataFeeds.liveN,total:S.lastDataFeeds.totalN,p_up_shadow:S.lastDataFeeds.pUpShadow,families:S.lastDataFeeds.families.map(f=>({id:f.id,label:f.label,status:f.status,age_sec:f.ageSec,coverage:f.coverage,dir:f.dir,risk:f.risk,detail:f.detail})),unavailable:S.lastDataFeeds.unavailable}:null,evidence:(typeof kbDataFeedEvidence==='function'?kbDataFeedEvidence():null)},weather_deep_check:(typeof KB_DEEP!=='undefined'?KB_DEEP.result:null)},null,2),
+  JSON.stringify({bot:'KnxwledgeBot',canonical_record:'server settlement',server_record:(typeof kbServerBot==='function'?kbServerBot():null),server_feed:(typeof kbServerMeta==='function'?kbServerMeta():null),archive_local_imported_secondary:kbOwnRecord(),shadow_evidence:(typeof kbShadowLoad==='function'?kbShadowLoad():null),paper_scalp_book:(typeof kbScalpLoad==='function'?kbScalpLoad():null),next_window_radar_shadow:(typeof kbNextLoad==='function'?kbNextLoad():null),data_feeds_shadow:{current:(typeof S!=='undefined'&&S.lastDataFeeds)?{coverage:S.lastDataFeeds.coverage,dir:S.lastDataFeeds.dir,risk:S.lastDataFeeds.risk,score:S.lastDataFeeds.score,level:S.lastDataFeeds.level,live:S.lastDataFeeds.liveN,total:S.lastDataFeeds.totalN,p_up_shadow:S.lastDataFeeds.pUpShadow,families:S.lastDataFeeds.families.map(f=>({id:f.id,label:f.label,status:f.status,age_sec:f.ageSec,coverage:f.coverage,dir:f.dir,risk:f.risk,detail:f.detail})),unavailable:S.lastDataFeeds.unavailable}:null,evidence:(typeof kbDataFeedEvidence==='function'?kbDataFeedEvidence():null)},weather_deep_check:(typeof KB_DEEP!=='undefined'?KB_DEEP.result:null),updated_call:{current:(typeof S!=='undefined'?S.lastUpdated||null:null),evidence:(typeof kbUpdatedEvidence==='function'?kbUpdatedEvidence():null),log:(typeof kbUpdatedLoad==='function'?kbUpdatedLoad():null)}},null,2),
   'application/json');kbToast('Record exported from this phone.');}
 function kbShareSummary(){const o=kbOwnRecord(),lr=S.lastResult,g=S.lastGauges;
  const lines=['🧠 KnxwledgeBot — It thinks so you don\'t guess. Knxwledge is power'];
+ const upd=S.lastUpdated;
+ if(upd)lines.push('🧠 Updated Call '+upd.side+' '+upd.confPct.toFixed(1)+'% · grade '+upd.grade+' · flip '+upd.flipPct.toFixed(1)+'% · '+upd.actionLabel+' (ask '+(upd.askC==null?'—':upd.askC.toFixed(1)+'¢')+' vs max '+upd.maxPayC.toFixed(1)+'¢, EV '+(upd.evC==null?'—':(upd.evC>=0?'+':'')+upd.evC.toFixed(1)+'¢')+') · blend '+upd.components.map(c=>c.name+' '+c.weightPct+'%').join(' · '));
  if(lr&&lr.kb)lines.push(lr.kbQz&&lr.kbQz.observing
   ?'👀 OBSERVING · quiet zone sit-out (paper only) · lean '+lr.kb.side+' '
    +lr.kb.conf.toFixed(1)+'% · flip '+lr.kb.flip.toFixed(1)+'%'
@@ -3590,6 +3643,7 @@ function kbUpdateSticky(o){
   bar.setAttribute('aria-label','Live call summary: waiting for feed');return;}
  const{kb,kbState,mins,leftTxt,stale}=o,fc=S.lastForecast,qz=o.kbQz;
  const observing=!!(qz&&qz.observing);
+ const upd=!observing&&S.lastUpdated?S.lastUpdated:null;
  const fcTxt=fc&&isFinite(fc.median)?' · end $'+Math.round(fc.median).toLocaleString()
   +(fc.target!=null&&isFinite(fc.target)?' ('+(fc.median>=fc.target?'+':'−')
    +'$'+Math.round(Math.abs(fc.median-fc.target)).toLocaleString()+' vs tgt)':'')
@@ -3597,14 +3651,18 @@ function kbUpdateSticky(o){
  bar.className=(kbState.key.startsWith('locked')?'locked ':'')
   +(observing?'observing ':'')+(stale?'stale':'');
  $('kbStickySide').textContent=observing?'👀 OBSERVING · KnxwledgeBot'
+  :upd?'🧠 Updated '+upd.side+' · grade '+upd.grade+' · '+upd.action
   :kbState.label+' · '+kb.side;
  $('kbStickyMeta').textContent=observing
   ?'hovering '+kbQzMoney(qz.dist)+' from target · $'+qz.amt+' zone · '
    +leftTxt+' left'+fcTxt+(stale?' · DELAYED':' · LIVE')
+  :upd?leftTxt+' left · flip '+upd.flipPct.toFixed(1)+'% · brain '+kb.side+' '
+   +kb.conf.toFixed(1)+'% recorded'+fcTxt+(stale?' · DELAYED':' · LIVE')
   :leftTxt+' left · flip '+kb.flip.toFixed(1)+'%'
    +fcTxt+(stale?' · DELAYED':' · LIVE');
- $('kbStickyPct').textContent=kb.conf.toFixed(1)+'%';
+ $('kbStickyPct').textContent=upd?upd.confPct.toFixed(1)+'%':kb.conf.toFixed(1)+'%';
  bar.setAttribute('aria-label','Live call summary: '
+  +(upd?'Updated Call '+upd.side+' '+upd.confPct.toFixed(1)+' percent, grade '+upd.grade+', '+upd.actionLabel+', flip risk '+upd.flipPct.toFixed(1)+' percent. Recorded brain ':'')
   +(observing?'Observing, quiet zone sit-out, lean ':'')+kbState.label+', '+kb.side+' '
   +kb.conf.toFixed(1)+' percent, flip risk '+kb.flip.toFixed(1)+' percent, '
   +mins.toFixed(1)+' minutes left'+(fc&&isFinite(fc.median)?', forecast end '+fmt$(fc.median)
@@ -3629,9 +3687,13 @@ function kbUpdateWidget(){
  $('kbWidgetState').textContent=(qzObs?'👀 OBSERVING':lr.kbState.label)+' · LIVE';
  $('kbWidgetSide').textContent=qzObs?'Observing · '+kb.side+' '+kb.conf.toFixed(1)+'%'
   :kb.side+' '+kb.conf.toFixed(1)+'%';
+ const updW=!qzObs&&S.lastUpdated?S.lastUpdated:null;
  $('kbWidgetMeta').textContent=qzObs
   ?'Hovering '+kbQzMoney(lr.kbQz.dist)+' from target · inside $'+lr.kbQz.amt
    +' quiet zone · paper sit-out'
+  :updW?'🧠 Updated '+updW.side+' '+updW.confPct.toFixed(1)+'% · grade '+updW.grade
+   +' · flip '+updW.flipPct.toFixed(1)+'% · '+updW.action
+   +(mins!=null?' · '+mins.toFixed(1)+'m left':'')
   :'Flip '+kb.flip.toFixed(1)+'%'
    +(mins!=null?' · '+mins.toFixed(1)+'m left':'')+' · PAPER TRADE '+kb.side;
  $('kbWidgetForecast').textContent=fc?'Forecast end '+fmt$(fc.median)
@@ -3950,8 +4012,9 @@ async function shareCard(fromQueue){
  c.font='950 112px sans-serif';
  c.fillStyle=side==='DOWN'?'#e11d48':'#059669';
  c.fillText(side?side+' '+conf.toFixed(1)+'%':'Paper only',540,716);
- if(lr&&lr.kb){c.font='700 40px sans-serif';c.fillStyle='#17324a';
-  c.fillText('Flip '+lr.kb.flip.toFixed(1)+'% · PAPER TRADE '+side,540,772);}
+ if(lr&&lr.kb){const upd=S.lastUpdated;c.font='700 '+(upd?34:40)+'px sans-serif';c.fillStyle='#17324a';
+  c.fillText(upd?'Flip '+lr.kb.flip.toFixed(1)+'% · Updated '+upd.side+' '+upd.confPct.toFixed(1)+'% grade '+upd.grade+' · '+upd.action
+   :'Flip '+lr.kb.flip.toFixed(1)+'% · PAPER TRADE '+side,540,772);}
  /* Confidence arc v2 */
  if(conf!=null){const cx=540,cy=920,R=118;
   c.lineWidth=26;c.lineCap='round';
@@ -6313,7 +6376,13 @@ function kbShadowTick(c,now){const sh=kbShadowLoad();let changed=false;const k=S
    dfPUp:c.dataFeeds?+c.dataFeeds.pUpShadow.toFixed(1):null,dfCoverage:c.dataFeeds?+c.dataFeeds.coverage.toFixed(3):null,
    dfDir:c.dataFeeds?+c.dataFeeds.dir.toFixed(3):null,dfRisk:c.dataFeeds?+c.dataFeeds.risk.toFixed(3):null,
    dfScore:c.dataFeeds?c.dataFeeds.score:null,dfLive:c.dataFeeds?c.dataFeeds.liveN:null,
-   dfUnavailable:c.dataFeeds?c.dataFeeds.unavailable:null};changed=true}
+   dfUnavailable:c.dataFeeds?c.dataFeeds.unavailable:null,
+   updPUp:c.updated?c.updated.upPct:null,updSide:c.updated?c.updated.side:null,
+   updConf:c.updated?c.updated.confPct:null,updGrade:c.updated?c.updated.grade:null,
+   updAction:c.updated?c.updated.action:null,updAskC:c.updated?c.updated.askC:null,
+   updMaxC:c.updated?c.updated.maxPayC:null,updEvC:c.updated?c.updated.evC:null,
+   updDeep:c.updated?!!c.updated.deepUsed:null,
+   updDispersion:c.updated?c.updated.dispersionPts:null};changed=true}
  const official=kbShadowOfficial();
  for(const key of Object.keys(sh.windows)){const w2=sh.windows[key];
   if(+key+900000>now||(w2.graded&&w2.official))continue;
@@ -6397,13 +6466,305 @@ function kbShadowPaint(id,text,html,level){const pill=$(id+'Pill'),txt=$(id+'Pil
   detail.hidden=!kbShadowState.expanded[id];pill.setAttribute('aria-expanded',String(kbShadowState.expanded[id]));
   if(chev)chev.textContent=kbShadowState.expanded[id]?'▴':'▾'}}
 function kbShadowEvidencePaint(){const ev=$('kbShadowEvidenceRows');if(!ev)return;const e=kbShadowEvidence();
- ev.innerHTML=kbShadowRows([['📡 Flip Radar + 🎯 Settlement Lens shadow evidence',e.flip],
+ ev.innerHTML=kbShadowRows([['🧠 Updated Call blend evidence (per-minute log)',kbUpdatedEvidence()],
+  ['📡 Flip Radar + 🎯 Settlement Lens shadow evidence',e.flip],
   ['🌦️ Weather Ensemble shadow evidence',e.weather],['⚡ Scalp Radar paper book (separate)',e.scalp],
   ['🔭 Next Window Radar shadow evidence (separate)',kbNextEvidence()],
   ['🛰️ Data Feeds shadow evidence (separate)',kbDataFeedEvidence().text],
   ['🧬 Data Intelligence shadow evidence (separate)',kbDataEvidence()],
   ['Shadow rule','evidence only — never merged into canonical server settlement record']])}
+/* ===== Updated Call blend — GitHub parity with the KnxwledgeBot Space
+   (server/src/updatedCall.ts): chart brain 40% + Weather Ensemble/deep
+   30% + Settlement Lens 20% + Flip Radar 10%, logit-blended (strong
+   agreement compounds, a lone extreme can't drag the call), adjusted
+   for measured bias (half-weight), news backdrop shrink, component
+   disagreement shrink and the uncertainty-cone confidence cap — then
+   an ask-vs-max/EV price check: direction and trade are separate
+   jobs, a strong call at a rich ask is NO TRADE. The recorded brain
+   %, its state and the canonical server settlement record are never
+   rewritten; the blend logs per minute on this phone for Brier
+   grading. Unavailable components are labeled and the remaining
+   weights renormalize — never invented. Paper only. */
+/* KB-UPDATED-CALC-START */
+function kbUpdatedCalc(input){
+ const r1=x=>Math.round(x*10)/10;
+ const logit=p=>{p=clamp(p,.005,.995);return Math.log(p/(1-p))};
+ const sigmoid=x=>1/(1+Math.exp(-x));
+ const votes=[],unavailable=[];
+ if(input.brainUpPct!=null&&isFinite(input.brainUpPct))
+  votes.push({name:'🧠 Chart brain',upPct:input.brainUpPct,weight:.40});
+ else unavailable.push('chart brain');
+ const deepUsed=input.deepUpPct!=null&&!!input.weather;
+ if(input.weather&&isFinite(input.weather.upPct))votes.push({
+  name:deepUsed?'🌦 Ensemble · 1M deep':'🌦 Ensemble · 10k paths',
+  upPct:deepUsed?input.deepUpPct:input.weather.upPct,weight:.30});
+ else unavailable.push('Weather Ensemble/deep');
+ if(input.lens&&isFinite(input.lens.upPct))
+  votes.push({name:'🎯 Settlement Lens',upPct:input.lens.upPct,weight:.20});
+ else unavailable.push('Settlement Lens');
+ if(input.radar&&isFinite(input.radar.flipSettlePct)){
+  const impliedUp=input.radar.leaderSide==='UP'
+   ?100-input.radar.flipSettlePct:input.radar.flipSettlePct;
+  votes.push({name:'📡 Flip Radar',upPct:impliedUp,weight:.10});}
+ else unavailable.push('Flip Radar');
+ if(!votes.length)return null;
+ const wSum=votes.reduce((a,v)=>a+v.weight,0)||1;
+ let up=sigmoid(votes.reduce((a,v)=>a+(v.weight/wSum)*logit(v.upPct/100),0))*100;
+ const components=votes.map(v=>({name:v.name,upPct:r1(v.upPct),
+  weightPct:Math.round((v.weight/wSum)*100),
+  side:v.upPct>=50?'UP':'DOWN',
+  confPct:r1(v.upPct>=50?v.upPct:100-v.upPct)}));
+ const mean=votes.reduce((a,v)=>a+v.upPct,0)/votes.length;
+ const dispersionPts=r1(Math.sqrt(
+  votes.reduce((a,v)=>a+(v.upPct-mean)**2,0)/votes.length));
+ const reasons=[],blockers=[];
+ let side=up>=50?'UP':'DOWN';
+ let conf=side==='UP'?up:100-up;
+ const agreeCount=components.filter(c=>c.side===side).length;
+ reasons.push(agreeCount+'/'+components.length+' components agree '+side
+  +' ('+components.map(c=>c.name+' '+c.side+' '+c.confPct.toFixed(1)+'%').join(' · ')+')');
+ if(unavailable.length)reasons.push('Unavailable, weights renormalized: '
+  +unavailable.join(', ')+' — labeled, never invented.');
+ if(side!==input.brainSide)
+  reasons.push('Updated call flips the brain lean ('+input.brainSide+' '
+   +input.brainConf.toFixed(1)+'%) — ensemble/lens/radar outweigh the charts right now.');
+ if(deepUsed)reasons.push('1M-path deep check is in the blend — ensemble sampling noise ~±0.05pt instead of ~±0.5pt.');
+ const biasPts=(input.weather&&input.weather.bias
+  &&input.weather.bias.appliedBiasPts)||0;
+ if(biasPts!==0){
+  const adj=(side===input.brainSide?biasPts:-biasPts)*.5;
+  conf=clamp(conf+adj,50,99);
+  reasons.push('Bias correction '+(adj>=0?'+':'−')+Math.abs(adj).toFixed(1)
+   +'pts from graded '+input.weather.bias.bucket+' windows (n='
+   +input.weather.bias.bucketN+').');}
+ else if(input.weather&&input.weather.bias)
+  reasons.push('Measured bias collecting (n='+input.weather.bias.bucketN
+   +' in the '+input.weather.bias.bucket+' bucket, needs 8) — no bias adjustment guessed.');
+ if(input.newsPts>0){
+  conf=Math.max(50.5,conf-input.newsPts);
+  reasons.push('News backdrop '+(input.newsLevel||'')+' shrinks confidence '
+   +input.newsPts+'pts toward 50 — context, not direction.');}
+ else if(!input.newsAvail)
+  reasons.push('News backdrop unavailable — scored 0, not guessed.');
+ if(dispersionPts>25){
+  conf=Math.max(50.5,conf-4);
+  blockers.push('components disagree hard (spread '+dispersionPts.toFixed(0)
+   +'pts) — confidence shrunk 4pts');}
+ else if(dispersionPts>15){
+  conf=Math.max(50.5,conf-2);
+  reasons.push('Component spread '+dispersionPts.toFixed(0)+'pts shrinks confidence 2pts.');}
+ const coneCap=input.weather&&input.weather.cone
+  ?input.weather.cone.confCapPct:null;
+ if(coneCap!=null&&conf>coneCap){
+  conf=coneCap;
+  reasons.push('Wide uncertainty cone caps confidence at '+coneCap
+   +'% — paths disagree too much for more.');}
+ if(input.lens&&input.lens.finalMinute)
+  reasons.push('Settlement minute: '+input.lens.finalMinute.printsLockedEst
+   +'/60 prints locked, remaining must average $'
+   +input.lens.finalMinute.requiredRemainingAvg.toFixed(2)+' to flip '
+   +input.lens.finalMinute.flipSide+' ('
+   +input.lens.finalMinute.flipPct.toFixed(1)+'% flip chance).');
+ else if(input.lens)
+  reasons.push('Lens forecasts the final-60s average at $'
+   +input.lens.forecastAvg.toFixed(2)+' ('
+   +(input.lens.forecastAvgVsTargetUsd>=0?'+':'−')+'$'
+   +Math.abs(input.lens.forecastAvgVsTargetUsd).toFixed(2)
+   +' vs target) — the average settles, not the last print.');
+ if(input.weather)
+  reasons.push('Ensemble median settlement average $'
+   +input.weather.cone.p50.toFixed(2)+' · regime '+input.weather.regime.label
+   +' · '+input.weather.warning.level+' flip warning '
+   +input.weather.warning.flipPct.toFixed(1)+'%.');
+ if(input.scalp&&input.scalp.state==='OPEN'&&input.scalp.pick)
+  reasons.push('⚡ Scalp window OPEN on '+input.scalp.pick.side
+   +' (paper, out by minute 11) — separate from the settlement call.');
+ up=side==='UP'?conf:100-conf;
+ const flipPct=r1(100-conf);
+ const radarFlipAgainst=input.radar
+  ?(input.radar.flipSide===side?100-input.radar.flipSettlePct
+    :input.radar.flipSettlePct):null;
+ const rawAsk=side==='UP'?input.yesAsk:input.noAsk;
+ const askC=rawAsk!=null&&rawAsk>.001&&rawAsk<.9995?r1(rawAsk*100):null;
+ const feeC=askC!=null?.07*(askC/100)*(1-askC/100)*100:0;
+ const maxPayC=r1(conf-feeC-5);
+ const evC=askC!=null
+  ?r1((conf/100)*(100-askC)-(1-conf/100)*askC-feeC):null;
+ let action,actionWhy;
+ if(input.stale){action='NO TRADE';actionWhy='stale feed — never trade old data';
+  blockers.push('stale feed');}
+ else if(input.observing){action='OBSERVING';
+  actionWhy='inside your quiet zone — lean held, not called';}
+ else if(input.patientSit){action='SIT OUT';
+  actionWhy='Patient mode — only LOCKED counts';}
+ else if(conf<55){action='NO TRADE';
+  actionWhy=side+' '+conf.toFixed(1)+'% is too close to a coin flip to pay for';
+  blockers.push('confidence under 55%');}
+ else if(radarFlipAgainst!=null&&radarFlipAgainst>=55){action='NO TRADE';
+  actionWhy='Flip Radar Severe — '+radarFlipAgainst.toFixed(1)
+   +'% flip against '+side+' by settlement';
+  blockers.push('Flip Radar Severe against the call');}
+ else if(radarFlipAgainst!=null&&radarFlipAgainst>=45&&conf<65){
+  action='NO TRADE';
+  actionWhy='flip risk '+radarFlipAgainst.toFixed(1)+'% against a '
+   +conf.toFixed(1)+'% call — wait for it to resolve';
+  blockers.push('high flip risk vs modest confidence');}
+ else if(input.minsLeft<.5){action='NO TRADE';
+  actionWhy='settlement minute nearly done — too late to enter honestly';
+  blockers.push('under 30s left');}
+ else if(askC==null){action='NO TRADE';
+  actionWhy='no usable '+side+' ask right now';blockers.push('no usable ask');}
+ else if(askC>maxPayC){action='NO TRADE';
+  actionWhy='direction '+side+', price wrong: ask '+askC.toFixed(1)
+   +'¢ over max '+maxPayC.toFixed(1)+'¢ (EV '
+   +(evC!=null&&evC>=0?'+':'')+(evC==null?'—':evC.toFixed(1))+'¢)';
+  blockers.push('ask above max pay — right side, wrong price');}
+ else{action='PAPER TRADE';
+  actionWhy=side+' ask '+askC.toFixed(1)+'¢ inside max '+maxPayC.toFixed(1)
+   +'¢ (EV '+(evC!=null&&evC>=0?'+':'')+(evC==null?'—':evC.toFixed(1))
+   +'¢, fees in)';}
+ if(input.rugCount>0&&action==='PAPER TRADE')
+  reasons.push('Rug warning is up — paper size only, this can still vanish in one candle.');
+ let grade=conf>=75&&agreeCount===components.length?'A'
+  :conf>=65?'B':conf>=55?'C':'D';
+ if(dispersionPts>25&&grade==='A')grade='B';
+ if(radarFlipAgainst!=null&&radarFlipAgainst>=45&&grade==='A')grade='B';
+ return{upPct:r1(up),downPct:r1(100-up),side,confPct:r1(conf),flipPct,grade,
+  action,actionLabel:action==='PAPER TRADE'?'PAPER TRADE '+side
+   :action==='OBSERVING'?'OBSERVING — no paper trade'
+   :action==='SIT OUT'?'SIT OUT — Patient':'NO TRADE — '+side+' lean only',
+  actionWhy,components,dispersionPts,agreeCount,deepUsed,askC,maxPayC,evC,
+  feeC:r1(feeC),reasons,blockers,unavailable,
+  coveragePct:Math.round(wSum*100)}}
+/* KB-UPDATED-CALC-END */
+/* Measured bias, Space recipe: graded server windows in the brain's
+   confidence decade bucket; raw = win% − avg stated %, shrunk by
+   n/(n+25), capped ±6pts, only at n≥8 — else collecting, applied 0. */
+function kbUpdatedBias(conf,recent){
+ const lo=Math.floor(conf/10)*10;
+ const rows=(recent||[]).filter(c=>c&&(c.result==='WIN'||c.result==='LOSS')
+  &&c.confidence_pct!=null&&+c.confidence_pct>=lo&&+c.confidence_pct<lo+10);
+ const raw=rows.length>=8
+  ?Math.round((rows.filter(c=>c.result==='WIN').length/rows.length*100
+    -rows.reduce((a,c)=>a+ +c.confidence_pct,0)/rows.length)*10)/10:null;
+ const applied=raw!=null
+  ?Math.round(clamp(raw*(rows.length/(rows.length+25)),-6,6)*10)/10:0;
+ return{bucket:lo+'–'+(lo+10)+'%',bucketN:rows.length,
+  rawBiasPts:raw,appliedBiasPts:applied}}
+function kbUpdatedLoad(){return kbStore.get('kbUpdatedV1',{windows:{},graded:[]})}
+/* Per-minute blend log (first write per minute bucket wins), graded
+   against official settlement where the server feed carries the
+   window, else a labeled device-archive estimate. Separate store:
+   never merges into the canonical server record or the $5 book. */
+function kbUpdatedTick(c,now){
+ if(!c.updated)return kbUpdatedLoad();
+ const sh=kbUpdatedLoad();let changed=false;const k=String(c.openMs);
+ const bucket=clamp(Math.floor(15-c.mins)+1,1,15);
+ if(!sh.windows[k]){sh.windows[k]={key:k,ticker:c.ticker,start:c.openMs,snaps:{}};changed=true}
+ const win=sh.windows[k],u=c.updated;
+ if(!win.snaps[bucket]){win.snaps[bucket]={t:now,minute:bucket,
+  brainUp:c.side==='UP'?+c.conf.toFixed(1):+(100-c.conf).toFixed(1),
+  brainSide:c.side,brainConf:+c.conf.toFixed(1),
+  updUp:u.upPct,updSide:u.side,updConf:u.confPct,updGrade:u.grade,
+  updAction:u.action,updAskC:u.askC,updMaxC:u.maxPayC,updEvC:u.evC,
+  updDeep:!!u.deepUsed,updDispersion:u.dispersionPts,
+  weatherUp:c.weather?+c.weather.blendedPUp.toFixed(1):null,
+  deepUp:(typeof KB_DEEP!=='undefined'&&KB_DEEP.result
+   &&KB_DEEP.result.windowKey===k)?+KB_DEEP.result.blendedPUp.toFixed(1):null,
+  lensUp:c.settlement?+c.settlement.pUpSettle.toFixed(1):null,
+  flipUp:c.flipRadar?(c.side==='UP'?100-c.flipRadar.pSettle:c.flipRadar.pSettle):null};
+  if(win.snaps[bucket].flipUp!=null)
+   win.snaps[bucket].flipUp=+win.snaps[bucket].flipUp.toFixed(1);
+  changed=true}
+ const official=kbShadowOfficial();
+ for(const key of Object.keys(sh.windows)){const w=sh.windows[key];
+  if(+key+900000>now||(w.graded&&w.official))continue;
+  const settled=official[key]||kbShadowArchiveSettled(+key);
+  if(!settled)continue;
+  const isOfficial=!!official[key];
+  if(w.graded&&!isOfficial)continue;
+  const was=w.graded;w.graded=true;w.official=isOfficial;w.settled=settled;
+  w.gradeSource=isOfficial?'official settlement (server record feed)'
+   :'device archive settled side (estimate)';
+  for(const m of Object.keys(w.snaps))w.snaps[m].settledUp=settled==='UP';
+  if(!was)sh.graded.push(w);
+  else{const i=sh.graded.findIndex(g=>g.key===key);if(i>=0)sh.graded[i]=w}
+  changed=true}
+ const keys=Object.keys(sh.windows).sort();
+ if(keys.length>240){for(const key of keys.slice(0,keys.length-240))
+  if(sh.windows[key].graded)delete sh.windows[key];changed=true}
+ if(sh.graded.length>240)sh.graded=sh.graded.slice(-240);
+ if(changed)kbStore.set('kbUpdatedV1',sh);
+ return sh}
+let kbUpdEvCache={at:0,txt:''};
+function kbUpdatedEvidence(){
+ const now=Date.now();
+ if(now-kbUpdEvCache.at<30000&&kbUpdEvCache.txt)return kbUpdEvCache.txt;
+ const sh=kbUpdatedLoad(),snaps=[];
+ for(const w of sh.graded||[])for(const m of Object.keys(w.snaps||{}))
+  snaps.push(w.snaps[m]);
+ const graded=snaps.filter(x=>x.settledUp!=null&&x.updUp!=null);
+ const pending=Object.values(sh.windows||{}).filter(w=>!w.graded).length;
+ let txt;
+ if(!graded.length)txt='collecting — blend logs per minute on this phone, '
+  +'grades by Brier after close'+(pending?' · '+pending+' window(s) pending':'');
+ else{
+  const brier=(rows,f)=>rows.length
+   ?rows.reduce((s,x)=>s+(f(x)/100-(x.settledUp?1:0))**2,0)/rows.length:null;
+  const right=graded.filter(x=>(x.updUp>=50)===x.settledUp).length;
+  const deep=graded.filter(x=>x.deepUp!=null);
+  const officialN=(sh.graded||[]).filter(w=>w.official).length;
+  txt=graded.length+' graded per-minute blend snapshots · '+right+'R–'
+   +(graded.length-right)+'W · Brier blend '+brier(graded,x=>x.updUp).toFixed(3)
+   +' vs brain '+brier(graded,x=>x.brainUp).toFixed(3)
+   +' on identical snapshots (lower better, 0.250 = coin flip)'
+   +(deep.length?' · deep Brier '+brier(deep,x=>x.deepUp).toFixed(3)
+     +' (n='+deep.length+')':' · deep collecting')
+   +' · graded vs official settlement where feed carries window ('
+   +officialN+' official), else labeled device estimate'
+   +(pending?' · '+pending+' pending':'');}
+ kbUpdEvCache={at:now,txt};return txt}
+function kbUpdatedIdle(){
+ const set=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v};
+ set('kbUpdSide','Collecting…');set('kbUpdPct','—');set('kbUpdGrade','grade —');
+ set('kbUpdDecision','NO TRADE — collecting');set('kbUpdFlip','—');
+ const side=$('kbUpdSide');if(side)side.className='';
+ set('kbUpdComp','Chart brain 40% · Weather Ensemble/deep 30% · Settlement Lens 20% · Flip Radar 10% — waiting for live components, nothing invented.');
+ set('kbUpdAdj','Adjusted for news backdrop, uncertainty cone, measured bias and disagreement — loads live.');
+ set('kbUpdPrice','Ask vs max / EV price check loads live · paper only.');
+ const card=$('kbUpdCard');
+ if(card)card.setAttribute('aria-label','Updated Call blend: collecting — live feed needed, nothing guessed');}
+function kbUpdatedPaint(u){
+ if(!u){kbUpdatedIdle();return}
+ const set=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v};
+ const side=$('kbUpdSide');
+ if(side){side.textContent='Updated '+u.side;side.className=u.side.toLowerCase()}
+ set('kbUpdPct',u.confPct.toFixed(1)+'%');
+ set('kbUpdGrade','grade '+u.grade+' · '+u.agreeCount+'/'+u.components.length+' agree');
+ set('kbUpdDecision',u.actionLabel);
+ set('kbUpdFlip',u.flipPct.toFixed(1)+'%');
+ set('kbUpdComp',u.components.map(c=>c.name+' '+c.weightPct+'% → '+c.side
+  +' '+c.confPct.toFixed(1)+'%').join(' · ')
+  +(u.unavailable.length?' · unavailable: '+u.unavailable.join(', ')
+    +' (weights renormalized)':'')
+  +' · spread '+u.dispersionPts.toFixed(1)+'pts');
+ set('kbUpdAdj',u.reasons.slice(1).join(' ')
+  ||'No adjustment triggered — news, cone, bias and disagreement all quiet.');
+ set('kbUpdPrice','Price check: '+u.actionWhy+' · ask '
+  +(u.askC==null?'—':u.askC.toFixed(1)+'¢')+' vs max '+u.maxPayC.toFixed(1)
+  +'¢ · EV '+(u.evC==null?'—':(u.evC>=0?'+':'')+u.evC.toFixed(1)+'¢')
+  +' · paper only, no orders.');
+ set('kbUpdNote','Recorded brain % and canonical server settlement record unchanged. '
+  +'Blend evidence: '+kbUpdatedEvidence()+'.');
+ const card=$('kbUpdCard');
+ if(card)card.setAttribute('aria-label','Updated Call '+u.side+' '
+  +u.confPct.toFixed(1)+' percent, grade '+u.grade+', flip risk '
+  +u.flipPct.toFixed(1)+' percent, '+u.actionLabel+'. '+u.actionWhy
+  +'. Components: '+u.components.map(c=>c.name+' '+c.weightPct
+   +' percent, '+c.side+' '+c.confPct.toFixed(1)+' percent').join('; ')
+  +'. Recorded brain percent and canonical server record unchanged. Paper only.');}
 function kbRenderShadowsIdle(){const msg='collecting — live feed needed, nothing guessed';
+ S.lastUpdated=null;kbUpdatedIdle();
  kbShadowPaint('kbFlip','📡 Flip Radar (shadow) — '+msg,'<p>Waiting for live market + spot.</p>','');
  kbShadowPaint('kbLens','🎯 Settlement Lens (shadow) — '+msg,'<p>Waiting for live market + spot.</p>','');
  kbShadowPaint('kbWeather','🌦️ Weather Ensemble (shadow) — '+msg,'<p>Waiting for live market + spot.</p>','');
@@ -6468,6 +6829,40 @@ function kbRenderShadows(o){if(!o||!o.kb||!o.market){kbRenderShadowsIdle();retur
  const dataIntel=kbDataRender({now,openMs,mins,spot,cs,closes,ticker:S.mkt?S.mkt.ticker:String(openMs),brainUp:kb.up,marketUp:fc.marketUp!=null?fc.marketUp:null});
  const c={ticker:S.mkt?S.mkt.ticker:String(openMs),openMs,mins,side:kb.side,conf:kb.conf,target:market.target,market,flipRadar,settlement,weather,weatherInput,scalp,nextRadar,dataFeeds,dataIntel};
  S.lastShadows=c;kbDeepWire();
+ /* Updated Call blend (Space parity): ensemble leg is the pre-bias
+    blended % (deep blended when a fresh same-window 1M result exists),
+    measured bias then applies half-weight exactly as in the Space. */
+ const deepFresh=(typeof KB_DEEP!=='undefined'&&KB_DEEP.result
+  &&KB_DEEP.result.windowKey===String(openMs)&&KB_DEEP.result.blendedPUp!=null)
+  ?KB_DEEP.result:null;
+ const biasMeas=kbUpdatedBias(kb.conf,(sb&&sb.recent_calls)||[]);
+ const coneRatio=weather.spread80/(2.563*Math.max(spot*sigma,1));
+ const coneLabel=coneRatio<0.85?'narrow':coneRatio>1.2?'wide':'moderate';
+ const lockedNow=!!(o.kbState&&o.kbState.key&&o.kbState.key.startsWith('locked'));
+ const updated=kbUpdatedCalc({brainUpPct:kb.up,brainSide:kb.side,brainConf:kb.conf,
+  weather:{upPct:weather.blendedPUp,bias:biasMeas,
+   cone:{p50:weather.medianSettle,confCapPct:coneLabel==='wide'?72:coneLabel==='moderate'?84:93,
+    spreadLabel:coneLabel,width80Usd:weather.spread80},
+   regime:{label:weather.regime},warning:{level:weather.level,flipPct:weather.integratedFlip}},
+  lens:{upPct:settlement.pUpSettle,forecastAvg:settlement.forecastAvg,
+   forecastAvgVsTargetUsd:settlement.forecastAvg-market.target,
+   finalMinute:settlement.inFinal&&settlement.requiredAvg!=null
+    ?{printsLockedEst:settlement.locked,requiredRemainingAvg:settlement.requiredAvg,
+      flipSide:kb.side==='UP'?'DOWN':'UP',flipPct:settlement.pFlip}:null},
+  radar:{leaderSide:kb.side,flipSide:flipRadar.flipSide,flipSettlePct:flipRadar.pSettle},
+  scalp:{state:scalp.best.status==='ENTER PAPER'?'OPEN':scalp.best.status,
+   pick:{side:scalp.best.side}},
+  deepUpPct:deepFresh?deepFresh.blendedPUp:null,
+  newsLevel:S.lastNewsShadow?S.lastNewsShadow.level:null,
+  newsPts:S.lastNewsShadow?S.lastNewsShadow.downgrade:0,
+  newsAvail:!!S.lastNewsShadow,
+  observing:!!(o.kbQz&&o.kbQz.observing),stale:!!o.stale,
+  patientSit:(typeof kbKdMode!=='undefined'&&kbKdMode==='patient'&&!lockedNow),
+  locked:lockedNow,minsLeft:mins,yesAsk:market.yes_ask,noAsk:market.no_ask,
+  rugCount:o.rug&&o.rug.level!=='low'?1:0});
+ c.updated=updated;S.lastUpdated=updated;
+ try{kbUpdatedPaint(updated)}catch(e){kbErrAdd('updated call',e.message)}
+ try{kbUpdatedTick(c,now)}catch(e){kbErrAdd('updated call log',e.message)}
  if(KB_DEEP.auto&&!KB_DEEP.running){const elapsed=15-mins;
   for(const mark of [5,11]){const ak=openMs+':'+mark;
    if(elapsed>=mark&&elapsed<mark+1&&!KB_DEEP.autoDone[ak]){
@@ -6559,6 +6954,11 @@ function kbRenderShadows(o){if(!o||!o.kb||!o.market){kbRenderShadowsIdle();retur
  kbShadowEvidencePaint();
  const desk=$('kbShadowDeskRows');
  if(desk)desk.innerHTML=kbShadowRows([
+  ['🧠 Updated Call blend',updated.side+' '+kbPct(updated.confPct)+' · grade '+updated.grade
+   +' · flip '+kbPct(updated.flipPct)+' · '+updated.actionLabel+' · ask '
+   +(updated.askC==null?'—':updated.askC.toFixed(1)+'¢')+' vs max '+updated.maxPayC.toFixed(1)
+   +'¢ · EV '+(updated.evC==null?'—':(updated.evC>=0?'+':'')+updated.evC.toFixed(1)+'¢')
+   +(updated.unavailable.length?' · unavailable: '+updated.unavailable.join(', '):'')],
   ['📡 Flip Radar (shadow)',flipRadar.level+' · '+kbPct(flipRadar.p11)+' by minute 11 · '+kbPct(flipRadar.pSettle)+' by settlement → '+flipRadar.flipSide],
   ['🎯 Settlement Lens (shadow)','forecast avg '+fmt$(settlement.forecastAvg)+' · settle UP '+kbPct(settlement.pUpSettle)+' · '+settlement.compositeSrc],
   ['🌦️ Weather Ensemble (shadow)',weather.side+' '+kbPct(weather.conf)+' · '+weather.totalPaths.toLocaleString()+' paths · '+weather.regime+' · integrated flip '+kbPct(weather.integratedFlip)],
@@ -7566,9 +7966,11 @@ function kbSyncPillMeters(){
    +(txt("kbQzAmt")||"$40")+" of the target · tap for settings";}}
 function kbSyncRadarGauge(){
  var g=$("kbRadarGauge");if(!g)return;
- var pctTxt=txt("kbCPct")||"—",conf=parseFloat(pctTxt);
+ var updPct=txt("kbUpdPct"),updConf=parseFloat(updPct);
+ var pctTxt=isFinite(updConf)?updPct:(txt("kbCPct")||"—"),conf=parseFloat(pctTxt);
  if(!isFinite(conf))conf=null;
- var side=txt("kbCSide")||"Signaled —.";
+ var side=isFinite(updConf)?("Updated "+(txt("kbUpdSide")||"—"))
+  :(txt("kbCSide")||"Signaled —.");
  g.className=/DOWN/.test(side)?"down":/UP/.test(side)?"up":"";
  set("kbRgSide",side);set("kbRgPct",pctTxt);
  var arc=$("kbRgArc"),needle=$("kbRgNeedle");
@@ -7577,15 +7979,21 @@ function kbSyncRadarGauge(){
  if(needle)needle.setAttribute("transform","rotate("
   +(((conf==null?50:Math.max(0,Math.min(100,conf)))-50)*1.8)+" 160 165)");
  set("kbRgLive",txt("liveTxt")||"WAITING");
- set("kbRgUpdated",txt("kbCUpdated")||"Updated Call —");
+ set("kbRgUpdated",isFinite(updConf)
+  ?("Updated Call "+(txt("kbUpdSide")||"")+" "+updPct+" · grade "
+    +(txt("kbUpdGrade")||"").replace("grade ",""))
+  :(txt("kbCUpdated")||"Updated Call —"));
  set("kbRgState",txt("kbCState")||"⏳ WAIT");
- set("kbRgFlip",txt("kbCFlip")||"—");
- set("kbRgDecision",txt("kbCDecision")||"WAITING");
+ set("kbRgFlip",isFinite(updConf)?(txt("kbUpdFlip")||"—"):(txt("kbCFlip")||"—"));
+ set("kbRgDecision",isFinite(updConf)?(txt("kbUpdDecision")||"WAITING")
+  :(txt("kbCDecision")||"WAITING"));
  set("kbRgAskMax",txt("kbCAskMax")||"—");
  set("kbRgRecord",txt("kbCRecord")||"loading…");
  g.setAttribute("aria-label","Radar gauge. "+side+" "+pctTxt+". "
-  +(txt("kbCUpdated")||"")+". Flip risk "+(txt("kbCFlip")||"—")
-  +". Shadow pills below tap to expand; none move the brain %, Updated Call, or canonical server record.");}
+  +(txt("kbUpdComp")||txt("kbCUpdated")||"")+". Flip risk "
+  +(isFinite(updConf)?(txt("kbUpdFlip")||"—"):(txt("kbCFlip")||"—"))
+  +". Recorded brain "+(txt("kbCSide")||"")+" "+(txt("kbCPct")||"")
+  +". Shadow pills below tap to expand; none move the recorded brain % or canonical server record.");}
 function sync(){
  var sideEl=$("heroCall"),side=txt("heroCall")||"Signaled —.";
  set("kbCSide",side);
@@ -7593,7 +8001,8 @@ function sync(){
  if(sideEl){var sp=sideEl.querySelector("span");
   if(sp)cls=(sp.className||"").split(" ")[0];}
  if(cs&&cs.className!==cls)cs.className=cls;
- set("kbCPct",txt("kbStickyPct")||"—");
+ var tNowM=(txt("tNow")||"").match(/(\d+(?:\.\d+)?)%/);
+ set("kbCPct",tNowM?tNowM[1]+"%":"—");
  set("kbCState",txt("kbStateTxt")||"⏳ WAIT");
  set("kbCEye","Decision · "+(txt("eyebrow")||"waiting")+" · "
   +(txt("liveTxt")||"WAITING")+(txt("winTxt")?" · "+txt("winTxt"):""));
@@ -7606,15 +8015,17 @@ function sync(){
  set("kbCFlip",txt("kbFlipV")||"—");
  set("kbCFlipS",txt("tNowS")||"grade —");
  set("kbCDecision",txt("decPill")||"WAITING");
- var pv=txt("prophetVerdict"),m=pv.match(/would say: ([^.]+)\./);
- set("kbCDecisionS",m?("Prophet price check: "+m[1]+" (info only)")
+ var updDec=txt("kbUpdDecision"),updSide=txt("kbUpdSide");
+ set("kbCDecisionS",updDec&&updSide&&updSide!=="Collecting…"
+  ?("Updated Call: "+updDec+" · "+(txt("kbUpdGrade")||""))
   :"paper only · no orders");
  set("kbCAskMax",txt("tDecS")||"—");
  set("kbCAskMaxS",txt("donot")||"ask vs max loads live");
  set("kbCRecord",txt("recStripTxt")||"Server record · loading…");
- set("kbCUpdated","Updated Call "+(txt("tNow")||"—")
-  +" · Signaled "+(txt("tSig")||"—")
-  +(pv?" · "+pv:""));
+ set("kbCUpdated",updSide&&updSide!=="Collecting…"
+  ?("Updated Call "+updSide+" "+(txt("kbUpdPct")||"—")+" · recorded brain "
+    +(txt("tNow")||"—")+" · "+(txt("kbUpdComp")||""))
+  :"Updated Call collecting · recorded brain "+(txt("tNow")||"—"));
  Object.keys(THEMED).forEach(function(id){
   var b=$(id);if(!b)return;
   var a=b.getAttribute("aria-label")||"";
