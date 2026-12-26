@@ -8664,4 +8664,984 @@ document.addEventListener('visibilitychange',function(){
  if(!document.hidden)tick()});
 })();
 </script>
+<!-- UI upgrades v58 (owner approved 2026-12-26, display only):
+     sticky decision bar, big-number glance, window progress ring,
+     bottom thumb nav + swipe tabs, animated numbers/arrow flip,
+     chart crosshair, skeleton shimmer, tap-to-explain, $5 equity
+     sparkline (existing archive data), ticker tape (existing feeds,
+     unavailable labeled), colorblind shapes + persisted text size,
+     share-card canvas download/share. Reads existing live values
+     only — brain %, Updated Call, Quiet Zone/Observing, PAPER/NO
+     gates, exact target and canonical server record are untouched. -->
+<style>
+#kb58Bar{position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:56;
+ display:flex;align-items:center;gap:9px;margin:8px 12px 0;padding:8px 10px;
+ background:rgba(7,48,77,.96);color:#fff;border:2px solid rgba(249,168,201,.85);
+ border-radius:20px;box-shadow:0 14px 34px rgba(7,48,77,.38)}
+#kb58Bar.observing{border-style:dashed;border-color:#7dd3fc}
+#kb58Arrow{flex:0 0 auto;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+ font-size:22px;font-weight:950;background:linear-gradient(145deg,#38bdf8,#f9a8c9 60%,#ff8a7a);
+ color:#07304d;transition:transform .45s ease}
+#kb58Arrow.down{transform:rotate(180deg)}
+#kb58Arrow.obs{transform:none;background:#e0f2fe}
+#kb58BarMain{flex:1 1 auto;min-width:0}
+#kb58BarSide{display:block;font-size:18px;font-weight:950;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#kb58BarMeta{display:block;font-size:12px;font-weight:800;color:#bae6fd;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#kb58Badge{flex:0 0 auto;border-radius:999px;padding:7px 10px;font-size:12px;font-weight:950;
+ background:#ecfdf5;color:#065f46;border:2px solid #34d399;text-align:center;line-height:1.15}
+#kb58Badge.no{background:#fff1f2;color:#9f1239;border-color:#fb7185}
+#kb58Badge.wait{background:#fffbeb;color:#92400e;border-color:#f59e0b}
+#kb58GlanceBtn{flex:0 0 auto;min-width:44px;min-height:44px;border:1px solid #7dd3fc;border-radius:14px;
+ background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:950;cursor:pointer;padding:6px 9px}
+body.kb58 #kbStickyCall{display:none!important}
+body.kb58 #kbMenuBtn{display:none!important}
+body.kb58{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+#kb58Tape{margin:8px 12px 0;overflow:hidden;border-radius:999px;background:rgba(7,48,77,.92);
+ color:#e0f2fe;border:1px solid rgba(125,211,252,.55);font-size:13px;font-weight:850}
+#kb58TapeTrack{display:flex;width:max-content;animation:kb58tape 28s linear infinite}
+#kb58Tape:hover #kb58TapeTrack,#kb58Tape:focus-within #kb58TapeTrack{animation-play-state:paused}
+.kb58TapeSeg{white-space:nowrap;padding:8px 14px}
+.kb58TapeSeg b{color:#f9a8c9}
+@keyframes kb58tape{to{transform:translateX(-50%)}}
+#kb58Thumb{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:58;
+ display:flex;gap:4px;padding:6px;border-radius:26px;background:rgba(7,48,77,.96);
+ border:2px solid rgba(249,168,201,.75);box-shadow:0 16px 40px rgba(7,48,77,.45)}
+#kb58Thumb button{flex:1 1 0;min-width:0;min-height:56px;border:0;border-radius:20px;background:transparent;
+ color:#bae6fd;font:inherit;font-size:12px;font-weight:950;cursor:pointer;padding:5px 2px;line-height:1.15}
+#kb58Thumb button .ic{display:block;font-size:21px;line-height:1.1}
+#kb58Thumb button.on{background:linear-gradient(120deg,#0284c7,#d6336c 70%,#ff8a7a);color:#fff;
+ box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+#kb58Glance{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;justify-content:center;
+ gap:8px;padding:calc(18px + env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom));
+ background:linear-gradient(160deg,#0284c7 0%,#38bdf8 34%,#f9a8c9 74%,#ff8a7a 100%);color:#07304d;text-align:center}
+body.kb58GlanceOn #kb58Glance{display:flex}
+#kb58Glance img{width:92px;height:92px;margin:0 auto;border-radius:50%;background:#fff;box-shadow:0 14px 34px rgba(7,48,77,.35)}
+#kb58GState{font-size:17px;font-weight:950;letter-spacing:.1em;text-transform:uppercase}
+#kb58GSide{font-family:Georgia,'Playfair Display',serif;font-size:clamp(64px,19vw,110px);font-weight:700;line-height:.95;white-space:nowrap}
+#kb58GPct{font-size:clamp(72px,24vw,140px);font-weight:950;line-height:.95;font-variant-numeric:tabular-nums;color:#fff;
+ text-shadow:0 4px 24px rgba(7,48,77,.4)}
+#kb58GMeta{font-size:18px;font-weight:900;line-height:1.45}
+#kb58GSub{font-size:15px;font-weight:800;line-height:1.45}
+.kb58GBtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.kb58GBtns button{min-height:52px;border:2px solid #07304d;border-radius:999px;padding:10px 20px;
+ background:#fff;color:#07304d;font:inherit;font-size:16px;font-weight:950;cursor:pointer}
+#kb58RingPct{position:absolute;right:-6px;bottom:-6px;z-index:3;background:#07304d;color:#f9a8c9;
+ border:2px solid #fff;border-radius:999px;padding:2px 7px;font-size:11px;font-weight:950;line-height:1.2}
+.brainwrap .kb58ring2{stroke:#d6336c;stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset .5s linear}
+.kb58Skel{margin:10px 0;border-radius:18px;padding:14px;background:rgba(255,255,255,.75);
+ border:1px solid rgba(125,211,252,.6)}
+.kb58Skel i{display:block;height:16px;border-radius:99px;margin:8px 0;
+ background:linear-gradient(90deg,rgba(125,211,252,.35) 25%,rgba(249,168,201,.65) 50%,rgba(125,211,252,.35) 75%);
+ background-size:200% 100%;animation:kb58shim 1.4s linear infinite}
+.kb58Skel i:nth-child(2){width:72%}.kb58Skel i:nth-child(3){width:48%}
+.kb58Skel span{font-size:13px;font-weight:900;color:var(--mut)}
+@keyframes kb58shim{to{background-position:-200% 0}}
+.kbCTile .kb58ExplainBtn{align-self:flex-end}
+.kb58ExplainBtn{float:right;min-width:36px;min-height:36px;border-radius:50%;border:2px solid var(--brain);
+ background:#fff1f2;color:var(--deeppink);font:inherit;font-weight:950;cursor:pointer;margin-left:8px}
+#kb58Sheet{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:90;
+ max-height:72vh;overflow:auto;border-radius:26px;padding:20px;background:#fff;color:var(--ink);
+ border:2px solid var(--brain);box-shadow:0 24px 60px rgba(7,48,77,.45)}
+#kb58Sheet[hidden]{display:none!important}
+#kb58Sheet h2{margin:0 44px 8px 0;font-size:24px}
+#kb58Sheet p{font-size:16px;line-height:1.55;margin:8px 0}
+#kb58SheetClose{position:absolute;top:12px;right:12px;min-width:44px;min-height:44px;border-radius:50%;
+ border:2px solid #bae6fd;background:#f0f9ff;font:inherit;font-size:20px;font-weight:950;cursor:pointer}
+.kb58CrossWrap{position:relative}
+.kb58CrossV,.kb58CrossH{position:absolute;display:none;pointer-events:none;z-index:4;background:#d6336c}
+.kb58CrossV{top:0;bottom:0;width:2px}.kb58CrossH{left:0;right:0;height:2px}
+.kb58CrossOut{margin-top:8px;border:2px dashed var(--brain);border-radius:14px;padding:9px 12px;
+ font-size:14px;font-weight:850;line-height:1.5;background:rgba(249,168,201,.14)}
+#kb58Equity{display:block;width:100%;height:96px;margin-top:8px;border-radius:16px;
+ background:linear-gradient(180deg,#f0f9ff,#fff1f2);border:1px solid #bae6fd}
+body.kbNavy #kb58Equity{background:linear-gradient(180deg,#06263f,#123a6b)}
+.kb58ShareRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.kb58SetRow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #e0f2fe}
+.kb58Seg{display:flex;gap:5px}.kb58Seg button{min-width:52px;min-height:44px;border-radius:999px;
+ border:2px solid #bae6fd;background:#fff;color:var(--skydeep);font:inherit;font-weight:950;cursor:pointer}
+.kb58Seg button.on{background:var(--deeppink);border-color:var(--deeppink);color:#fff}
+.kb58Toggle{min-width:68px;min-height:44px;border-radius:999px;border:2px solid #bae6fd;background:#fff;
+ color:var(--mut);font:inherit;font-weight:950;cursor:pointer}
+.kb58Toggle[aria-pressed="true"]{background:linear-gradient(90deg,var(--skydeep),var(--deeppink));color:#fff;border-color:transparent}
+/* Colorblind-safe shapes: pattern + letters, never colour alone. */
+body.kb58Shapes .probbar .u,body.kb58Shapes .kbCProb .u{
+ background:repeating-linear-gradient(45deg,#059669 0 10px,#047857 10px 20px)}
+body.kb58Shapes .probbar .d,body.kb58Shapes .kbCProb .d{
+ background:repeating-linear-gradient(-45deg,#e11d48 0 10px,#be123c 10px 20px)}
+body.kb58Shapes .dots i{width:19px;height:19px;display:grid;place-items:center;color:#fff;
+ font-size:11px;font-weight:950;font-style:normal}
+body.kb58Shapes .dots i.l{border-radius:4px}
+body.kb58Shapes .kbDualCard#kbDualUp{border-style:solid}
+body.kb58Shapes .kbDualCard#kbDualDown{border-style:dashed}
+/* Persisted text size (Settings): scales reading text, hero stays fluid. */
+body.kb58Text112 .note,body.kb58Text112 .narr,body.kb58Text112 .row,
+body.kb58Text112 .kbLockLine,body.kb58Text112 .kbTvLine,body.kb58Text112 .kbUpdLine{font-size:16px}
+body.kb58Text112 .kbCTile .v{font-size:18px}body.kb58Text112 .kbCTile .s{font-size:14px}
+body.kb58Text125 .note,body.kb58Text125 .narr,body.kb58Text125 .row,
+body.kb58Text125 .kbLockLine,body.kb58Text125 .kbTvLine,body.kb58Text125 .kbUpdLine{font-size:18px;line-height:1.55}
+body.kb58Text125 .kbCTile .v{font-size:20px}body.kb58Text125 .kbCTile .s{font-size:15.5px}
+body.kb58Text125 #kb58BarSide{font-size:20px}body.kb58Text125 #kb58BarMeta{font-size:14px}
+@media(max-width:380px){#kb58BarSide{font-size:16px}#kb58Badge{font-size:11px;padding:6px 8px}
+ #kb58Arrow{width:36px;height:36px;font-size:19px}}
+@media(orientation:landscape) and (min-width:700px){
+ #kb58Thumb{left:22%;right:22%}#kb58Bar,#kb58Tape{margin-left:20px;margin-right:20px}}
+@media(prefers-reduced-motion:reduce){
+ #kb58TapeTrack,.kb58Skel i{animation:none}
+ #kb58Arrow,.brainwrap .kb58ring2{transition:none}
+ #kb58Tape{overflow-x:auto}}
+body.kbReduceMotion #kb58TapeTrack,body.kbReduceMotion .kb58Skel i{animation:none}
+body.kbReduceMotion #kb58Arrow,body.kbReduceMotion .brainwrap .kb58ring2{transition:none}
+body.kbReduceMotion #kb58Tape{overflow-x:auto}
+@media(forced-colors:active){#kb58Bar,#kb58Thumb,#kb58Sheet,#kb58Tape,#kb58Equity{border:2px solid ButtonText}}
+</style>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var txt=function(id){var e=$(id);return e?String(e.textContent||'').trim():'';};
+var esc=function(s){return String(s==null?'—':s).replace(/[&<>"]/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+var money=function(x){return x==null||!isFinite(x)?'—':
+ (x<0?'−$':'$')+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});};
+var money0=function(x){return x==null||!isFinite(x)?'—':
+ '$'+Math.round(x).toLocaleString('en-US');};
+var reduced=function(){return document.body.classList.contains('kbReduceMotion')
+ ||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);};
+document.body.classList.add('kb58');
+/* ---- persisted prefs: shapes + text size ---- */
+var prefs={shapes:true,text:100};
+try{var p=JSON.parse(localStorage.getItem('kb58Prefs')||'null');
+ if(p&&typeof p==='object'){if(typeof p.shapes==='boolean')prefs.shapes=p.shapes;
+  if([100,112,125].indexOf(p.text)>=0)prefs.text=p.text;}}catch(e){}
+function savePrefs(){try{localStorage.setItem('kb58Prefs',JSON.stringify(prefs));}catch(e){}}
+function paintPrefs(){
+ document.body.classList.toggle('kb58Shapes',!!prefs.shapes);
+ document.body.classList.toggle('kb58Text112',prefs.text===112);
+ document.body.classList.toggle('kb58Text125',prefs.text===125);
+ var t=$('kb58ShapesBtn');if(t){t.textContent=prefs.shapes?'On':'Off';
+  t.setAttribute('aria-pressed',String(!!prefs.shapes));}
+ document.querySelectorAll('[data-kb58-text]').forEach(function(b){
+  var on=+b.dataset.kb58Text===prefs.text;b.classList.toggle('on',on);
+  b.setAttribute('aria-pressed',String(on));});}
+/* ---- live snapshot from existing state/DOM only ---- */
+function snap(){
+ var lr=(typeof S!=='undefined')?S.lastResult:null;
+ var kb=lr&&lr.kb?lr.kb:null;
+ var upd=(typeof S!=='undefined')?S.lastUpdated:null;
+ var observing=!!(lr&&lr.kbQz&&lr.kbQz.observing)
+  ||/OBSERVING/i.test(txt('kbCState'))||/Observing/.test(txt('kbCSide'));
+ var side=kb?kb.side:(/DOWN/.test(txt('kbCSide'))?'DOWN':/UP/.test(txt('kbCSide'))?'UP':null);
+ var conf=kb&&isFinite(kb.conf)?kb.conf:parseFloat(txt('kbCPct'));
+ if(!isFinite(conf))conf=null;
+ var mins=lr&&lr.market&&isFinite(lr.market.minutes_left)?lr.market.minutes_left:null;
+ var target=lr&&lr.market&&lr.market.target>0?lr.market.target:null;
+ var spot=(typeof S!=='undefined'&&S.spot>0)?S.spot:null;
+ var askMax=txt('kbCAskMax')||txt('tDecS')||'—';
+ var decision=txt('kbCDecision')||'WAITING';
+ var updDec=upd?upd.action:(txt('kbUpdDecision')||'');
+ var badge,badgeCls;
+ if(observing){badge='■ NO\nsit-out';badgeCls='no';}
+ else if(!kb){badge='● WAIT';badgeCls='wait';}
+ else if(updDec&&/NO TRADE/i.test(updDec)){badge='■ NO\nUpdated';badgeCls='no';}
+ else{badge='● PAPER\n'+(side||'');badgeCls='';}
+ var sb=null;try{if(typeof kbServerBot==='function')sb=kbServerBot();}catch(e){}
+ return{kb:kb,upd:upd,observing:observing,side:side,conf:conf,mins:mins,
+  target:target,spot:spot,askMax:askMax,decision:decision,updDec:updDec,
+  badge:badge,badgeCls:badgeCls,sb:sb,state:txt('kbCState')||'⏳ WAIT',
+  flip:kb&&isFinite(kb.flip)?kb.flip:null,
+  live:txt('liveTxt')||'WAITING',win:txt('winTxt')||''};}
+function leftTxt(mins){if(mins==null)return '— left';
+ var s=Math.max(0,Math.round(mins*60));
+ return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' left';}
+/* ---- sticky decision bar + ticker tape (after density seg) ---- */
+var seg=document.querySelector('.seg');
+var bar=document.createElement('div');bar.id='kb58Bar';bar.setAttribute('role','status');
+bar.innerHTML='<span id="kb58Arrow" aria-hidden="true">🧠</span>'
+ +'<span id="kb58BarMain"><span id="kb58BarSide">Waiting for live feed…</span>'
+ +'<span id="kb58BarMeta">nothing guessed · paper only</span></span>'
+ +'<span id="kb58Badge" class="wait">● WAIT</span>'
+ +'<button type="button" id="kb58GlanceBtn" aria-label="Open big-number glance mode">⛶<br>Glance</button>';
+var tape=document.createElement('div');tape.id='kb58Tape';
+tape.setAttribute('aria-label','Ticker tape from existing feeds; unavailable feeds are labeled');
+tape.innerHTML='<div id="kb58TapeTrack"><span class="kb58TapeSeg"></span>'
+ +'<span class="kb58TapeSeg" aria-hidden="true"></span></div>';
+if(seg&&seg.parentNode){seg.parentNode.insertBefore(tape,seg.nextSibling);
+ seg.parentNode.insertBefore(bar,tape);}
+else{document.body.insertBefore(bar,document.body.firstChild);
+ bar.parentNode.insertBefore(tape,bar.nextSibling);}
+/* ---- big-number glance overlay ---- */
+var glance=document.createElement('div');glance.id='kb58Glance';
+glance.setAttribute('role','dialog');glance.setAttribute('aria-modal','true');
+glance.setAttribute('aria-label','Big-number glance mode');
+glance.innerHTML='<img src="brain.png" alt="KnxwledgeBot brain mascot">'
+ +'<div id="kb58GState">⏳ WAIT</div><div id="kb58GSide">—</div>'
+ +'<div id="kb58GPct">—</div><div id="kb58GMeta">Waiting for the live feed — nothing guessed.</div>'
+ +'<div id="kb58GSub">Paper only · exact target loads live</div>'
+ +'<div class="kb58GBtns"><button type="button" id="kb58GShare">Share card 🧠</button>'
+ +'<button type="button" id="kb58GClose">Close glance</button></div>';
+document.body.appendChild(glance);
+function setGlance(on){document.body.classList.toggle('kb58GlanceOn',!!on);
+ if(on){var c=$('kb58GClose');if(c)c.focus({preventScroll:true});}
+ else{var b=$('kb58GlanceBtn');if(b)b.focus({preventScroll:true});}}
+$('kb58GlanceBtn').onclick=function(){setGlance(true);};
+$('kb58GClose').onclick=function(){setGlance(false);};
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape'&&document.body.classList.contains('kb58GlanceOn'))setGlance(false);});
+/* ---- window progress ring around brain (outer ring + % badge) ---- */
+var brainWrap=$('brainWrap');
+if(brainWrap){
+ var svg=brainWrap.querySelector('svg');
+ if(svg&&!svg.querySelector('.kb58ring2')){
+  var c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  c.setAttribute('class','kb58ring2');c.setAttribute('cx','44');
+  c.setAttribute('cy','44');c.setAttribute('r','42.5');
+  c.setAttribute('stroke-dasharray','267');c.setAttribute('stroke-dashoffset','267');
+  svg.appendChild(c);}
+ if(!$('kb58RingPct')){var rp=document.createElement('span');
+  rp.id='kb58RingPct';rp.textContent='—%';brainWrap.appendChild(rp);}}
+function paintRing(s){
+ var frac;
+ if(s.mins!=null)frac=Math.max(0,Math.min(1,1-s.mins/15));
+ else frac=(Date.now()/1000%900)/900;
+ var ring=document.querySelector('.kb58ring2');
+ if(ring)ring.setAttribute('stroke-dashoffset',String((267*(1-frac)).toFixed(1)));
+ var rp=$('kb58RingPct');
+ if(rp)rp.textContent=Math.round(frac*100)+'%';
+ if(brainWrap)brainWrap.setAttribute('aria-label',
+  'KnxwledgeBot brain mascot, window '+Math.round(frac*100)
+  +'% elapsed, '+leftTxt(s.mins));}
+/* ---- animated numbers (bar + glance settle on the exact %) ---- */
+var animFrom=null,animTo=null,animStart=0,lastSide=null,shownConf=null;
+function animatePct(s){
+ var els=[$('kb58BarSide'),$('kb58GPct')];
+ if(s.conf==null){animTo=null;return;}
+ if(animTo===s.conf)return;
+ animFrom=(animTo==null?s.conf:animTo);animTo=s.conf;animStart=performance.now();
+ if(reduced()||Math.abs(animTo-animFrom)<0.05){animFrom=animTo;paintBar(s,s.conf);return;}
+ var step=function(now){
+  var t=Math.min(1,(now-animStart)/450),e=1-Math.pow(1-t,3);
+  paintBar(snap(),animFrom+(animTo-animFrom)*e);
+  if(t<1&&!document.hidden)requestAnimationFrame(step);
+  else paintBar(snap(),animTo);};
+ requestAnimationFrame(step);}
+function paintBar(s,shown){shownConf=shown;var shownConf=shown;
+ var arrow=$('kb58Arrow'),sideEl=$('kb58BarSide'),meta=$('kb58BarMeta'),
+     badge=$('kb58Badge');
+ var confTxt=shownConf==null?'—':shownConf.toFixed(1)+'%';
+ var shape=s.observing?'👀':s.side==='UP'?'▲':s.side==='DOWN'?'▼':'🧠';
+ if(arrow){arrow.textContent=shape;
+  arrow.className=s.observing?'obs':s.side==='DOWN'?'down':'';arrow.id='kb58Arrow';}
+ if(sideEl)sideEl.textContent=s.observing
+  ?'👀 Observing · lean '+(s.side||'—')+' '+confTxt
+  :s.side?shape+' '+s.side+' '+confTxt+' · '+s.state.replace(/^[^\w]+/,'')
+  :'Waiting for live feed…';
+ if(meta)meta.textContent='ask/max '+s.askMax+' · '+leftTxt(s.mins)
+  +' · target '+money0(s.target)+' · spot '+money0(s.spot)
+  +(s.flip!=null?' · flip '+s.flip.toFixed(1)+'%':'')
+  +' · '+s.live;
+ if(badge){badge.textContent=s.badge;badge.className=s.badgeCls;
+  badge.style.whiteSpace='pre-line';}
+ bar.classList.toggle('observing',s.observing);
+ bar.setAttribute('aria-label','Sticky decision bar: '
+  +(s.observing?'Observing in the Quiet Zone, lean ':'')
+  +(s.side?s.side+' '+(s.conf==null?'—':s.conf.toFixed(1))+' percent':'waiting')
+  +', ask versus max '+s.askMax+', decision '+s.badge.replace(/\n/g,' ')
+  +', '+leftTxt(s.mins)+', exact target '+money(s.target)
+  +', paper only, no orders. Tap Glance for big numbers.');
+ /* glance */
+ var gs=$('kb58GSide'),gp=$('kb58GPct'),gm=$('kb58GMeta'),
+     gsub=$('kb58GSub'),gst=$('kb58GState');
+ if(gst)gst.textContent=s.state+' · '+s.live;
+ if(gs)gs.textContent=s.observing?'Observing':(s.side?shape+' '+s.side:'—');
+ if(gp)gp.textContent=confTxt;
+ if(gm)gm.textContent=(s.observing?'Quiet Zone sit-out · lean stays visible · ':'')
+  +s.badge.replace(/\n/g,' ')+' · ask/max '+s.askMax+' · '+leftTxt(s.mins);
+ if(gsub)gsub.textContent='Exact target '+money(s.target)+' · spot '+money(s.spot)
+  +(s.upd?' · Updated Call '+s.upd.side+' '+s.upd.confPct.toFixed(1)+'%':'')
+  +(s.sb?' · server '+s.sb.right+'R/'+s.sb.wrong+'W · $5 '
+    +money(s.sb.book_5usd):' · server record loading')
+  +' · paper only · '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',hour12:true});
+ if(s.side&&lastSide&&s.side!==lastSide&&arrow&&!reduced()){
+  arrow.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(180deg)'},
+   {transform:'rotateY(360deg)'}],{duration:450,easing:'ease-in-out'});}
+ if(s.side)lastSide=s.side;}
+/* ---- ticker tape from existing feeds only ---- */
+function tapeItems(s){
+ var items=[];
+ items.push('<b>BTC</b> '+(s.spot?money(s.spot):'unavailable'));
+ var eth=null;
+ try{var fams=(typeof S!=='undefined'&&S.lastDataFeeds&&S.lastDataFeeds.families)||[];
+  for(var i=0;i<fams.length;i++){var d=String(fams[i].detail||'');
+   var m=d.match(/ETH \$([\d,]+(?:\.\d+)?)/);if(m){eth='$'+m[1];break;}}}catch(e){}
+ items.push('<b>ETH</b> '+(eth||'unavailable'));
+ var fund=null;
+ try{var fo=(typeof S!=='undefined'&&S.extras&&S.extras.funding_oi)||null;
+  if(fo&&fo.funding_pct_8h!=null)fund=Number(fo.funding_pct_8h).toFixed(4)+'% / 8h';}catch(e){}
+ if(!fund){try{var f2=(typeof S!=='undefined'&&S.lastDataFeeds&&S.lastDataFeeds.families)||[];
+  for(var j=0;j<f2.length;j++){var m2=String(f2[j].detail||'')
+   .match(/funding (-?[\d.]+%)/);if(m2){fund=m2[1];break;}}}catch(e){}}
+ items.push('<b>Funding</b> '+(fund||'unavailable'));
+ var fg=null;
+ try{if(typeof kbNews!=='undefined'&&kbNews.fng&&isFinite(kbNews.fng.value))
+  fg=kbNews.fng.value+(kbNews.fng.label?' ('+esc(kbNews.fng.label)+')':'');}catch(e){}
+ items.push('<b>Fear &amp; Greed</b> '+(fg||'unavailable'));
+ items.push('<b>Target</b> '+(s.target?money(s.target):'unavailable'));
+ items.push('<b>Window</b> '+leftTxt(s.mins));
+ return items.join(' &nbsp;◆&nbsp; ')+' &nbsp;◆&nbsp; ';}
+var lastTape='';
+function paintTape(s){
+ var html=tapeItems(s);
+ if(html===lastTape)return;lastTape=html;
+ document.querySelectorAll('.kb58TapeSeg').forEach(function(el){el.innerHTML=html;});}
+/* ---- skeleton shimmer while feeds load ---- */
+function addSkeleton(anchorId,label){
+ var a=$(anchorId);if(!a||$('kb58Skel-'+anchorId))return;
+ var d=document.createElement('div');d.className='kb58Skel';
+ d.id='kb58Skel-'+anchorId;d.setAttribute('role','status');
+ d.innerHTML='<span>'+esc(label)+'</span><i></i><i></i><i></i>';
+ a.parentNode.insertBefore(d,a);}
+addSkeleton('kbCoreHero','Loading live call — skeleton, nothing guessed yet…');
+addSkeleton('recHead','Loading server record…');
+addSkeleton('chPrice','Loading chart candles…');
+function paintSkeletons(s){
+ var hero=$('kb58Skel-kbCoreHero');
+ if(hero&&s.kb)hero.remove();
+ var rec=$('kb58Skel-recHead');
+ if(rec&&s.sb)rec.remove();
+ var ch=$('kb58Skel-chPrice');
+ if(ch&&typeof S!=='undefined'&&S.candles1m&&S.candles1m.length>2)ch.remove();}
+/* ---- tap-to-explain sheet ---- */
+var sheet=document.createElement('div');sheet.id='kb58Sheet';sheet.hidden=true;
+sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','false');
+sheet.innerHTML='<button type="button" id="kb58SheetClose" aria-label="Close explanation">×</button>'
+ +'<h2 class="serif" id="kb58SheetTitle"></h2><div id="kb58SheetBody"></div>';
+document.body.appendChild(sheet);
+var sheetReturn=null;
+function explain(title,bodyHtml){
+ $('kb58SheetTitle').textContent=title;
+ $('kb58SheetBody').innerHTML=bodyHtml;
+ sheet.hidden=false;sheetReturn=document.activeElement;
+ $('kb58SheetClose').focus({preventScroll:true});}
+function closeSheet(){sheet.hidden=true;
+ if(sheetReturn&&sheetReturn.focus)sheetReturn.focus({preventScroll:true});}
+$('kb58SheetClose').onclick=closeSheet;
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape'&&!sheet.hidden)closeSheet();});
+var EXPLAIN={
+ flip:['Flip risk','How likely the leading side is to flip before settlement, from distance to the exact target, time left and volatility. Higher flip risk = thinner lead. It is shown honestly next to the % — a strong lean with high flip risk is not a lock.'],
+ paper:['Paper / No','KnxwledgeBot is paper only — no orders, no real money. ● PAPER means the paper lean stands; ■ NO means sit out (Quiet Zone Observing, or the Updated Call price check refused the ask). Direction and trade decision are separate jobs.'],
+ askmax:['Ask / Max','Ask is what the market charges for the called side right now. Max is the most worth paying on brain fair value after fees and safety margin. Ask above max = bad price, even when the direction looks right.'],
+ record:['Server record · $5','The canonical server settlement record — every window recorded at minute 1 and graded on official settlement, losses included, never rewritten. The $5 book is the paper book on that record.'],
+ updated:['Updated Call','A live blend (chart brain, Weather Ensemble, Settlement Lens, Flip Radar) that updates through the window. It never replaces the recorded brain % or the server record — it earns its own Brier grade on this phone.'],
+ lock:['Settlement Lock','Shadow only, weight 0: resolution probability from spot vs exact target and volatility, capped 0.5–99.5% — never 100%. Touching the target is not settling there. It never moves the call.'],
+ quiet:['Quiet Zone · Observing','In Early mode, while BTC hovers inside your chosen $ zone around the exact target, KnxwledgeBot observes instead of calling — the lean % stays visible, paper sit-out is disclosed, and 🔒 LOCKED always overrides the zone.'],
+ equity:['$5 equity sparkline','Cumulative paper $5 equity over the existing archive windows on this phone (local + disclosed Space import, secondary) using each recorded ask and taker fees — the same math as the archive $5 book. Sat-outs and windows without a recorded ask never enter it. The canonical server $5 total is shown separately and is not replaced by this line.'],
+ tape:['Ticker tape','BTC spot, ETH, perp funding and Fear &amp; Greed from feeds the app already fetches. Anything not in yet says “unavailable” — never guessed, never a new feed.'],
+ crosshair:['Chart crosshair','Drag or tap across the chart: the readout shows the nearest fetched 1-minute candle (time in your local 12-hour clock, open/high/low/close, volume) and its close vs the exact target. Display only.']};
+function addExplain(anchorEl,key,label){
+ if(!anchorEl||anchorEl.querySelector('.kb58ExplainBtn'))return;
+ var b=document.createElement('button');b.type='button';
+ b.className='kb58ExplainBtn';b.textContent='ⓘ';
+ b.setAttribute('aria-label','Explain '+(label||EXPLAIN[key][0]));
+ b.onclick=function(ev){ev.stopPropagation();
+  var s=snap();
+  explain(EXPLAIN[key][0],'<p>'+EXPLAIN[key][1]+'</p><p><b>Right now:</b> '
+   +esc(s.observing?'Observing · lean '+(s.side||'—'):s.side||'waiting')
+   +' '+(s.conf==null?'—':s.conf.toFixed(1)+'%')
+   +' · ask/max '+esc(s.askMax)+' · '+esc(s.badge.replace(/\n/g,' '))
+   +' · target '+esc(money(s.target))+' · '+esc(leftTxt(s.mins))+'.</p>');};
+ anchorEl.insertBefore(b,anchorEl.firstChild);}
+document.querySelectorAll('.kbCTile').forEach(function(tile,i){
+ addExplain(tile,['flip','paper','askmax','record'][i]||'paper');});
+addExplain($('kbUpdCard'),'updated');
+addExplain($('kbLockCard'),'lock');
+addExplain($('kbQzCard'),'quiet');
+tape.addEventListener('click',function(){
+ explain(EXPLAIN.tape[0],'<p>'+EXPLAIN.tape[1]+'</p>');});
+/* ---- $5 equity sparkline from existing archive data ---- */
+var eqWrap=document.createElement('div');
+eqWrap.innerHTML='<div class="plab">$5 equity sparkline · archive paper book (existing data)</div>'
+ +'<canvas id="kb58Equity" width="700" height="192" role="img" '
+ + 'aria-label="$5 equity sparkline: collecting"></canvas>'
+ +'<p class="note" id="kb58EquityTxt">Collecting — equity line starts with recorded archive trades.</p>'
+ +'<div class="kb58ShareRow">'
+ +'<button type="button" class="btn" id="kb58ShareBtn">Share card 🧠</button>'
+ +'<button type="button" class="btn ghost" id="kb58DownloadBtn">Download card</button></div>';
+var sparkTxt=$('kbRecSparkTxt');
+if(sparkTxt&&sparkTxt.parentNode)sparkTxt.parentNode.insertBefore(eqWrap,sparkTxt.nextSibling);
+addExplain(eqWrap,'equity');
+function equityPoints(){
+ var pts=[0],marks=[];
+ try{if(typeof kbOwnRecord!=='function')return{pts:pts,marks:marks,n:0};
+  var o=kbOwnRecord(),eq=0;
+  o.entries.forEach(function(g){
+   if(g.satOut||!(g.askC>0&&g.askC<100))return;
+   var pr=g.askC/100,contracts=5/pr,fee=0.07*pr*(1-pr)*contracts;
+   eq+=g.right?(contracts-5-fee):-5;
+   pts.push(eq);marks.push(!!g.right);});
+  return{pts:pts,marks:marks,n:marks.length,total:eq};}catch(e){
+  return{pts:pts,marks:marks,n:0};}}
+function drawEquity(s){
+ var cv=$('kb58Equity'),tx=$('kb58EquityTxt');if(!cv)return;
+ var d=equityPoints(),c=cv.getContext('2d'),W=cv.width,H=cv.height;
+ c.clearRect(0,0,W,H);
+ var dark=document.body.classList.contains('kbNavy');
+ c.font='800 20px sans-serif';c.fillStyle=dark?'#bae6fd':'#47657d';
+ if(d.n<1){c.textAlign='center';
+  c.fillText('Collecting — no recorded archive $5 trades yet',W/2,H/2);
+  if(tx)tx.textContent='Collecting — the $5 equity line uses existing archive trades only; '
+   +'sat-outs and no-ask windows are excluded, never guessed.'
+   +(s.sb?' Canonical server $5 book: '+money(s.sb.book_5usd)+' (n='+s.sb.book_n+').':'');
+  return;}
+ var lo=Math.min.apply(null,d.pts.concat([0])),hi=Math.max.apply(null,d.pts.concat([0]));
+ if(hi===lo){hi+=1;lo-=1;}
+ var pad=(hi-lo)*0.15;hi+=pad;lo-=pad;
+ var X=function(i){return 34+i*(W-68)/Math.max(d.pts.length-1,1);};
+ var Y=function(v){return 16+(hi-v)/(hi-lo)*(H-40);};
+ c.strokeStyle='rgba(2,132,199,.4)';c.lineWidth=2;c.setLineDash([8,6]);
+ c.beginPath();c.moveTo(28,Y(0));c.lineTo(W-28,Y(0));c.stroke();c.setLineDash([]);
+ c.textAlign='left';c.fillText('$0',30,Math.max(20,Y(0)-6));
+ var grad=c.createLinearGradient(0,0,W,0);
+ grad.addColorStop(0,'#38bdf8');grad.addColorStop(.6,'#f9a8c9');grad.addColorStop(1,'#ff8a7a');
+ c.beginPath();d.pts.forEach(function(v,i){i?c.lineTo(X(i),Y(v)):c.moveTo(X(i),Y(v));});
+ c.lineTo(X(d.pts.length-1),Y(0));c.lineTo(X(0),Y(0));c.closePath();
+ c.fillStyle='rgba(249,168,201,.28)';c.fill();
+ c.beginPath();d.pts.forEach(function(v,i){i?c.lineTo(X(i),Y(v)):c.moveTo(X(i),Y(v));});
+ c.strokeStyle=grad;c.lineWidth=5;c.lineJoin='round';c.lineCap='round';c.stroke();
+ d.marks.forEach(function(right,i){
+  var x=X(i+1),y=Y(d.pts[i+1]);c.beginPath();
+  if(right){c.moveTo(x,y-8);c.lineTo(x-7,y+6);c.lineTo(x+7,y+6);}
+  else{c.moveTo(x,y+8);c.lineTo(x-7,y-6);c.lineTo(x+7,y-6);}
+  c.closePath();c.fillStyle=right?'#059669':'#e11d48';c.fill();
+  c.strokeStyle='#fff';c.lineWidth=2;c.stroke();});
+ c.font='900 24px sans-serif';c.fillStyle=dark?'#e0f2fe':'#17324a';c.textAlign='right';
+ c.fillText(money(d.total),W-28,28);
+ cv.setAttribute('aria-label','$5 equity sparkline over '+d.n
+  +' recorded archive paper trades, now '+money(d.total)
+  +', triangle up is a win, triangle down is a loss, dashed line is zero');
+ if(tx)tx.textContent='Archive $5 equity '+money(d.total)+' over '+d.n
+  +' recorded paper trades (▲ win · ▼ loss · dashed = $0, fees in). '
+  +'Secondary archive line — canonical server $5 book '
+  +(s.sb?money(s.sb.book_5usd)+' (n='+s.sb.book_n+')':'loading')
+  +' stays the headline.';}
+/* ---- chart crosshair readout ---- */
+function addCrosshair(canvasId,count){
+ var cv=$(canvasId);if(!cv||cv.dataset.kb58Cross)return;
+ cv.dataset.kb58Cross='1';
+ var wrap=document.createElement('div');wrap.className='kb58CrossWrap';
+ cv.parentNode.insertBefore(wrap,cv);wrap.appendChild(cv);
+ var v=document.createElement('i');v.className='kb58CrossV';
+ var h=document.createElement('i');h.className='kb58CrossH';
+ wrap.appendChild(v);wrap.appendChild(h);
+ var out=document.createElement('div');out.className='kb58CrossOut';
+ out.setAttribute('role','status');
+ out.textContent='Crosshair: drag or tap the chart for the nearest 1m candle vs exact target.';
+ wrap.parentNode.insertBefore(out,wrap.nextSibling);
+ var show=function(ev){
+  var r=cv.getBoundingClientRect();if(!r.width)return;
+  var x=(ev.clientX-r.left)/r.width,y=(ev.clientY-r.top)/r.height;
+  x=Math.max(0,Math.min(1,x));y=Math.max(0,Math.min(1,y));
+  v.style.display='block';h.style.display='block';
+  v.style.left=(x*100)+'%';h.style.top=(y*100)+'%';
+  var cs=(typeof S!=='undefined'&&S.candles1m||[])
+   .filter(function(k){return k&&k.close>0;}).slice(-count);
+  if(!cs.length){out.textContent='Crosshair: candles still collecting — nothing guessed.';return;}
+  var i=Math.round(x*(cs.length-1)),k=cs[i],s=snap();
+  var t=new Date(k.ts*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit',hour12:true});
+  out.textContent='◈ '+t+' · O '+money(k.open)+' · H '+money(k.high)
+   +' · L '+money(k.low)+' · C '+money(k.close)
+   +' · vol '+(k.volume||0).toFixed(2)+' BTC'
+   +(s.target?' · close '+(k.close>=s.target?'+':'−')
+      +money(Math.abs(k.close-s.target))
+     +' vs exact target '+money(s.target):' · target unavailable')
+   +' · nearest fetched 1m candle, display only.';};
+ cv.addEventListener('pointerdown',show);
+ cv.addEventListener('pointermove',function(ev){
+  if(ev.pointerType==='mouse'||ev.buttons)show(ev);});
+ cv.addEventListener('pointerleave',function(){
+  v.style.display='none';h.style.display='none';});}
+addCrosshair('chPrice',120);
+addCrosshair('kbTvChart',60);
+/* ---- bottom thumb nav + swipe tabs ---- */
+var VIEWS=[['call','◆','Core'],['chart','∿','Chart'],['radar','◎','Radar'],
+ ['record','▤','Record'],['more','•••','Learn']];
+var thumb=document.createElement('nav');thumb.id='kb58Thumb';
+thumb.setAttribute('aria-label','KnxwledgeBot sections');
+thumb.innerHTML=VIEWS.map(function(v){
+ return '<button type="button" data-kb58-view="'+v[0]+'" aria-label="'+v[2]+' tab">'
+  +'<span class="ic" aria-hidden="true">'+v[1]+'</span>'+v[2]+'</button>';}).join('');
+document.body.appendChild(thumb);
+var curView='call';
+function paintThumb(){
+ thumb.querySelectorAll('button').forEach(function(b){
+  var on=b.dataset.kb58View===curView;
+  b.classList.toggle('on',on);
+  if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
+function goView(view){
+ curView=view;paintThumb();
+ if(view==='radar'){var r=$('kbRadarBtn');if(r)r.click();return;}
+ var b=document.querySelector('#tabs button[data-tab="'+view+'"]');
+ var cur=document.querySelector('section.tab.on');
+ if(b&&(!cur||cur.id!=='tab-'+view))b.click();
+ window.scrollTo({top:0,behavior:reduced()?'auto':'smooth'});}
+thumb.querySelectorAll('button').forEach(function(b){
+ b.onclick=function(){goView(b.dataset.kb58View);};});
+document.querySelectorAll('#tabs button').forEach(function(b){
+ b.addEventListener('click',function(){
+  if(b.dataset.tab){curView=b.dataset.tab;paintThumb();}
+  else if(b.id==='kbRadarBtn'){curView='radar';paintThumb();}});});
+paintThumb();
+var swipeX=null,swipeY=null;
+document.addEventListener('touchstart',function(e){
+ if(document.body.classList.contains('kb58GlanceOn'))return;
+ var t=e.target;
+ if(t.closest&&t.closest('button,a,input,textarea,select,canvas,.kbCPills,#kb58Thumb,#kb58Sheet,#kbSettingsSheet,#tabs')){swipeX=null;return;}
+ swipeX=e.touches[0].clientX;swipeY=e.touches[0].clientY;},{passive:true});
+document.addEventListener('touchend',function(e){
+ if(swipeX==null)return;
+ var dx=e.changedTouches[0].clientX-swipeX,
+     dy=e.changedTouches[0].clientY-swipeY;
+ swipeX=null;
+ if(Math.abs(dx)<72||Math.abs(dx)<Math.abs(dy)*1.6)return;
+ var idx=VIEWS.map(function(v){return v[0];}).indexOf(curView);
+ var next=idx+(dx<0?1:-1);
+ if(next<0||next>=VIEWS.length)return;
+ goView(VIEWS[next][0]);},{passive:true});
+/* ---- settings: shapes + text size, persisted ---- */
+var settingsCard=$('kbSettingsCard');
+if(settingsCard&&!$('kb58ShapesBtn')){
+ var block=document.createElement('div');
+ block.innerHTML='<div class="plab">Display · shapes &amp; text size</div>'
+  +'<div class="kb58SetRow"><span>Colorblind shapes (▲▼ patterns + W/L letters)</span>'
+  +'<button type="button" class="kb58Toggle" id="kb58ShapesBtn" aria-pressed="true" '
+  +'aria-label="Toggle colorblind shapes">On</button></div>'
+  +'<div class="kb58SetRow"><span>Text size · saved on this phone</span>'
+  +'<span class="kb58Seg" role="group" aria-label="Text size">'
+  +'<button type="button" data-kb58-text="100" aria-pressed="true">100%</button>'
+  +'<button type="button" data-kb58-text="112" aria-pressed="false">112%</button>'
+  +'<button type="button" data-kb58-text="125" aria-pressed="false">125%</button>'
+  +'</span></div>'
+  +'<p class="note">Shapes mean direction and wins/losses never rely on colour alone. '
+  +'Text size and shapes are saved on this phone and change display only — same brain, same call, same record.</p>';
+ settingsCard.appendChild(block);
+ $('kb58ShapesBtn').onclick=function(){prefs.shapes=!prefs.shapes;savePrefs();paintPrefs();};
+ block.querySelectorAll('[data-kb58-text]').forEach(function(b){
+  b.onclick=function(){prefs.text=+b.dataset.kb58Text;savePrefs();paintPrefs();};});}
+paintPrefs();
+/* W/L letters inside record dots when shapes on (repaint-safe) */
+function paintDots(){
+ if(!prefs.shapes)return;
+ document.querySelectorAll('#recDots i').forEach(function(d){
+  var want=d.classList.contains('l')?'L':'W';
+  if(d.textContent!==want)d.textContent=want;});}
+/* ---- share card canvas: download / share ---- */
+function buildCard(){
+ var s=snap(),d=equityPoints();
+ var cv=document.createElement('canvas');cv.width=1080;cv.height=1350;
+ var c=cv.getContext('2d');
+ var bg=c.createLinearGradient(0,0,1080,1350);
+ bg.addColorStop(0,'#0284c7');bg.addColorStop(.45,'#38bdf8');
+ bg.addColorStop(.78,'#f9a8c9');bg.addColorStop(1,'#ff8a7a');
+ c.fillStyle=bg;c.fillRect(0,0,1080,1350);
+ c.fillStyle='rgba(255,255,255,.96)';
+ if(c.roundRect){c.beginPath();c.roundRect(54,54,972,1242,64);c.fill();}
+ else c.fillRect(54,54,972,1242);
+ c.textAlign='center';c.fillStyle='#17324a';
+ c.font='700 80px Georgia,serif';c.fillText('KnxwledgeBot',540,400);
+ c.font='600 36px sans-serif';c.fillStyle='#47657d';
+ c.fillText("It thinks so you don't guess. Knxwledge is power",540,456);
+ var shape=s.observing?'👀':s.side==='UP'?'▲':s.side==='DOWN'?'▼':'🧠';
+ c.font='900 44px sans-serif';c.fillStyle='#0369a1';
+ c.fillText(s.state+' · '+s.live,540,536);
+ c.font='950 118px sans-serif';
+ c.fillStyle=s.side==='DOWN'?'#e11d48':'#059669';
+ c.fillText(s.observing?'Observing':s.side?shape+' '+s.side:'Paper only',540,668);
+ c.font='950 110px sans-serif';c.fillStyle='#d6336c';
+ c.fillText(s.conf==null?'—':s.conf.toFixed(1)+'%',540,792);
+ c.font='800 40px sans-serif';c.fillStyle='#17324a';
+ c.fillText(s.badge.replace(/\n/g,' ')+' · ask/max '+s.askMax,540,862);
+ c.font='700 38px sans-serif';c.fillStyle='#47657d';
+ c.fillText('Exact target '+money(s.target)+' · spot '+money(s.spot)
+  +' · '+leftTxt(s.mins),540,922);
+ if(s.upd)c.fillText('Updated Call '+s.upd.side+' '
+  +s.upd.confPct.toFixed(1)+'% · grade '+s.upd.grade,540,978);
+ /* equity mini-line */
+ if(d.pts.length>1){
+  var lo=Math.min.apply(null,d.pts.concat([0])),
+      hi=Math.max.apply(null,d.pts.concat([0]));
+  if(hi===lo){hi+=1;lo-=1;}
+  var X=function(i){return 180+i*720/(d.pts.length-1);};
+  var Y=function(v){return 1090-(v-lo)/(hi-lo)*90;};
+  c.strokeStyle='rgba(2,132,199,.4)';c.lineWidth=2;c.setLineDash([8,6]);
+  c.beginPath();c.moveTo(180,Y(0));c.lineTo(900,Y(0));c.stroke();c.setLineDash([]);
+  var g=c.createLinearGradient(180,0,900,0);
+  g.addColorStop(0,'#38bdf8');g.addColorStop(.6,'#f9a8c9');g.addColorStop(1,'#ff8a7a');
+  c.beginPath();d.pts.forEach(function(v,i){i?c.lineTo(X(i),Y(v)):c.moveTo(X(i),Y(v));});
+  c.strokeStyle=g;c.lineWidth=6;c.lineJoin='round';c.stroke();
+  c.font='700 30px sans-serif';c.fillStyle='#47657d';
+  c.fillText('$5 archive equity '+money(d.total)+' · n='+d.n,540,1136);}
+ c.font='700 38px sans-serif';c.fillStyle='#17324a';
+ c.fillText(s.sb?('Server '+s.sb.right+'R / '+s.sb.wrong+'W · '
+  +Number(s.sb.pct).toFixed(1)+'% · $5 '+money(s.sb.book_5usd))
+  :'Server record loading…',540,1200);
+ c.font='600 32px sans-serif';c.fillStyle='#47657d';
+ c.fillText('Paper only · losses included · '
+  +new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',hour12:true}),540,1256);
+ return new Promise(function(res){
+  var img=new Image();
+  img.onload=function(){c.drawImage(img,430,80,220,220);res(cv);};
+  img.onerror=function(){res(cv);};
+  img.src='brain.png';});}
+function cardBlob(cv){return new Promise(function(res){cv.toBlob(res,'image/png');});}
+async function share58(){
+ var cv=await buildCard(),blob=await cardBlob(cv);
+ if(!blob)return;
+ var file=new File([blob],'knxwledgebot-card.png',{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file],title:'KnxwledgeBot'});return;}
+  catch(e){if(e&&e.name==='AbortError')return;}}
+ download58(blob);}
+function download58(blob){
+ var a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='knxwledgebot-card.png';
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(a.href);},4000);}
+var sbBtn=$('kb58ShareBtn'),dlBtn=$('kb58DownloadBtn'),gShare=$('kb58GShare');
+if(sbBtn)sbBtn.onclick=share58;
+if(gShare)gShare.onclick=share58;
+if(dlBtn)dlBtn.onclick=async function(){download58(await cardBlob(await buildCard()));};
+/* ---- tick ---- */
+var eqTick=0;
+function tick58(){
+ if(document.hidden)return;
+ var s=snap();
+ animatePct(s);
+ paintBar(s,shownConf==null?s.conf:shownConf);
+ paintRing(s);paintTape(s);paintSkeletons(s);paintDots();
+ if(++eqTick%4===1)drawEquity(s);}
+tick58();
+setInterval(tick58,500);
+document.addEventListener('visibilitychange',function(){
+ if(!document.hidden)tick58();});
+})();
+</script>
+<!-- First-screen decision cockpit (owner approved 2026-12-26 08:29 ET,
+     display only, same cache v58): side% + other%, state/grade,
+     settlement lock%, plain PAPER/NO banner, 6 tiles (target /
+     spot+distance / ask-max / flip / flow / EV), top-3 why chips,
+     record/$5 strip — all in the first phone viewport above the
+     bottom thumb nav, zero scroll. Mirrors existing live values
+     only (brain %, Updated Call, Quiet Zone/Observing hero,
+     PAPER/NO gates, exact target, canonical server record and all
+     depth below are untouched; Observing never breaks mid-word). -->
+<style>
+#kbCockpit{margin:0 0 10px;padding:10px 12px 11px;border-radius:22px;
+ background:linear-gradient(150deg,#ffffff 0%,#f0f9ff 52%,#fff1f2 100%);
+ border:2px solid rgba(249,168,201,.85);
+ box-shadow:0 12px 30px rgba(2,80,120,.16)}
+body.kbNavy #kbCockpit{background:linear-gradient(150deg,#0a3555,#07304d 60%,#4a1f3d);
+ color:#e0f2fe;border-color:rgba(249,168,201,.55)}
+.kbCkTop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.kbCkEye{font-size:11px;letter-spacing:.13em;text-transform:uppercase;
+ color:var(--skydeep);font-weight:950;white-space:nowrap}
+body.kbNavy .kbCkEye{color:#7dd3fc}
+#kbCkLive{font-size:11.5px;font-weight:900;color:var(--mut);
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+body.kbNavy #kbCkLive{color:#bae6fd}
+.kbCkMain{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px}
+.kbCkSideWrap{flex:1 1 auto;min-width:0}
+#kbCkSide{font-family:Georgia,'Playfair Display','Times New Roman',serif;
+ font-size:clamp(24px,8.6vw,38px);line-height:1.05;font-weight:700;
+ white-space:nowrap;overflow-wrap:normal;word-break:normal;hyphens:none}
+#kbCkSide.up{color:var(--up)}#kbCkSide.down{color:var(--down)}
+#kbCkSide.observing{color:var(--skydeep)}
+body.kbNavy #kbCkSide.observing{color:#7dd3fc}
+#kbCkSub{font-size:12.5px;font-weight:850;color:var(--mut);line-height:1.3;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.kbNavy #kbCkSub{color:#bae6fd}
+#kbCkPct{flex:0 0 auto;margin-left:auto;white-space:nowrap;
+ font-size:clamp(26px,9.4vw,42px);font-weight:950;line-height:1;
+ color:var(--deeppink);font-variant-numeric:tabular-nums}
+body.kbNavy #kbCkPct{color:#f9a8c9}
+.kbCkProb{height:20px;border-radius:999px;overflow:hidden;display:flex;
+ background:#ffe4e6;margin-top:7px}
+.kbCkProb .u{background:var(--up);transition:none}
+.kbCkProb .d{background:var(--down);transition:none}
+.kbCkProb .u,.kbCkProb .d{display:flex;align-items:center;overflow:hidden;
+ white-space:nowrap;color:#fff;font-weight:900;font-size:12px}
+.kbCkProb .u{justify-content:flex-start;padding-left:10px}
+.kbCkProb .d{justify-content:flex-end;padding-right:10px}
+body.kb58Shapes .kbCkProb .u{
+ background:repeating-linear-gradient(45deg,#059669 0 10px,#047857 10px 20px)}
+body.kb58Shapes .kbCkProb .d{
+ background:repeating-linear-gradient(-45deg,#e11d48 0 10px,#be123c 10px 20px)}
+#kbCkBanner{margin-top:8px;border-radius:14px;padding:8px 12px;
+ font-size:17px;font-weight:950;line-height:1.25;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ background:#ecfdf5;color:#065f46;border:2px solid #34d399}
+#kbCkBanner.no{background:#fff1f2;color:#9f1239;border-color:#fb7185}
+#kbCkBanner.wait{background:#fffbeb;color:#92400e;border-color:#f59e0b}
+#kbCkBanner small{font-size:12.5px;font-weight:850;opacity:.85}
+.kbCkLock{display:flex;justify-content:space-between;align-items:baseline;
+ gap:10px;margin-top:7px;font-size:13.5px;font-weight:900;line-height:1.3}
+.kbCkLock b{color:var(--deeppink);font-variant-numeric:tabular-nums;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.kbNavy .kbCkLock b{color:#f9a8c9}
+.kbCkLock span{flex:0 0 auto;font-size:11px;font-weight:850;color:var(--mut)}
+body.kbNavy .kbCkLock span{color:#bae6fd}
+.kbCkTiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.kbCkTile{background:rgba(255,255,255,.85);border:1px solid #bae6fd;
+ border-radius:14px;padding:7px 9px;min-width:0}
+body.kbNavy .kbCkTile{background:rgba(255,255,255,.07);
+ border-color:rgba(125,211,252,.35)}
+.kbCkTile .k{font-size:10px;letter-spacing:.11em;color:var(--mut);
+ font-weight:950;text-transform:uppercase;white-space:nowrap;
+ overflow:hidden;text-overflow:ellipsis}
+body.kbNavy .kbCkTile .k{color:#bae6fd}
+.kbCkTile .v{font-size:15.5px;font-weight:950;margin-top:1px;line-height:1.2;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ font-variant-numeric:tabular-nums}
+.kbCkTile .s{font-size:11px;color:var(--mut);font-weight:750;line-height:1.3;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.kbNavy .kbCkTile .s{color:#bae6fd}
+.kbCkWhy{display:flex;gap:6px;align-items:center;margin-top:8px;
+ overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.kbCkWhy::-webkit-scrollbar{display:none}
+.kbCkWhyLab{flex:0 0 auto;font-size:10.5px;letter-spacing:.12em;
+ text-transform:uppercase;color:var(--skydeep);font-weight:950}
+body.kbNavy .kbCkWhyLab{color:#7dd3fc}
+.kbCkChip{flex:0 0 auto;border:1.5px solid rgba(56,189,248,.7);
+ background:linear-gradient(90deg,rgba(135,206,235,.22),rgba(249,168,201,.22));
+ border-radius:999px;padding:5px 10px;font-size:12px;font-weight:900;
+ white-space:nowrap;font-variant-numeric:tabular-nums}
+.kbCkChip.against{border-color:rgba(255,138,122,.85)}
+#kbCkRecord{margin-top:8px;border-radius:999px;padding:7px 12px;
+ background:rgba(7,48,77,.94);color:#fff;font-size:12.5px;font-weight:900;
+ line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ font-variant-numeric:tabular-nums}
+body.kbLargeText #kbCkSide{font-size:clamp(26px,9.4vw,42px)}
+body.kbLargeText .kbCkTile .v{font-size:17px}
+body.kbLargeText #kbCkSub,body.kbLargeText .kbCkTile .s{font-size:13px}
+/* Zero-scroll phone chrome (condensed): shrink header/live/seg/sticky
+   bar/tape so the whole cockpit + bottom nav fit the first viewport.
+   Nothing is removed on normal-height phones; depth below is intact. */
+@media(max-width:600px){
+ body:not(.full) header{padding:10px 14px 30px}
+ body:not(.full) .brainwrap{width:54px;height:54px}
+ body:not(.full) .brainwrap img{width:46px;height:46px;left:4px;top:4px}
+ body:not(.full) h1{font-size:25px}
+ body:not(.full) .tag{font-size:11.5px}
+ body:not(.full) .livebar{margin:-22px 12px 0}
+ body:not(.full) .livebar .pill{padding:4px 9px;font-size:11.5px}
+ body:not(.full) .seg{margin:8px 12px 0}
+ body:not(.full) .seg button{padding:6px;min-height:36px;font-size:14px}
+ body:not(.full) #kb58Bar{margin:6px 12px 0;padding:6px 9px}
+ body:not(.full) #kb58Arrow{width:36px;height:36px;font-size:19px}
+ body:not(.full) #kb58BarSide{font-size:16px}
+ body:not(.full) #kb58BarMeta{font-size:11px}
+ body:not(.full) #kb58Tape{margin:6px 12px 0;font-size:12px}
+ body:not(.full) .kb58TapeSeg{padding:5px 12px}
+ body:not(.full) main{padding:6px 12px 12px}}
+/* Short phones: compress further; tape (duplicated in cockpit tiles)
+   yields so the decision itself never needs a scroll. */
+@media(max-width:600px) and (max-height:720px){
+ body:not(.full) header{padding:8px 14px 26px}
+ body:not(.full) .brainwrap{width:46px;height:46px}
+ body:not(.full) .brainwrap img{width:39px;height:39px;left:3.5px;top:3.5px}
+ body:not(.full) h1{font-size:22px}
+ body:not(.full) .tag{font-size:10.5px;margin-top:2px}
+ body:not(.full) #kb58Tape{display:none}
+ #kbCockpit{padding:8px 11px 9px}
+ #kbCkSide{font-size:clamp(22px,7.8vw,30px)}
+ #kbCkPct{font-size:clamp(24px,8.6vw,34px)}
+ .kbCkProb{height:18px;margin-top:5px}
+ #kbCkBanner{margin-top:6px;padding:6px 11px;font-size:15.5px}
+ .kbCkLock{margin-top:5px;font-size:12.5px}
+ .kbCkTiles{margin-top:6px}
+ .kbCkTile{padding:5px 8px}
+ .kbCkTile .v{font-size:14px}
+ .kbCkWhy{margin-top:6px}
+ .kbCkChip{padding:4px 9px;font-size:11.5px}
+ #kbCkRecord{margin-top:6px;padding:6px 11px;font-size:12px}}
+@media(orientation:landscape) and (min-width:700px){
+ .kbCkTiles{grid-template-columns:repeat(6,1fr)}}
+@media(forced-colors:active){
+ #kbCockpit,#kbCkBanner,.kbCkTile,.kbCkChip,#kbCkRecord{
+  border:2px solid ButtonText}}
+</style>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var txt=function(id){var e=$(id);return e?String(e.textContent||'').trim():'';};
+var esc=function(s){return String(s==null?'—':s).replace(/[&<>"]/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+var money=function(x){return x==null||!isFinite(x)?'—':
+ (x<0?'−$':'$')+Math.abs(x).toLocaleString('en-US',
+  {minimumFractionDigits:2,maximumFractionDigits:2});};
+var tab=$('tab-call');if(!tab||$('kbCockpit'))return;
+var ck=document.createElement('section');ck.id='kbCockpit';
+ck.setAttribute('aria-label','Decision cockpit: waiting for live feed');
+ck.innerHTML=
+ '<div class="kbCkTop"><span class="kbCkEye">🧠 Decision cockpit</span>'
+ +'<span id="kbCkLive">waiting for live feed</span></div>'
+ +'<div class="kbCkMain"><div class="kbCkSideWrap">'
+ +'<div id="kbCkSide">Signaled —.</div>'
+ +'<div id="kbCkSub">other side —% · ⏳ WAIT · grade —</div></div>'
+ +'<div id="kbCkPct">—</div></div>'
+ +'<div class="kbCkProb" id="kbCkProb" role="img" aria-label="Probability: waiting">'
+ +'<div class="u" id="kbCkBarU" style="width:50%"><span id="kbCkLabU">UP —%</span></div>'
+ +'<div class="d" id="kbCkBarD" style="width:50%"><span id="kbCkLabD">DOWN —%</span></div></div>'
+ +'<div id="kbCkBanner" class="wait" role="status">⏳ WAITING'
+ +' <small>paper only · no orders · nothing guessed</small></div>'
+ +'<div class="kbCkLock"><b id="kbCkLockV">🔐 Settlement lock collecting…</b>'
+ +'<span>shadow · weight 0</span></div>'
+ +'<div class="kbCkTiles">'
+ +'<div class="kbCkTile"><div class="k">Target</div>'
+ +'<div class="v" id="kbCkTarget">—</div><div class="s" id="kbCkTargetS">exact · loads live</div></div>'
+ +'<div class="kbCkTile"><div class="k">Spot</div>'
+ +'<div class="v" id="kbCkSpot">—</div><div class="s" id="kbCkSpotS">distance loads live</div></div>'
+ +'<div class="kbCkTile"><div class="k">Ask / Max</div>'
+ +'<div class="v" id="kbCkAskMax">—</div><div class="s" id="kbCkAskMaxS">ask vs max loads live</div></div>'
+ +'<div class="kbCkTile"><div class="k">Flip risk</div>'
+ +'<div class="v" id="kbCkFlip">—</div><div class="s" id="kbCkFlipS">grade —</div></div>'
+ +'<div class="kbCkTile"><div class="k">Flow</div>'
+ +'<div class="v" id="kbCkFlow">—</div><div class="s" id="kbCkFlowS">buyers vs sellers</div></div>'
+ +'<div class="kbCkTile"><div class="k">EV at ask</div>'
+ +'<div class="v" id="kbCkEv">—</div><div class="s" id="kbCkEvS">called side · paper</div></div>'
+ +'</div>'
+ +'<div class="kbCkWhy" id="kbCkWhy" aria-label="Top 3 reasons from the live chart read">'
+ +'<span class="kbCkWhyLab">Why</span>'
+ +'<span class="kbCkChip">top reasons load with the chart read</span></div>'
+ +'<div id="kbCkRecord">🌐 Server record · loading… · losses included</div>';
+tab.insertBefore(ck,tab.firstChild);
+function leftTxt(mins){if(mins==null)return '— left';
+ var s=Math.max(0,Math.round(mins*60));
+ return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' left';}
+var SHORT={'EMA 9/21/200 trend':'EMA trend',
+ 'Distance vs target (vol/time)':'Distance',
+ 'Flow imbalance':'Flow','Candle structure':'Candles'};
+var lastWhy='';
+function paintWhy(kb){
+ var host=$('kbCkWhy');if(!host)return;
+ var parts=kb?((kb.parts||[]).concat(kb.distPart?[kb.distPart]:[]))
+  .filter(function(x){return x&&isFinite(x.effPp);})
+  .sort(function(a,b){return Math.abs(b.effPp)-Math.abs(a.effPp);})
+  .slice(0,3):[];
+ var sig=parts.map(function(x){return x.name+':'+x.effPp;}).join('|')
+  +(kb?kb.side:'');
+ if(sig===lastWhy)return;lastWhy=sig;
+ if(!parts.length){host.innerHTML='<span class="kbCkWhyLab">Why</span>'
+  +'<span class="kbCkChip">top reasons load with the chart read — nothing invented</span>';
+  return;}
+ host.innerHTML='<span class="kbCkWhyLab">Why</span>'+parts.map(function(x){
+  var towardUp=x.effPp>=0;
+  var withSide=kb&&(kb.side==='UP')===towardUp;
+  return '<span class="kbCkChip'+(withSide?'':' against')+'" title="'
+   +esc(x.detail||x.name)+'">'
+   +esc(SHORT[x.name]||x.name)+' '+(towardUp?'▲ +':'▼ −')
+   +Math.abs(x.effPp).toFixed(1)+'pp</span>';}).join('');}
+function paint(){
+ if(document.hidden)return;
+ var lr=(typeof S!=='undefined')?S.lastResult:null;
+ var kb=lr&&lr.kb?lr.kb:null;
+ var observing=!!(lr&&lr.kbQz&&lr.kbQz.observing)
+  ||/OBSERVING/i.test(txt('kbCState'))||/Observing/.test(txt('kbCSide'));
+ var side=kb?kb.side:(/DOWN/.test(txt('kbCSide'))?'DOWN'
+  :/UP/.test(txt('kbCSide'))?'UP':null);
+ var conf=kb&&isFinite(kb.conf)?kb.conf:parseFloat(txt('kbCPct'));
+ if(!isFinite(conf))conf=null;
+ var otherSide=side==='UP'?'DOWN':side==='DOWN'?'UP':null;
+ var otherPct=conf==null?null:100-conf;
+ var state=txt('kbCState')||'⏳ WAIT';
+ var gradeM=(txt('tNowS')||'').match(/frozen grade\s+(\S+)/);
+ var grade=gradeM?gradeM[1]:((txt('kbUpdGrade')||'').replace(/^grade\s+/,'')||'—');
+ var mins=lr&&lr.market&&isFinite(lr.market.minutes_left)
+  ?lr.market.minutes_left:null;
+ var target=lr&&lr.market&&lr.market.target>0?lr.market.target:null;
+ var spot=(typeof S!=='undefined'&&S.spot>0)?S.spot:null;
+ /* side% + other% + state/grade (Observing word never breaks) */
+ var sideEl=$('kbCkSide');
+ sideEl.textContent=observing?'👀 Observing'
+  :side?(side==='UP'?'▲ UP':'▼ DOWN'):'Signaled —.';
+ sideEl.className=observing?'observing':side?side.toLowerCase():'';
+ $('kbCkPct').textContent=conf==null?'—':conf.toFixed(1)+'%';
+ $('kbCkSub').textContent=(observing&&side?'lean '+side+' · ':'')
+  +(otherSide?otherSide+' '+(otherPct==null?'—':otherPct.toFixed(1))+'% · ':'')
+  +state+' · grade '+grade;
+ $('kbCkLive').textContent=(txt('liveTxt')||'WAITING')
+  +(txt('winTxt')?' · '+txt('winTxt'):'')+' · '+leftTxt(mins);
+ var bu=$('kbCBarU'),bd=$('kbCBarD');
+ if(bu)$('kbCkBarU').style.width=bu.style.width||'50%';
+ if(bd)$('kbCkBarD').style.width=bd.style.width||'50%';
+ $('kbCkLabU').textContent=txt('kbCLabU')||'UP —%';
+ $('kbCkLabD').textContent=txt('kbCLabD')||'DOWN —%';
+ var cp=$('kbCProb');
+ if(cp)$('kbCkProb').setAttribute('aria-label',
+  cp.getAttribute('aria-label')||'Probability: waiting');
+ /* plain PAPER/NO banner — same gates the sticky badge already shows */
+ var updDec=txt('kbUpdDecision');
+ var banner=$('kbCkBanner'),bCls,bHtml;
+ if(!kb||!side){bCls='wait';
+  bHtml='⏳ WAITING <small>paper only · no orders · nothing guessed</small>';}
+ else if(observing){bCls='no';
+  bHtml='■ NO — sit out <small>Observing in the Quiet Zone · lean '
+   +side+' '+conf.toFixed(1)+'% stays visible</small>';}
+ else if(updDec&&/NO TRADE/i.test(updDec)){bCls='no';
+  bHtml='■ NO TRADE <small>Updated Call refused the price · lean '
+   +side+' '+conf.toFixed(1)+'%</small>';}
+ else{bCls='';
+  bHtml='● PAPER — '+side+' <small>paper only · no orders</small>';}
+ if(banner.className!==bCls)banner.className=bCls;
+ if(banner.innerHTML!==bHtml)banner.innerHTML=bHtml;
+ /* settlement lock% (shadow, weight 0) */
+ var lock=txt('kbLockRes');
+ $('kbCkLockV').textContent='🔐 Settlement lock · '
+  +(!lock||/Collecting/i.test(lock)?'collecting…':lock);
+ /* 6 tiles */
+ $('kbCkTarget').textContent=money(target);
+ $('kbCkTargetS').textContent='exact · '+leftTxt(mins);
+ $('kbCkSpot').textContent=money(spot);
+ $('kbCkSpotS').textContent=(spot!=null&&target!=null)
+  ?((spot-target>=0?'+':'−')+money(Math.abs(spot-target))
+    +(spot>=target?' above target':' below target'))
+  :'distance loads live';
+ var am=txt('kbCAskMax')||'—';
+ var amM=am.match(/ask\s+([\d.]+¢)\s+vs\s+max\s+([\d.]+¢|—)/i);
+ $('kbCkAskMax').textContent=amM?amM[1]+' / '+amM[2]:am;
+ $('kbCkAskMaxS').textContent='ask vs max'+(side?' · '+side:'');
+ $('kbCkFlip').textContent=txt('kbCFlip')||'—';
+ $('kbCkFlipS').textContent='grade '+grade;
+ var flow=txt('kbFlowV');
+ var flowM=flow.match(/(Buyers|Sellers|Balanced)[^·]*·\s*(\d+)%\s*\/\s*(\d+)%/i);
+ if(flowM){$('kbCkFlow').textContent=(/Buyers/i.test(flowM[1])?'▲ Buyers '
+   :/Sellers/i.test(flowM[1])?'▼ Sellers ':'◆ Balanced ')+flowM[2]+'%';
+  $('kbCkFlowS').textContent='sellers '+flowM[3]+'% · '
+   +(txt('kbFlowLab')||'buyers vs sellers');}
+ else{$('kbCkFlow').textContent=flow||'—';
+  $('kbCkFlowS').textContent='buyers vs sellers';}
+ var ev=side==='DOWN'?txt('kbDownEv'):txt('kbUpEv');
+ var evEl=$('kbCkEv');evEl.textContent=ev||'—';
+ evEl.className='v'+(/^\+/.test(ev||'')?' up':/^[-−]/.test(ev||'')?' down':'');
+ $('kbCkEvS').textContent='at ask'+(side?' · '+side:'')+' · paper';
+ paintWhy(kb);
+ /* record / $5 strip */
+ $('kbCkRecord').textContent=txt('recStripTxt')
+  ||'🌐 Server record · loading… · losses included';
+ ck.setAttribute('aria-label','Decision cockpit: '
+  +(observing?'Observing in the Quiet Zone, lean ':'')
+  +(side?side+' '+(conf==null?'—':conf.toFixed(1))+' percent, '
+    +otherSide+' '+(otherPct==null?'—':otherPct.toFixed(1))+' percent'
+    :'waiting for live feed')
+  +', '+state+', grade '+grade+', settlement lock '
+  +(lock||'collecting')+', ask versus max '+am+', flip risk '
+  +(txt('kbCFlip')||'—')+', exact target '+money(target)
+  +', spot '+money(spot)+', '+leftTxt(mins)
+  +', paper only, no orders. Full depth below.');}
+paint();
+setInterval(paint,500);
+document.addEventListener('visibilitychange',function(){
+ if(!document.hidden)paint();});
+})();
+</script>
 </body></html>
