@@ -1042,7 +1042,7 @@ body.kbNavy #kbTvChart{background:#06263f;border-color:rgba(125,211,252,.35)}
    <div class="kbLockRow"><span>Market implied</span><span id="kbLockMarket">—</span></div>
    <div class="kbLockRow"><span>Blended (shadow)</span><span id="kbLockBlend">—</span></div>
   </div>
-  <div class="kbLockLine">Blend formula disclosed: Blended UP = 60% Model UP + 40% Market-implied UP (simple average, capped 0.5–99.5%). No edge claim from the blend — the model already sees the market, so blending can double-count it. It never replaces the brain or Updated Call.</div>
+  <div class="kbLockLine">Blend formula disclosed: Blended UP = 60% Model UP + 40% Market-implied UP (simple average, capped 0.5–99.5%). The recorded brain is market-anchored (35% Kalshi mid), not price-blind — brain-vs-market comparisons are partly market vs itself. No edge claim from the blend — blending can double-count the market. It never replaces the brain or Updated Call.</div>
   <div class="kbLockRows" aria-label="Locked initial call versus live">
    <div class="kbLockRow"><span>Locked initial (device-local)</span><span id="kbLockInit">—</span></div>
    <div class="kbLockRow"><span>Live now</span><span id="kbLockLive">—</span></div>
@@ -2012,15 +2012,61 @@ const localTz=()=>{try{const p=new Intl.DateTimeFormat([],{timeZoneName:'short'}
 const localWindowRange=openAt=>{const o=new Date(openAt);if(isNaN(o))return '—';return o.toLocaleDateString([],{month:'numeric',day:'numeric'})+' '+localTime(o)+' – '+localTime(new Date(o.getTime()+900000))+' '+localTz();};
 const dispName=n=>({'Kalshi book':'Market book','Kalshi taker flow':'Market taker flow'}[n]||n); // display rename only; frozen model labels unchanged
 /* KnxwledgeBot decision layer (outside the frozen PIN->PROXY parity
-   region): always PAPER TRADE the signaled direction. Prophet untouched. */
+   region). Audit v59 H1: the hero decision is GATED like the Updated
+   Call — stale / WAIT / Patient sit-out / Observing / coin-flip /
+   missing-or-crossed ask / ask above max / under 30s left all read
+   NO TRADE or SIT OUT with the lean shown, never unconditional PAPER.
+   Direction, price and data quality are separate jobs. The recorded
+   brain %, state and canonical server record are unchanged; only the
+   headline decision label is honest now. Prophet untouched. */
 const kbDecision=side=>'PAPER TRADE '+side+' (hypothetical only)';
+const kbValidAskC=a=>{const v=Number(a);return isFinite(v)&&v>0&&v<100?v:null;};
+function kbHeroGate(o){
+ const side=o.side,askC=kbValidAskC(o.askC);
+ const no=(label,why)=>({action:'NO TRADE',label,why,side,askC});
+ if(o.observing)return{action:'OBSERVING',label:'👀 OBSERVING — WAIT (paper sit-out)',
+  why:'quiet zone — lean '+side+' held, not called',side,askC};
+ if(o.stale)return no('WAIT — STALE · NO TRADE (lean '+side+')',
+  'WAIT — STALE: never paper-trade old data; lean shown only, nothing logged on stale inputs');
+ if(o.patientSit)return{action:'SIT OUT',label:'SIT OUT — Patient (lean '+side+')',
+  why:'Patient mode — only LOCKED counts',side,askC};
+ if(o.stateKey==='wait')return no('NO TRADE — WAIT (lean '+side+')',
+  'early and weak — WAIT state, lean only');
+ if(!(o.conf>=55))return no('NO TRADE — coin flip (lean '+side+')',
+  side+' '+Number(o.conf).toFixed(1)+'% is too close to a coin flip to pay for');
+ if(o.mins!=null&&o.mins<0.5)return no('NO TRADE — too late (lean '+side+')',
+  'under 30s left — too late to enter honestly');
+ if(askC==null)return no('NO TRADE — no usable ask (lean '+side+')',
+  'no usable '+side+' ask right now');
+ if(o.bidC!=null&&isFinite(o.bidC)&&o.bidC>askC)
+  return no('NO TRADE — crossed book (lean '+side+')',
+   'bid '+Number(o.bidC).toFixed(1)+'¢ above ask '+askC.toFixed(1)+'¢ — book not trustworthy');
+ if(o.maxC!=null&&isFinite(o.maxC)&&askC>o.maxC)
+  return no('NO TRADE — ask above max (lean '+side+')',
+   'direction '+side+', price wrong: ask '+askC.toFixed(1)+'¢ over max '
+   +Number(o.maxC).toFixed(1)+'¢');
+ return{action:'PAPER',label:kbDecision(side),
+  why:side+' ask '+askC.toFixed(1)+'¢ inside max '
+   +(o.maxC==null?'—':Number(o.maxC).toFixed(1)+'¢')+' (fees in, paper only)',
+  side,askC};}
+/* Audit v59 H7: ONE $5-book convention everywhere (archive, modes/
+   backtest, equity sparkline). $5 stake at the recorded ask, taker
+   fee 0.07*p*(1-p)*contracts rounded UP to the cent, charged on win
+   AND loss: win = contracts-5-fee, loss = -5-fee. Sat-out and
+   no-valid-ask windows never enter the book. Returns null when the
+   ask is unusable — never guessed. */
+function kbBook5Pnl(askC,right){
+ const a=kbValidAskC(askC);if(a==null)return null;
+ const pr=a/100,contracts=5/pr;
+ const fee=Math.ceil(0.07*pr*(1-pr)*contracts*100)/100;
+ return right?(contracts-5-fee):(-5-fee);}
 /* Video gauges + missing client/UI (KnxwledgeBot only, display/client):
    confidence gauge, flip index, target-touch estimate, indicator
    agreement, buyers-vs-sellers split; offline action queue, local
    error log, accessibility toggles/announcer, richer brain moods,
    slim rug pill (CSS), share text/card. No server ledger,
    sign-in, or push is claimed or faked. Frozen base untouched. */
-const kbEsc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const kbEsc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kbStore={
  get(k,d){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}},
  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}};
@@ -2200,7 +2246,7 @@ function kbShareSummary(){const o=kbOwnRecord(),lr=S.lastResult,g=S.lastGauges;
   ?'👀 OBSERVING · quiet zone sit-out (paper only) · lean '+lr.kb.side+' '
    +lr.kb.conf.toFixed(1)+'% · flip '+lr.kb.flip.toFixed(1)+'%'
   :(lr.kbState?lr.kbState.label+' · ':'')+'Signaled '+lr.kb.side+' '
-   +lr.kb.conf.toFixed(1)+'% · flip '+lr.kb.flip.toFixed(1)+'% · PAPER TRADE '+lr.kb.side);
+   +lr.kb.conf.toFixed(1)+'% · flip '+lr.kb.flip.toFixed(1)+'% · '+(lr.hero?lr.hero.label:'NO TRADE — lean only'));
  if(g)lines.push('Gauges: confidence '+g.conf.toFixed(1)+'% · flip index '+g.flipIndex.toFixed(0)
   +'/100 · target-touch '+g.touch.toFixed(1)+'% · agreement '+g.agree.toFixed(0)
   +'% · buyers '+g.buyPct.toFixed(0)+'% / sellers '+(100-g.buyPct).toFixed(0)+'%');
@@ -2614,7 +2660,7 @@ function kbAlert(key,title,body){
   new Notification(title,{body,icon:'brain.png'});}catch(e){}
  try{navigator.vibrate&&navigator.vibrate([60,40,60]);}catch(e){}}
 function kbProphetInfo(o){
- const{r,kb,kbState,market,mins,askC,maxC,kbGuide,stale,rug,zero}=o,jobs=r.three_jobs;
+ const{r,kb,kbState,market,mins,askC,maxC,kbGuide,stale,rug,zero,hero}=o,jobs=r.three_jobs;
  const fSide=r.prediction.direction,fConf=r.prediction.confidence_pct;
  const fAsk=(fSide==='UP'?market.yes_ask:market.no_ask)*100;
  const verdict=jobs.final_recommendation;
@@ -2622,7 +2668,7 @@ function kbProphetInfo(o){
   (r.data_quality&&r.data_quality.issues)||[]);
  $('prophetVerdict').textContent='Prophet (frozen '+fSide+' '+fConf.toFixed(1)+'%) would say: '
   +verdict+(verdict==='NO TRADE'&&failed.length?' — failed: '+failed.join('; '):'')
-  +'. KnxwledgeBot still PAPER TRADEs '+kb.side+'.';
+  +'. KnxwledgeBot hero decision: '+(hero?hero.label+' ('+hero.why+')':'NO TRADE — lean only')+'.';
  const feeC=askC?0.07*(askC/100)*(1-askC/100)*100:null;
  const contracts=askC>0?5/(askC/100):null;
  rows($('prophetInfoRows'),[
@@ -2633,13 +2679,13 @@ function kbProphetInfo(o){
   ['Prophet EV at ask',jobs.ev_at_ask_cents==null?'—':(jobs.ev_at_ask_cents>=0?'+':'')+jobs.ev_at_ask_cents.toFixed(1)
    +'¢/contract · safety margin '+jobs.safety_margin_cents.toFixed(1)+'¢'],
   ['Maker limit (Prophet)',jobs.maker_limit_cents==null?'—':jobs.maker_limit_cents.toFixed(1)+'¢ resting, info only'],
-  ['KnxwledgeBot ask vs max',askC.toFixed(1)+'¢ vs '+(maxC==null?'—':maxC.toFixed(1)+'¢')
+  ['KnxwledgeBot ask vs max',(kbValidAskC(askC)!=null?askC.toFixed(1)+'¢':'— (no usable ask)')+' vs '+(maxC==null?'—':maxC.toFixed(1)+'¢')
    ],
   ['Break-even (confidence)',(breakEvenPrice(kb.conf/100)*100).toFixed(1)+'¢ after fees'],
   ['Fee at ask',feeC==null?'—':feeC.toFixed(2)+'¢/contract (taker, quadratic)'],
   ['$5 hypothetical at ask',contracts==null?'—':'≈'+contracts.toFixed(1)+' contracts · pays $'
    +contracts.toFixed(2)+' if '+kb.side+' wins, loses $5.00 if wrong · paper only'],
-  ['Grade / flip (frozen)',r.signal_strength.grade+' · flip '+r.flip.flip_risk_pct.toFixed(1)+'%']]);
+  ['Grade / flip (own evidence)',r.signal_strength.grade+' · flip '+r.flip.flip_risk_pct.toFixed(1)+'%']]);
  /* local alerts: once per window/event, app-open only */
  const tk=o.m.ticker;
  if(kbState.key.startsWith('locked'))kbAlert(tk+':locked','🔒 LOCKED '+kb.side,
@@ -2679,7 +2725,7 @@ function kbChartRead(r,ctx,flow,effSpot,market,mins){
  const add=(name,score,weight,detail)=>{if(score!=null&&isFinite(score))
   parts.push({name,score:clamp1(score),weight,pp:clamp1(score)*weight,detail});};
  // EMA 9/21/200 trend (EMA200 from 1m closes, scaled to effective spot)
- let ema200=null;const c1=S.candles1m||[];
+ let ema200=null;const c1=(S.candlesT&&Date.now()-S.candlesT<=180000)?(S.candles1m||[]):[]; /* H8: expired candles score 0 */
  if(c1.length>=30){const last=c1[c1.length-1].close;
   const scale=last?effSpot/last:1;
   ema200=emaSeries(c1.map(c=>c.close*scale),200).pop();}
@@ -3265,7 +3311,7 @@ function kbRenderGlow(kb,kbState,rug,stale,observing){
       counted) + KnxwledgeBot own record in this session, collecting.
    5) Ranked no-trade reasons: every reason Patient/Prophet would refuse
       or the lock is not earned, ranked by severity. KnxwledgeBot still
-      PAPER TRADEs the lean; reasons are shown, never hidden.
+      hero decision is gated separately (H1); reasons shown, never hidden.
    Combined ZERO penalty capped -6pp (on top of rug), floor 50.5% so this
    layer alone never flips the side. Frozen base + Prophet untouched. */
 function kbRegimeFilter(ctx,side){
@@ -3436,7 +3482,14 @@ function kbRenderZero(zero,kb,ranked){
   :[['No refusal reasons','every gate passes right now — still paper only, never guaranteed']]);}
 
 const kbNum=(v,d)=>v==null||isNaN(v)?'—':Number(v).toFixed(d==null?1:d);
+const kbJgetInFlight=new Map();
 async function jget(url,opts){
+ // v60 candidate (Batch 3 port): single-flight identical plain GETs.
+ // Concurrent callers share one request; the entry is removed on settle,
+ // so sequential polls always fetch fresh and ages are never refreshed
+ // by the dedupe itself. Requests with options are never deduped.
+ if(!opts&&kbJgetInFlight.has(url))return kbJgetInFlight.get(url);
+ const run=(async()=>{
  // Native shell only: WebView origin differs from Pages origin; native HTTP
  // has no CORS check. Web path unchanged (isNative false -> fetch).
  const N=window.ProphetNative;
@@ -3448,7 +3501,11 @@ async function jget(url,opts){
  const timer=ctrl?setTimeout(()=>ctrl.abort(),8000):null;
  try{const r=await fetch(url,{cache:'no-store',...(opts||{}),...(ctrl?{signal:ctrl.signal}:{})});
   if(!r.ok)throw new Error(r.status);return await r.json();}
- finally{if(timer)clearTimeout(timer);}}
+ finally{if(timer)clearTimeout(timer);}})();
+ if(!opts){kbJgetInFlight.set(url,run);
+  const clear=()=>{if(kbJgetInFlight.get(url)===run)kbJgetInFlight.delete(url);};
+  run.then(clear,clear);}
+ return run;}
 const S={mkt:null,mktT:0,spot:null,spotT:0,candles15:[],candles1m:[],flow:null,flowT:0,
  extras:null,extrasT:0,snapshot:null,readings:{},checkpoints:{},session:[],
  settleSamples:[],lastResult:null,feedErr:{},mktStale:false};
@@ -3485,6 +3542,7 @@ async function pollMarket(force){if(mktInFlight&&!force)return;mktInFlight=true;
    if(t.taker_side==='yes')yv+=c;else if(t.taker_side==='no')nv+=c;});
   S.kalshiFlow={book_imbalance:round(imbalance(yd,nd),3),yes_bid_depth:Math.round(yd),no_bid_depth:Math.round(nd),
    trade_imbalance:round(imbalance(yv,nv),3),yes_taker_volume:Math.round(yv),no_taker_volume:Math.round(nv),yes_depth_1c:y1c,no_depth_1c:n1c};
+  S.kalshiFlowT=Date.now();
  }catch(e){S.kalshiFlow=S.kalshiFlow||{};}
  scheduleMarket(2500);
 }catch(e){mktFails++;const wait=Math.min(15000,2500*2**Math.min(mktFails-1,3));
@@ -3492,11 +3550,20 @@ async function pollMarket(force){if(mktInFlight&&!force)return;mktInFlight=true;
  S.feedErr.kalshi='Market feed unavailable (proxy/CORS/rate limit) — retrying automatically in '+Math.round(wait/1000)+'s'+(S.mkt?'; showing last good window, stale-labeled':'');
  scheduleMarket(wait);}
  mktInFlight=false;render();}
-async function pollSpot(){try{const t=await jget('https://api.exchange.coinbase.com/products/BTC-USD/ticker');
+let kbSpotInFlight=false;
+async function pollSpot(force){if(kbSpotInFlight)return;
+ /* P-1: while a spot WebSocket ticked in the last 5s, REST spot is a
+    duplicate request — skip it (watchdog/refresh pass force). */
+ const fh=window.__feedHealth;
+ const wsT=fh?Math.max((fh.src.coinbase||{}).t||0,(fh.src.kraken||{}).t||0):0;
+ if(!force&&wsT&&Date.now()-wsT<5000)return;
+ kbSpotInFlight=true;
+ try{const t=await jget('https://api.exchange.coinbase.com/products/BTC-USD/ticker');
  S.spot=parseFloat(t.price);S.spotT=Date.now();delete S.feedErr.spot;try{localStorage.setItem('prophet.lastSpot',JSON.stringify({spot:S.spot,t:S.spotT}));}catch(e){}
  if(S.mkt){const mins=(new Date(S.mkt.close_time)-Date.now())/60000;
   if(mins<=1&&mins>0)S.settleSamples.push({t:Date.now(),p:S.spot});}
-}catch(e){S.feedErr.spot='Coinbase spot unavailable';}render();}
+}catch(e){S.feedErr.spot='Coinbase spot unavailable';}
+ kbSpotInFlight=false;render();}
 let kbCandlesInFlight=false,kbTapeInFlight=false,kbExtrasInFlight=false;
 async function pollCandles(){if(kbCandlesInFlight)return;kbCandlesInFlight=true;try{
  const end=new Date(),start=new Date(Date.now()-26*3600e3);
@@ -3505,6 +3572,7 @@ async function pollCandles(){if(kbCandlesInFlight)return;kbCandlesInFlight=true;
  S.candles15=map(await jget(q(900)));
  const s1=new Date(Date.now()-5*3600e3);
  S.candles1m=map(await jget(`https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=60&start=${s1.toISOString()}&end=${end.toISOString()}`));
+ S.candlesT=Date.now();
 }catch(e){S.feedErr.candles='Coinbase candles unavailable';}kbCandlesInFlight=false;render();}
 async function pollTape(){if(kbTapeInFlight)return;kbTapeInFlight=true;const now=Date.now()/1000;const venues={};
  const jobs={
@@ -3520,7 +3588,11 @@ async function pollTape(){if(kbTapeInFlight)return;kbTapeInFlight=true;const now
    return d.map(t=>[t.T/1000,parseFloat(t.q),!t.m]);}};
  await Promise.all(Object.entries(jobs).map(async([k,f])=>{try{venues[k]=await f();}catch(e){}}));
  const agg=aggregatedFlow(venues,now);
- S.flow=combineFlow(agg,S.kalshiFlow||{});S.flowT=Date.now();kbTapeInFlight=false;render();}
+ /* H8: an all-venues-failed tape poll must not refresh flowT — the
+    old flow ages out and expires in render instead of looking fresh. */
+ if(Object.keys(venues).length){
+  S.flow=combineFlow(agg,S.kalshiFlow||{});S.flowT=Date.now();}
+ kbTapeInFlight=false;render();}
 // --- v1.4.1 input parity: multi-exchange BRTI-approx blend, 3-venue
 // funding blend, OKX liquidations, Robinhood divergence (ports of
 // market_data_extras.py + robinhood_feed.py + main() effective-spot rule).
@@ -3555,6 +3627,7 @@ async function spotBlend(){
  return{blend_price:round(blend,2),median_price:round(median,2),
   coinbase_only_price:cb?cb.price:null,n_venues:venues.length,n_inliers:inliers.length,
   venues:venues.map(v=>v.exchange),
+  quotes:venues.map(v=>({exchange:v.exchange,bid:v.bid,ask:v.ask})),
   venue_spread_bps:prices.length>1?round((prices[prices.length-1]-prices[0])/median*10000,2):0,
   is_brti_approx:true};
 }
@@ -3633,27 +3706,61 @@ async function pollExtras(){if(kbExtrasInFlight)return;kbExtrasInFlight=true;
   spotBlend().catch(()=>null),fundingOi().catch(()=>null),
   liquidationsOkx().catch(()=>null),robinhoodQuote().catch(()=>null)]);
  S.blend=blend;S.blendSpot=S.spot;S.robinhood=rh;
+ if(blend){S.blendT=Date.now();S.blendQuotes=blend.quotes||null;}
  if(funding||liq){const score=extrasScore(funding,liq,null);
   S.extras={...score,funding_oi:funding||{},liquidations:liq||{},spot_blend:blend};}
  else S.extras=null;
  S.extrasT=Date.now();kbExtrasInFlight=false;render();}
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const RECORD_URL='https://prophet-record.marquezmcd1.workers.dev/record';
-function calibration(){const r=(S.liveRecord||{}).record||{};
- return{shrink:PIN.pinned_effective_s,n_distinct_windows:r.evidence_windows||0,
-  brier:r.brier!=null?r.brier:null,ece:r.ece!=null?r.ece:null};}
-async function pollRecord(){try{
- const r=await fetch(RECORD_URL+'?t='+Date.now(),{cache:'no-store'});
- if(!r.ok)throw new Error(r.status);const d=await r.json();
- if(!d||!d.record||d.record.right==null)throw new Error('bad record');
- S.liveRecord=d;S.liveRecordT=Date.now();
-}catch(e){/* keep last good; label stays honest in renderRecord */}
- renderRecord();}
+/* Audit v59 H2: grade + safety margin use KnxwledgeBot's OWN evidence
+   only — its server-bot graded count and Brier from its own recent
+   graded calls (archive Brier as fallback) — never Prophet's record.
+   Until its own n is sufficient the grade stays D/collecting and the
+   weak-evidence margin applies. Shrink stays the frozen PIN value
+   (probability methodology unchanged). Cached 5s; render is 250ms. */
+let kbCalCache={at:0,val:null};
+function calibration(){
+ const now=Date.now();
+ if(kbCalCache.val&&now-kbCalCache.at<5000)return kbCalCache.val;
+ let val;
+ try{
+  const sb=(typeof kbServerBot==='function')?kbServerBot():null;
+  const recent=(sb&&Array.isArray(sb.recent_calls))?sb.recent_calls.filter(c=>c
+   &&(c.result==='WIN'||c.result==='LOSS')&&isFinite(+c.confidence_pct)):[];
+  const arch=(typeof kbOwnRecord==='function')?kbOwnRecord():null;
+  const n=sb&&isFinite(+sb.graded)?Math.max(0,parseInt(sb.graded))
+   :(arch?arch.n:0);
+  let brier=null;
+  if(recent.length>=10)brier=recent.reduce((a,c)=>a
+   +Math.pow(+c.confidence_pct/100-(c.result==='WIN'?1:0),2),0)/recent.length;
+  else if(arch&&arch.n>=10&&arch.brier!=null)brier=arch.brier;
+  val={shrink:PIN.pinned_effective_s,n_distinct_windows:n,brier,ece:null,
+   source:sb?'own server record':'own archive (collecting)'};}
+ catch(e){val={shrink:PIN.pinned_effective_s,n_distinct_windows:0,
+  brier:null,ece:null,source:'own record unavailable — collecting'};}
+ kbCalCache={at:now,val};return val;}
+let kbRecordInFlight=false;
+async function pollRecord(){if(kbRecordInFlight)return;kbRecordInFlight=true;
+ try{
+  const ctrl=('AbortController' in window)?new AbortController():null;
+  const timer=ctrl?setTimeout(()=>ctrl.abort(),8000):null;
+  try{
+   const r=await fetch(RECORD_URL+'?t='+Date.now(),
+    {cache:'no-store',...(ctrl?{signal:ctrl.signal}:{})});
+   if(!r.ok)throw new Error(r.status);const d=await r.json();
+   if(!d||!d.record||d.record.right==null)throw new Error('bad record');
+   S.liveRecord=d;S.liveRecordT=Date.now();
+  }finally{if(timer)clearTimeout(timer);}
+ }catch(e){/* keep last good; label stays honest in renderRecord */}
+ kbRecordInFlight=false;renderRecord();}
 function rows(el,pairs){el.innerHTML=pairs.map(p=>'<div class="row"><span>'+esc(p[0])+'</span><b>'+esc(p[1]==null||p[1]===''?'—':p[1])+'</b></div>').join('');}
 const KB_RECORD_START=Date.UTC(2026,11,25,19,58,0); // Dec 25, 2026 ~2:58 PM ET, creation build
 function kbOwnRecord(){
  const graded=(typeof kbKdLocal!=='undefined'&&kbKdLocal.graded)?kbKdLocal.graded:{};
- const entries=Object.entries(graded).map(([ticker,g])=>({ticker,...g}))
+ const satMap=(typeof kbKdLocal!=='undefined'&&kbKdLocal.satOut)||{};
+ const entries=Object.entries(graded).map(([ticker,g])=>({ticker,...g,
+  satOut:!!(g.satOut||satMap[ticker])}))
   .filter(g=>g&&typeof g.right==='boolean'&&(g.t==null||g.t>=KB_RECORD_START))
   .sort((a,b)=>((a.closeMs||a.t||0)-(b.closeMs||b.t||0)));
  const right=entries.filter(g=>g.right).length,wrong=entries.length-right;
@@ -3662,12 +3769,11 @@ function kbOwnRecord(){
  for(let i=entries.length-1;i>=0&&entries[i].right;i--)cur++;
  // $5 book = paper trades only: a sat-out window is graded for accuracy
  // but was never traded, so it never enters the book (Space book parity).
- const withAsk=entries.filter(g=>!g.satOut&&g.askC>0&&g.askC<100);
+ const withAsk=entries.filter(g=>!g.satOut&&kbValidAskC(g.askC)!=null);
  const importedN=entries.filter(g=>g.source==='space-import').length;
  const satOutN=entries.filter(g=>g.satOut).length;
- const noAskN=entries.filter(g=>!g.satOut&&!(g.askC>0&&g.askC<100)).length;
- let pnl=0;for(const g of withAsk){const pr=g.askC/100,contracts=5/pr,fee=0.07*pr*(1-pr)*contracts;
-  pnl+=g.right?(contracts-5-fee):-5;}
+ const noAskN=entries.filter(g=>!g.satOut&&kbValidAskC(g.askC)==null).length;
+ let pnl=0;for(const g of withAsk)pnl+=kbBook5Pnl(g.askC,g.right);
  const confs=entries.filter(g=>g.conf!=null);
  const brier=confs.length?confs.reduce((a,g)=>a+Math.pow(g.conf/100-(g.right?1:0),2),0)/confs.length:null;
  const meanConf=confs.length?confs.reduce((a,g)=>a+g.conf,0)/confs.length:null;
@@ -3735,7 +3841,8 @@ function kbUpdateSticky(o){
   +(observing?'observing ':'')+(stale?'stale':'');
  $('kbStickySide').textContent=observing?'👀 OBSERVING · KnxwledgeBot'
   :upd?'🧠 Updated '+upd.side+' · grade '+upd.grade+' · '+upd.action
-  :kbState.label+' · '+kb.side;
+  :(S.lastResult&&S.lastResult.hero?S.lastResult.hero.label
+   :kbState.label+' · '+kb.side);
  $('kbStickyMeta').textContent=observing
   ?'hovering '+kbQzMoney(qz.dist)+' from target · $'+qz.amt+' zone · '
    +leftTxt+' left'+fcTxt+(stale?' · DELAYED':' · LIVE')
@@ -3778,7 +3885,7 @@ function kbUpdateWidget(){
    +' · flip '+updW.flipPct.toFixed(1)+'% · '+updW.action
    +(mins!=null?' · '+mins.toFixed(1)+'m left':'')
   :'Flip '+kb.flip.toFixed(1)+'%'
-   +(mins!=null?' · '+mins.toFixed(1)+'m left':'')+' · PAPER TRADE '+kb.side;
+   +(mins!=null?' · '+mins.toFixed(1)+'m left':'')+' · '+(lr.hero?lr.hero.label:'NO TRADE — lean only');
  $('kbWidgetForecast').textContent=fc?'Forecast end '+fmt$(fc.median)
   +' · 50% cone '+fmt$(fc.lo50)+'–'+fmt$(fc.hi50):'Forecast end — · paper only';
  $('kbWidgetFlipFill').style.width=clamp(kb.flip,0,100)+'%';
@@ -3916,7 +4023,7 @@ function oneThing(r,market,mins,stale,ctx){
  if(r.flip.flip_risk_pct>=45)return 'Flip risk '+r.flip.flip_risk_pct.toFixed(1)+'% — this is close to a coin flip; distance can vanish in one candle.';
  if(ctx.live&&ctx.live.regime&&ctx.live.regime.label==='spike')return 'Volatility spike regime — distance from target means less and late flips are likelier.';
  if(mins<=1)return 'Final minute: settlement is the average of this minute, not the last traded price.';
- if(r.prediction.confidence_pct<55)return 'Chop / coin-flip window — flat signals. KnxwledgeBot still paper-trades the signaled direction; treat the lean as weak.';
+ if(r.prediction.confidence_pct<55)return 'Chop / coin-flip window — flat signals. Hero gate says NO TRADE under 55%; treat the lean as weak.';
  const ask=r.prediction.direction==='UP'?market.yes_ask:market.no_ask;
  return 'Watch flip risk ('+r.flip.flip_risk_pct.toFixed(1)+'%). Ask '+(ask*100).toFixed(1)+'¢ vs max '
   +(r.three_jobs.max_entry_cents==null?'—':r.three_jobs.max_entry_cents.toFixed(1)+'¢')
@@ -4097,7 +4204,7 @@ async function shareCard(fromQueue){
  c.fillText(side?side+' '+conf.toFixed(1)+'%':'Paper only',540,716);
  if(lr&&lr.kb){const upd=S.lastUpdated;c.font='700 '+(upd?34:40)+'px sans-serif';c.fillStyle='#17324a';
   c.fillText(upd?'Flip '+lr.kb.flip.toFixed(1)+'% · Updated '+upd.side+' '+upd.confPct.toFixed(1)+'% grade '+upd.grade+' · '+upd.action
-   :'Flip '+lr.kb.flip.toFixed(1)+'% · PAPER TRADE '+side,540,772);}
+   :'Flip '+lr.kb.flip.toFixed(1)+'% · '+(lr.hero?lr.hero.label:'NO TRADE — lean only'),540,772);}
  /* Confidence arc v2 */
  if(conf!=null){const cx=540,cy=920,R=118;
   c.lineWidth=26;c.lineCap='round';
@@ -4315,13 +4422,13 @@ function kbKdGradePrev(prev){
  else{const outcome=prev.lastSpot>=prev.target?'UP':'DOWN';
   const callSide=prev.firstSide||prev.side;
   const right=outcome===callSide;
-  const b=kbKdStateBucket(prev.stateKey);
+  const b=kbKdStateBucket(prev.firstStateKey||prev.stateKey);
   kbKdLocal.byState[b]=kbKdLocal.byState[b]||{r:0,w:0};
   if(right)kbKdLocal.byState[b].r++;else kbKdLocal.byState[b].w++;
-  kbKdLocal.graded[prev.ticker]={side:callSide,state:b,outcome,right,conf:prev.firstConf!=null?prev.firstConf:(prev.conf!=null?prev.conf:null),askC:prev.firstAskC!=null?prev.firstAskC:null,shadowConf:prev.firstShadowConf!=null?prev.firstShadowConf:null,shadowScore:prev.firstShadowScore!=null?prev.firstShadowScore:null,shadowLevel:prev.firstShadowLevel||null,shadowDowngrade:prev.firstShadowDowngrade!=null?prev.firstShadowDowngrade:null,shadowAvail:prev.firstShadowAvail!=null?prev.firstShadowAvail:null,closeMs:prev.closeMs||null,t:Date.now()};renderRecord();}
+  kbKdLocal.graded[prev.ticker]={side:callSide,state:b,outcome,right,conf:prev.firstConf!=null?prev.firstConf:(prev.conf!=null?prev.conf:null),askC:prev.firstAskC!=null?prev.firstAskC:null,shadowConf:prev.firstShadowConf!=null?prev.firstShadowConf:null,shadowScore:prev.firstShadowScore!=null?prev.firstShadowScore:null,shadowLevel:prev.firstShadowLevel||null,shadowDowngrade:prev.firstShadowDowngrade!=null?prev.firstShadowDowngrade:null,shadowAvail:prev.firstShadowAvail!=null?prev.firstShadowAvail:null,satOut:prev.satOutFinal!=null?!!prev.satOutFinal:!!(kbKdLocal.satOut&&kbKdLocal.satOut[prev.ticker]),entryMinute:prev.firstEntryMin!=null?prev.firstEntryMin:null,closeMs:prev.closeMs||null,t:Date.now()};renderRecord();}
  kbKdSave(kbKdLocal);}
 function kbDesk(o){
- const{m,kb,kbState,market,mins,effSpot,dist,stale,ctx,flow,r,askC,rug,zero,ranked}=o;
+ const{m,kb,kbState,market,mins,effSpot,dist,stale,ctx,flow,r,askC,rug,zero,ranked,hero}=o;
  const side=kb.side,now=Date.now(),ticker=m.ticker;
  const ind=(ctx&&ctx.live&&ctx.live.indicators)||{};
  const sigma=(ctx&&ctx.sigma)||0.002;
@@ -4388,7 +4495,7 @@ function kbDesk(o){
   :qzObs?'⚡ Early: 👀 Observing inside your $'+o.kbQz.amt+' quiet zone — paper sit-out until BTC breaks away or LOCKs. Lean stays '+side+' '+kb.conf.toFixed(1)+'%.'
   :'⚡ Early: act on the chart lean ('+side+' '+kb.conf.toFixed(1)+'%). Patient would wait for LOCKED.';
  // 14) sat-out disclosure: WAIT state, or Patient sit-out, once per window
- if((kbState.key==='wait'||patientSit||qzObs)&&!kbKdLocal.satOut[ticker]){
+ if((kbState.key==='wait'||patientSit||qzObs||(hero&&hero.action!=='PAPER'))&&!kbKdLocal.satOut[ticker]){
   kbKdLocal.satOut[ticker]={state:qzObs?'👀 OBSERVING':kbState.label,mode:kbKdMode,t:now};kbKdSave(kbKdLocal);}
  // 4) typical move
  rows($('kdTypical'),[
@@ -4558,7 +4665,10 @@ function kbDesk(o){
   side,stateKey:kbState.key,conf:kb.conf,lastSpot:effSpot,lastAt:now,
   firstSide:keepFirst?(keepFirst.firstSide||keepFirst.side):side,
   firstConf:keepFirst?(keepFirst.firstConf!=null?keepFirst.firstConf:keepFirst.conf):kb.conf,
-  firstAskC:keepFirst?(keepFirst.firstAskC!=null?keepFirst.firstAskC:null):askC,
+  firstAskC:keepFirst&&kbValidAskC(keepFirst.firstAskC)!=null?keepFirst.firstAskC:(kbValidAskC(askC)!=null?askC:null),
+  firstStateKey:keepFirst?(keepFirst.firstStateKey||keepFirst.stateKey):kbState.key,
+  firstEntryMin:keepFirst&&keepFirst.firstEntryMin!=null?keepFirst.firstEntryMin:Math.round((15-mins)*10)/10,
+  satOutFinal:hero?hero.action!=='PAPER':(kbState.key==='wait'||patientSit||qzObs),
   firstShadowConf:keepFirst?(keepFirst.firstShadowConf!=null?keepFirst.firstShadowConf:null)
    :(S.lastNewsShadow?+S.lastNewsShadow.shadowConf.toFixed(1):null),
   firstShadowScore:keepFirst?(keepFirst.firstShadowScore!=null?keepFirst.firstShadowScore:null)
@@ -5358,8 +5468,8 @@ async function kbDfPollOnchain(){
   pool:blk&&blk.extras&&blk.extras.pool?String(blk.extras.pool.name||''):null,
   hashrateEh:hr?hr/1e18:null,t:Date.now()}}
 const KB_FEED_POLL=[
- ['books',20000,kbDfPollBooks],['tape',15000,kbDfPollTape],
- ['kalshi',10000,kbDfPollKalshi],['perps',60000,kbDfPollPerps],
+ ['books',30000,kbDfPollBooks],['tape',30000,kbDfPollTape],
+ ['kalshi',30000,kbDfPollKalshi],['perps',60000,kbDfPollPerps],
  ['options',180000,kbDfPollOptions],['macro',300000,kbDfPollMacro],
  ['flows',1800000,kbDfPollFlows],['onchain',120000,kbDfPollOnchain]];
 function kbPollDataFeeds(force){
@@ -5828,7 +5938,7 @@ const KB_DATA_LOADERS={
   return{n:rows.length,ups,upvoteRatio:ratio,
    top:String((rows[0]||{}).title||'').slice(0,80)}}
 };
-const KB_DATA_TTL={poly:30,bybit:30,okxDeriv:30,cbTrades:45,deribitOpt:120,cross:60,
+const KB_DATA_TTL={poly:60,bybit:60,okxDeriv:60,cbTrades:90,deribitOpt:120,cross:120,
  gecko:300,mempool:120,chain:600,stable:600,stooq:900,cot:3600,social:600};
 function kbDataKick(force){if(force){for(const k of Object.keys(KB_DATA_TTL))delete KB_DATA.nextTry[k]}
  const out={};for(const k of Object.keys(KB_DATA_TTL))
@@ -6359,22 +6469,33 @@ function kbDataIdle(){
   '<p>Waiting for live market + spot. Extra public no-key feeds (Polymarket, perps, options, on-chain, cross-asset) load in tiers; unavailable feeds score 0 and say so. Shadow only — call unchanged.</p>','')}
 
 async function kbPollShadowFeeds(){const now=Date.now();
- if(kbShadowState.busy||now-kbShadowState.lastPoll<4500)return;
+ if(kbShadowState.busy||now-kbShadowState.lastPoll<10000)return; /* P-1: was 4.5s */
  kbShadowState.busy=true;kbShadowState.lastPoll=now;
  const setVenue=(name,bid,ask)=>{bid=parseFloat(bid);ask=parseFloat(ask);
   kbShadowState.venues[name]=isFinite(bid)&&isFinite(ask)&&bid>0&&ask>=bid?{mid:(bid+ask)/2,spread:ask-bid,t:Date.now()}:{err:true,t:Date.now()}};
- const jobs=[
-  jget('https://api.exchange.coinbase.com/products/BTC-USD/ticker').then(d=>setVenue('Coinbase',d.bid,d.ask)).catch(()=>setVenue('Coinbase')),
-  jget('https://api.kraken.com/0/public/Ticker?pair=XBTUSD').then(d=>{const r=Object.values(d.result||{})[0]||{};setVenue('Kraken',(r.b||[])[0],(r.a||[])[0])}).catch(()=>setVenue('Kraken')),
-  jget('https://api.gemini.com/v1/pubticker/btcusd').then(d=>setVenue('Gemini',d.bid,d.ask)).catch(()=>setVenue('Gemini')),
-  jget('https://www.bitstamp.net/api/v2/ticker/btcusd/').then(d=>setVenue('Bitstamp',d.bid,d.ask)).catch(()=>setVenue('Bitstamp')),
+ /* P-1: reuse the core blend's venue quotes when fresh (<20s) instead
+    of re-fetching the same four tickers in the shadow layer. */
+ const bq=(typeof S!=='undefined'&&S.blendQuotes&&S.blendT
+  &&now-S.blendT<20000)?S.blendQuotes:null;
+ const bqGet=n=>bq?bq.find(q=>q.exchange===n):null;
+ const jobs=[];
+ const tickerJob=(name,key,url,parse)=>{
+  const hit=bqGet(key);
+  if(hit){setVenue(name,hit.bid,hit.ask);return;}
+  jobs.push(jget(url).then(d=>{const[bid,ask]=parse(d);setVenue(name,bid,ask)})
+   .catch(()=>setVenue(name)));};
+ tickerJob('Coinbase','coinbase','https://api.exchange.coinbase.com/products/BTC-USD/ticker',d=>[d.bid,d.ask]);
+ tickerJob('Kraken','kraken','https://api.kraken.com/0/public/Ticker?pair=XBTUSD',d=>{const r=Object.values(d.result||{})[0]||{};return[(r.b||[])[0],(r.a||[])[0]]});
+ tickerJob('Gemini','gemini','https://api.gemini.com/v1/pubticker/btcusd',d=>[d.bid,d.ask]);
+ tickerJob('Bitstamp','bitstamp','https://www.bitstamp.net/api/v2/ticker/btcusd/',d=>[d.bid,d.ask]);
+ jobs.push(
   jget('https://api.crypto.com/v2/public/get-ticker?instrument_name=BTC_USDT').then(d=>{const r=((d.result||{}).data||[])[0]||{};setVenue('Crypto.com',r.b,r.k)}).catch(()=>setVenue('Crypto.com')),
   jget('https://api.exchange.coinbase.com/products/BTC-USD/book?level=2').then(d=>{const spot=S.spot||0,band=75;
    const sum=(rows,keep)=>rows.map(r=>[parseFloat(r[0]),parseFloat(r[1])]).filter(r=>isFinite(r[0])&&isFinite(r[1])&&keep(r[0])).reduce((s,r)=>s+r[1],0);
    const wall=rows=>rows.map(r=>parseFloat(r[1])).filter(isFinite).reduce((m,v)=>Math.max(m,v),0);
    kbShadowState.depthPrev=kbShadowState.depth;
    kbShadowState.depth={t:Date.now(),band,bidVol:sum(d.bids||[],p=>spot&&p>=spot-band),askVol:sum(d.asks||[],p=>spot&&p<=spot+band),
-    bidWall:wall((d.bids||[]).slice(0,40)),askWall:wall((d.asks||[]).slice(0,40))}}).catch(()=>{})];
+    bidWall:wall((d.bids||[]).slice(0,40)),askWall:wall((d.asks||[]).slice(0,40))}}).catch(()=>{}));
  kbShadowState.venues.Bullish=kbShadowState.venues.Bullish||{err:true,t:now};
  kbShadowState.venues['LMAX Digital']={err:true,t:now};
  await Promise.allSettled(jobs);kbShadowState.busy=false;if(typeof render==='function')render()}
@@ -6566,8 +6687,10 @@ function kbShadowEvidencePaint(){const ev=$('kbShadowEvidenceRows');if(!ev)retur
    jobs, a strong call at a rich ask is NO TRADE. The recorded brain
    %, its state and the canonical server settlement record are never
    rewritten; the blend logs per minute on this phone for Brier
-   grading. Unavailable components are labeled and the remaining
-   weights renormalize — never invented. Paper only. */
+   grading. Unavailable components are labeled and scored 0 at their
+   NOMINAL weight (missing legs shrink the blend toward 50%, never
+   renormalized away); coverage under 70% cannot PAPER or grade A.
+   Paper only. */
 /* KB-UPDATED-CALC-START */
 function kbUpdatedCalc(input){
  const r1=x=>Math.round(x*10)/10;
@@ -6592,9 +6715,12 @@ function kbUpdatedCalc(input){
  else unavailable.push('Flip Radar');
  if(!votes.length)return null;
  const wSum=votes.reduce((a,v)=>a+v.weight,0)||1;
- let up=sigmoid(votes.reduce((a,v)=>a+(v.weight/wSum)*logit(v.upPct/100),0))*100;
+ /* H4: nominal weights only. A missing leg contributes logit(50%)=0
+    at its nominal weight, so brain-only 80% blends to ~63.5%, not 80%. */
+ let up=sigmoid(votes.reduce((a,v)=>a+v.weight*logit(v.upPct/100),0))*100;
  const components=votes.map(v=>({name:v.name,upPct:r1(v.upPct),
-  weightPct:Math.round((v.weight/wSum)*100),
+  weightPct:Math.round(v.weight*100),
+  effectiveWeightPct:Math.round((v.weight/wSum)*100),
   side:v.upPct>=50?'UP':'DOWN',
   confPct:r1(v.upPct>=50?v.upPct:100-v.upPct)}));
  const mean=votes.reduce((a,v)=>a+v.upPct,0)/votes.length;
@@ -6606,8 +6732,9 @@ function kbUpdatedCalc(input){
  const agreeCount=components.filter(c=>c.side===side).length;
  reasons.push(agreeCount+'/'+components.length+' components agree '+side
   +' ('+components.map(c=>c.name+' '+c.side+' '+c.confPct.toFixed(1)+'%').join(' · ')+')');
- if(unavailable.length)reasons.push('Unavailable, weights renormalized: '
-  +unavailable.join(', ')+' — labeled, never invented.');
+ if(unavailable.length)reasons.push('Unavailable, scored 0 at nominal weight: '
+  +unavailable.join(', ')+' — coverage '+Math.round(wSum*100)
+  +'%, missing legs shrink toward 50%, never invented.');
  if(side!==input.brainSide)
   reasons.push('Updated call flips the brain lean ('+input.brainSide+' '
    +input.brainConf.toFixed(1)+'%) — ensemble/lens/radar outweigh the charts right now.');
@@ -6683,6 +6810,10 @@ function kbUpdatedCalc(input){
  else if(conf<55){action='NO TRADE';
   actionWhy=side+' '+conf.toFixed(1)+'% is too close to a coin flip to pay for';
   blockers.push('confidence under 55%');}
+ else if(wSum<0.7){action='NO TRADE';
+  actionWhy='coverage '+Math.round(wSum*100)+'% — under 70%, missing legs '
+   +'scored 0; lean only, not enough of the blend is live';
+  blockers.push('coverage under 70%');}
  else if(radarFlipAgainst!=null&&radarFlipAgainst>=55){action='NO TRADE';
   actionWhy='Flip Radar Severe — '+radarFlipAgainst.toFixed(1)
    +'% flip against '+side+' by settlement';
@@ -6710,6 +6841,8 @@ function kbUpdatedCalc(input){
   reasons.push('Rug warning is up — paper size only, this can still vanish in one candle.');
  let grade=conf>=75&&agreeCount===components.length?'A'
   :conf>=65?'B':conf>=55?'C':'D';
+ if(wSum<0.7&&grade==='A')grade='B'; /* H4: no A on partial coverage */
+ if(wSum<0.5&&(grade==='A'||grade==='B'))grade='C';
  if(dispersionPts>25&&grade==='A')grade='B';
  if(radarFlipAgainst!=null&&radarFlipAgainst>=45&&grade==='A')grade='B';
  return{upPct:r1(up),downPct:r1(100-up),side,confPct:r1(conf),flipPct,grade,
@@ -6829,7 +6962,7 @@ function kbUpdatedPaint(u){
  set('kbUpdComp',u.components.map(c=>c.name+' '+c.weightPct+'% → '+c.side
   +' '+c.confPct.toFixed(1)+'%').join(' · ')
   +(u.unavailable.length?' · unavailable: '+u.unavailable.join(', ')
-    +' (weights renormalized)':'')
+    +' (scored 0, coverage '+u.coveragePct+'%)':'')
   +' · spread '+u.dispersionPts.toFixed(1)+'pts');
  set('kbUpdAdj',u.reasons.slice(1).join(' ')
   ||'No adjustment triggered — news, cone, bias and disagreement all quiet.');
@@ -7077,21 +7210,42 @@ function render(){
   yes_bid:parseFloat(m.yes_bid_dollars||0),yes_ask:parseFloat(m.yes_ask_dollars||0),
   no_bid:parseFloat(m.no_bid_dollars||0),no_ask:parseFloat(m.no_ask_dollars||0),
   is_current_window:mins<=15};
- const ctx=btcContextMath(S.spot,S.candles15,S.candles1m,now/1000);
+ /* H8: every non-spot/market input expires. Blend 45s, flow + market
+    book 30s, extras/Robinhood 90s, candles 180s. Expired inputs score
+    0 / spot-only fallback and are labeled — never applied forever. */
+ const kbAge=t=>t?(now-t)/1000:null;
+ const blendAge=kbAge(S.blendT),extrasAge=kbAge(S.extrasT),
+  kalshiAge=kbAge(S.kalshiFlowT),candleAge=kbAge(S.candlesT);
+ const blendFresh=!!(S.blend&&blendAge!=null&&blendAge<=45);
+ const extrasFresh=extrasAge!=null&&extrasAge<=90;
+ const flowFresh=ages.flow!=null&&ages.flow<=30;
+ const kalshiFresh=kalshiAge!=null&&kalshiAge<=30;
+ const candlesFresh=candleAge!=null&&candleAge<=180;
+ const kbExpired=[S.blend&&!blendFresh?'blend':null,
+  S.flow&&!flowFresh?'flow':null,S.extras&&!extrasFresh?'extras':null,
+  S.kalshiFlow&&!kalshiFresh?'market book':null,
+  (S.candles1m&&S.candles1m.length)&&!candlesFresh?'candles':null]
+  .filter(Boolean);
+ const ctx=btcContextMath(S.spot,candlesFresh?S.candles15:[],
+  candlesFresh?S.candles1m:[],now/1000);
  ctx.live.spot_age_s=ages.spot;ctx.live.spot_stale=ages.spot>90;
  let effSpot=S.spot;
- if(S.blend&&S.blend.blend_price&&Math.abs(S.blend.blend_price-S.spot)/S.spot<0.005){
+ if(blendFresh&&S.blend.blend_price&&Math.abs(S.blend.blend_price-S.spot)/S.spot<0.005){
   const anchor=S.blend.coinbase_only_price||S.blendSpot||S.blend.blend_price;
   effSpot=S.blend.blend_price+(S.spot-anchor);} /* live-anchored: gauge moves every spot tick */
  S.effSpot=effSpot;
  let rhBlock={available:false};
- if(S.robinhood&&S.robinhood.price){
+ if(extrasFresh&&S.robinhood&&S.robinhood.price){
   const diffBps=(S.robinhood.price-effSpot)/effSpot*10000;
   const excess=Math.max(0,Math.abs(diffBps)-10);
   rhBlock={...S.robinhood,vs_reference:{diff_usd:round(S.robinhood.price-effSpot,2),diff_bps:round(diffBps,2)},
    prob_adj:round((diffBps>0?1:-1)*Math.min(excess/15,1)*0.01,4)};}
- const flow=S.flow?{...S.flow,kalshi:S.kalshiFlow||{},extras:S.extras||undefined,robinhood:rhBlock}
-  :{score:0,label:'balanced buyers/sellers',kalshi:S.kalshiFlow||{},extras:S.extras||undefined,robinhood:rhBlock};
+ const flow=(flowFresh&&S.flow)?{...S.flow,
+   kalshi:kalshiFresh?(S.kalshiFlow||{}):{},
+   extras:extrasFresh?(S.extras||undefined):undefined,robinhood:rhBlock}
+  :{score:0,label:'balanced buyers/sellers'+(S.flow?' (flow expired — scored 0)':''),
+   kalshi:kalshiFresh?(S.kalshiFlow||{}):{},
+   extras:extrasFresh?(S.extras||undefined):undefined,robinhood:rhBlock};
  const session=sessionContext(SESSION_STATS,etNow());
  const r=evaluateCore({market,spot:effSpot,sigma:ctx.sigma,adj:ctx.totalAdj,
   live:ctx.live,flow,session,calibration:calibration()});
@@ -7106,7 +7260,8 @@ function render(){
  const rD={...r,prediction:{...p,direction:side,up_pct:kb.up,down_pct:kb.down,confidence_pct:kb.conf},flip:{...r.flip,flip_risk_pct:kb.flip}};
  const ask=side==='UP'?market.yes_ask:market.no_ask,askC=ask*100;
  const kbBid=side==='UP'?market.yes_bid:market.no_bid;
- const kbGuide=ask?makerGuidance(kb.conf/100,kbBid,ask,mins,jobs.safety_margin_cents/100):null;
+ const kbGuide=kbValidAskC(askC)!=null?makerGuidance(kb.conf/100,kbBid,ask,mins,jobs.safety_margin_cents/100):null;
+ const askTxt=kbValidAskC(askC)!=null?askC.toFixed(1)+'¢':'— (no usable ask)';
  const maxC=kbGuide?kbGuide.max_taker_price_cents:null; // max for THIS side
  const leftTxt=Math.floor(mins)+':'+String(Math.floor((mins%1)*60)).padStart(2,'0');
  $('winTxt').textContent=open.toLocaleTimeString([],{hour:'numeric',minute:'2-digit',hour12:true})+' – '
@@ -7123,6 +7278,12 @@ function render(){
  S.lastResult.kbQz=kbQzState;
  const qzHover='BTC is hovering '+kbQzMoney(dist)+' '+(dist>=0?'above':'below')
   +' the target, inside your $'+kbQzState.amt+' quiet zone.';
+ const patientSitHero=(typeof kbKdMode!=='undefined'&&kbKdMode==='patient')
+  &&!kbState.key.startsWith('locked');
+ const hero=kbHeroGate({side,conf:kb.conf,askC,bidC:kbBid*100,maxC,stale,
+  stateKey:kbState.key,patientSit:patientSitHero,
+  observing:kbQzState.observing,mins});
+ S.lastResult.hero=hero;
  const kbDispState=kbQzState.observing
   ?{key:'observing',label:'👀 OBSERVING',
     why:qzHover+' KnxwledgeBot calls again once it breaks away. Observing for '
@@ -7153,8 +7314,9 @@ function render(){
   +(zero.penalty?' 🧭 Regime/decay/disagreement −'+zero.penalty.toFixed(1)+'pp ('
     +zero.regime.kind+', disagreement '+zero.disagree.score+'/100, signal '
     +zero.decay.label.toLowerCase()+').':'')
-  +' Always PAPER TRADE '+side+' on paper.';
- const decision=kbDecision(side);
+  +' Hero decision: '+hero.label+' — '+hero.why+'.'
+  +(kbExpired.length?' Expired inputs scored 0: '+kbExpired.join(', ')+'.':'');
+ const decision=hero.label;
  if(kbQzState.observing){
   $('narr').textContent=qzHover+' KnxwledgeBot is observing instead of calling — '
    +'it calls again once BTC breaks away, and LOCKED always shows. Lean stays '
@@ -7166,14 +7328,14 @@ function render(){
   $('decPill').className='tagpill observing';
   $('decPill').setAttribute('aria-label','Decision: observing, quiet zone paper sit-out. Lean '
    +side+' '+kb.conf.toFixed(1)+' percent.');
-  $('donot').textContent='No paper call while observing · ask '+askC.toFixed(1)
-   +'¢ vs max '+(maxC==null?'—':maxC.toFixed(1)+'¢')+'.';
+  $('donot').textContent='No paper call while observing · ask '+askTxt
+   +' vs max '+(maxC==null?'—':maxC.toFixed(1)+'¢')+'.';
  }else{
   $('decPill').textContent=decision;
-  $('decPill').className='tagpill paper';
-  $('decPill').setAttribute('aria-label','Decision: '+decision+'.');
-  $('donot').textContent='Ask '+askC.toFixed(1)+'¢ vs max '+(maxC==null?'—':maxC.toFixed(1)+'¢')
-   +'.';}
+  $('decPill').className=hero.action==='PAPER'?'tagpill paper':'tagpill';
+  $('decPill').setAttribute('aria-label','Decision: '+decision+'. '+hero.why+'.');
+  $('donot').textContent=hero.why+' · ask '+askTxt
+   +' vs max '+(maxC==null?'—':maxC.toFixed(1)+'¢')+'.';}
  $('barU').style.width=kb.up+'%';$('barD').style.width=kb.down+'%';
  $('labU').textContent=kb.up>=22?'UP '+kb.up.toFixed(1)+'%':kb.up>=12?kb.up.toFixed(0)+'%':'';
  $('labD').textContent=kb.down>=22?'DOWN '+kb.down.toFixed(1)+'%':kb.down>=12?kb.down.toFixed(0)+'%':'';
@@ -7197,10 +7359,10 @@ function render(){
   +' · n='+(session.n_hour||'—')+' historical windows · context only, capped nudge';
  $('coinflip').textContent=kb.conf<55?'Coin-flip territory. A lean near 50% is not a prophecy.':'';
  $('tNow').textContent=side+' '+kb.conf.toFixed(1)+'%';
- $('tNowS').textContent='flip '+kb.flip.toFixed(1)+'% · frozen grade '+r.signal_strength.grade;
+ $('tNowS').textContent='flip '+kb.flip.toFixed(1)+'% · grade (own evidence) '+r.signal_strength.grade;
  $('tDec').textContent=kbQzState.observing?'👀 OBSERVING — WAIT':decision;
- $('tDec').className='v '+(kbQzState.observing?'amber':'up');
- $('tDecS').textContent='ask '+askC.toFixed(1)+'¢ vs max '+(maxC==null?'—':maxC.toFixed(1)+'¢');
+ $('tDec').className='v '+(hero.action==='PAPER'?'up':'amber');
+ $('tDecS').textContent='ask '+askTxt+' vs max '+(maxC==null?'—':maxC.toFixed(1)+'¢');
  const chartInd=r.disagreement.indicators.filter(i=>/EMA|VWAP|MACD|RSI/.test(i.name));
  rows($('evRows'),[
   ['Grade',r.signal_strength.grade+' · '+r.signal_strength.label+' · '+r.signal_strength.score+'/100'],
@@ -7218,15 +7380,15 @@ function render(){
    +' (severity '+rankedNoTrade[0].sev+')':'none — gates pass'],
   ['Buyers vs sellers',(flow.label||'balanced buyers/sellers')+' ('+((flow.score||0)>=0?'+':'')+Number(flow.score||0).toFixed(2)+') · in the call'],
   ['Charts',chartInd.length?chartInd.map(i=>i.name.split(' ')[0]+' '+i.signal).join(', '):'loading'],
-  ['Index used',fmt$(effSpot)+(S.blend?' · blend of '+S.blend.n_inliers+' venues (BRTI approx)':' · Coinbase only')+' · spot '+fmt$(S.spot)],
-  ['Ask vs max',askC.toFixed(1)+'¢ vs '+(maxC==null?'—':maxC.toFixed(1)+'¢')],
+  ['Index used',fmt$(effSpot)+(blendFresh?' · blend of '+S.blend.n_inliers+' venues (BRTI approx)':' · Coinbase only'+(S.blend?' (blend expired — spot-only fallback)':''))+' · spot '+fmt$(S.spot)],
+  ['Ask vs max',askTxt+' vs '+(maxC==null?'—':maxC.toFixed(1)+'¢')],
   ['EV after fees',jobs.ev_at_ask_cents==null?'—':(jobs.ev_at_ask_cents>=0?'+':'')+jobs.ev_at_ask_cents.toFixed(1)+'¢ · margin '+jobs.safety_margin_cents.toFixed(1)+'¢'],
-  ['Feeds','market '+(ages.market==null?'—':ages.market.toFixed(0)+'s')+' · spot '+(ages.spot==null?'—':ages.spot.toFixed(0)+'s')+' · flow '+(ages.flow==null?'—':ages.flow.toFixed(0)+'s')]]
+  ['Feeds','market '+(ages.market==null?'—':ages.market.toFixed(0)+'s')+' · spot '+(ages.spot==null?'—':ages.spot.toFixed(0)+'s')+' · flow '+(ages.flow==null?'—':ages.flow.toFixed(0)+'s')+(kbExpired.length?' · expired scored 0: '+kbExpired.join(', '):'')]]
    .concat(document.body.classList.contains('full')?[
     ['Spread',(Math.abs((side==='UP'?market.yes_ask-market.yes_bid:market.no_ask-market.no_bid)*100)).toFixed(1)+'¢'],
     ['Ask gap',(Math.abs(market.yes_ask-market.no_ask)*100).toFixed(1)+'¢'],
     ['Book imbalance',S.kalshiFlow&&S.kalshiFlow.book_imbalance!=null?S.kalshiFlow.book_imbalance:'—'],
-    ['Evidence n',r.signal_strength.evidence_n+' graded windows']]:[]));
+    ['Evidence n (own)',r.signal_strength.evidence_n+' own graded windows']]:[]));
  rows($('chartReadRows'),[['Frozen base','UP '+kb.frozenUp.toFixed(1)+'% / DOWN '+(100-kb.frozenUp).toFixed(1)+'%']]
   .concat(kb.parts.map(x=>[x.name+' · w'+x.effWeight+'pp',(x.effPp>=0?'+':'')+x.effPp.toFixed(2)+'pp · '+x.detail]))
   .concat(kb.distPart?[[kb.distPart.name+' · w'+kb.distPart.effWeight+'pp',(kb.distPart.effPp>=0?'+':'')+kb.distPart.effPp.toFixed(2)+'pp · '+kb.distPart.detail]]:[])
@@ -7238,7 +7400,7 @@ function render(){
      +zero.decay.penalty.toFixed(1)+'pp':'none · all pass'],
    ['Knxwledge call','UP '+kb.up.toFixed(1)+'% / DOWN '+kb.down.toFixed(1)+'% → '+side+' '+kb.conf.toFixed(1)+'%']]));
  $('chartReadRows').setAttribute('aria-label','Chart read: frozen UP '+kb.frozenUp.toFixed(1)+'%, adjustment '+(kb.adj>=0?'+':'')+kb.adj.toFixed(1)+' points, Knxwledge '+side+' '+kb.conf.toFixed(1)+'%');
- $('cpa').innerHTML='UP '+(market.yes_ask*100).toFixed(0)+'¢ <span class="down" style="font-size:20px">DOWN '+(market.no_ask*100).toFixed(0)+'¢</span>';
+ $('cpa').innerHTML='UP '+(kbValidAskC(market.yes_ask*100)!=null?(market.yes_ask*100).toFixed(0)+'¢':'—')+' <span class="down" style="font-size:20px">DOWN '+(kbValidAskC(market.no_ask*100)!=null?(market.no_ask*100).toFixed(0)+'¢':'—')+'</span>';
  $('cpaLeft').textContent=leftTxt+' left';
  const depth=S.kalshiFlow?(side==='UP'?S.kalshiFlow.yes_bid_depth:S.kalshiFlow.no_bid_depth):null;
  $('depthNote').textContent=depth!=null?Number(depth).toLocaleString()+' contracts bid depth on the signaled side (top levels).':'Depth loading…';
@@ -7276,7 +7438,7 @@ function render(){
   ['Flow',flow.label,'score '+Number(flow.score).toFixed(2)],
   ['Agreement',r.disagreement.agreement_score.toFixed(2),'weighted indicators']
  ].map(t=>'<div class="tile"><div class="k">'+esc(t[0].toUpperCase())+'</div><div class="v">'+esc(t[1])+'</div><div class="s">'+esc(t[2])+'</div></div>').join('');
- $('why').innerHTML='Decision is always '+esc(decision)+'. Original gates below are shown for reference and do not change it.<br>'
+ $('why').innerHTML='Hero decision: '+esc(decision)+' — '+esc(hero.why)+'. Frozen Prophet gates below are reference; the hero gate (stale/WAIT/Patient/coin-flip/ask-vs-max) decides PAPER vs NO TRADE.<br>'
   +jobs.checks.map(c=>(c.passed?'✅ ':'❌ ')+esc(c.check)+' — '+esc(c.value)).join('<br>')
   +(r.data_quality.issues.length?'<br>❌ data quality — '+esc(r.data_quality.issues.join('; ')):'');
  const inds=r.disagreement.indicators;
@@ -7317,10 +7479,10 @@ function render(){
   ['Index blend',S.blend?S.blend.n_inliers+' of '+S.blend.n_venues+' venues · median '+fmt$(S.blend.median_price):'Coinbase only'],
   ['Feeds','market '+(ages.market==null?'—':ages.market.toFixed(0)+'s')+' · spot '+(ages.spot==null?'—':ages.spot.toFixed(0)+'s')+' · flow '+(ages.flow==null?'—':ages.flow.toFixed(0)+'s')+(stale?' · STALE':'')],
   ['Buyers vs sellers',flow.label+' (score '+Number(flow.score).toFixed(2)+')'],
-  ['Grade / flip','frozen '+r.signal_strength.grade+' · '+r.signal_strength.score+'/100 · chart flip '+kb.flip.toFixed(1)+'%'],
-  ['Ask vs max',askC.toFixed(1)+'¢ vs '+(maxC==null?'—':maxC.toFixed(1)+'¢')],
+  ['Grade / flip','own-evidence '+r.signal_strength.grade+' · '+r.signal_strength.score+'/100 · chart flip '+kb.flip.toFixed(1)+'%'],
+  ['Ask vs max',askTxt+' vs '+(maxC==null?'—':maxC.toFixed(1)+'¢')],
   ['Reversal advisory',revD&&revD.strength&&revD.strength!=='none'?revD.strength+' · '+revD.original_call+' → '+revD.reversal_side+' '+revD.reversal_prob_pct+'%':'none this window'],
-  ['Evidence',r.signal_strength.evidence_n+' graded windows'],
+  ['Evidence (own)',r.signal_strength.evidence_n+' own graded windows'],
   ['Data quality',r.data_quality.ok?'ok':r.data_quality.issues.join('; ')]]);
  const agg=flow.aggregated_spot;
  $('tape').textContent=agg?'Buy '+kbNum(agg.buy_volume_btc,3)+' BTC ('+(agg.buy_trades??'—')+') · Sell '
@@ -7362,8 +7524,8 @@ function render(){
   ['Taker imbalance',S.kalshiFlow&&S.kalshiFlow.trade_imbalance!=null?S.kalshiFlow.trade_imbalance:'—']]
   :[['Tape','unavailable right now']]);
  recordReading(m,rD,market,mins);
- try{kbDesk({m,kb,kbState,market,mins,effSpot,dist,stale,ctx,flow,r,askC,rug,zero,ranked:rankedNoTrade,kbQz:kbQzState});}catch(e){}
- try{kbProphetInfo({m,r,kb,kbState,market,mins,askC,maxC,kbGuide,stale,rug,zero});}catch(e){}
+ try{kbDesk({m,kb,kbState,market,mins,effSpot,dist,stale,ctx,flow,r,askC,rug,zero,ranked:rankedNoTrade,kbQz:kbQzState,hero});}catch(e){}
+ try{kbProphetInfo({m,r,kb,kbState,market,mins,askC,maxC,kbGuide,stale,rug,zero,hero});}catch(e){}
  $('oneThingCall').textContent=$('oneThing').textContent;
  try{kbUpdateSticky({kb,kbState,mins,leftTxt,stale,kbQz:kbQzState});kbUpdateWidget();}catch(e){}
  renderCharts(market);
@@ -7418,8 +7580,8 @@ $('btnShare').onclick=shareCard;$('btnShare2').onclick=shareCard;
 pollMarket();pollSpot();pollCandles();pollTape();pollExtras();pollRecord();pollMacro();kbPollNews();kbPollDataFeeds();
 const kbVis=f=>()=>{if(!document.hidden)f();};
 setInterval(kbVis(pollSpot),3000);setInterval(kbVis(pollTape),5000);
-setInterval(kbVis(pollCandles),15000);setInterval(kbVis(pollExtras),15000);
-setInterval(kbVis(pollRecord),5000);setInterval(kbVis(render),250);
+setInterval(kbVis(pollCandles),30000);setInterval(kbVis(pollExtras),20000);
+setInterval(kbVis(pollRecord),15000);setInterval(kbVis(render),250);
 /* Spot-tick repaint: coalesced to at most every 250ms, trailing edge
    kept so the last tick always paints. No transition lag on gauges. */
 let kbFastLast=0,kbFastTimer=null;
@@ -7431,7 +7593,7 @@ window.__kbFastRender=function(){if(document.hidden)return;
 setInterval(kbVis(pollMacro),1800000);
 setInterval(kbVis(kbPollNews),300000); /* news shadow: 5m while visible */
 setInterval(kbVis(()=>kbPollDataFeeds()),5000); /* data feeds shadow: per-feed cadence inside */
-window.__kbRefresh=function(){mktFails=0;pollMarket(true);pollSpot();pollTape();pollCandles();pollExtras();pollRecord();kbPollNews();kbPollDataFeeds(true);kbDataKick(true);render();};
+window.__kbRefresh=function(){mktFails=0;pollMarket(true);pollSpot(true);pollTape();pollCandles();pollExtras();pollRecord();kbPollNews();kbPollDataFeeds(true);kbDataKick(true);render();};
 
 /* Live ticker labels + 1s chart redraw (display only): every chart
    panel gets a price/clock ticker, redraws ~1s while the
@@ -7618,7 +7780,7 @@ function watchdog(){
   if(t-H.lastWatchdog<5000)return;H.lastWatchdog=t;
   restRace();connectAll();
   if(typeof pollMarket==='function')try{pollMarket(true);}catch(e){}
-  if(typeof pollSpot==='function')try{pollSpot();}catch(e){}
+  if(typeof pollSpot==='function')try{pollSpot(true);}catch(e){}
 }
 function resume(){
   if(document.hidden)return;
@@ -7863,21 +8025,24 @@ function entries(){
   try{
     var k=JSON.parse(localStorage.getItem("kbKdLocal")||"null");
     var gr=(k&&k.graded)||{};
-    Object.keys(gr).forEach(function(tk){var g=gr[tk];if(g&&typeof g.right==="boolean")out.push({label:tk,side:g.side,conf:g.conf,right:g.right,settled:g.outcome,ask:askNorm(g.askC),t:g.closeMs||g.t||0,extra:g.state?("state "+g.state):""});});
+    var satMap=(k&&k.satOut)||{};
+    Object.keys(gr).forEach(function(tk){var g=gr[tk];if(g&&typeof g.right==="boolean")out.push({label:tk,side:g.side,conf:g.conf,right:g.right,settled:g.outcome,ask:askNorm(g.askC),satOut:!!(g.satOut||satMap[tk]),t:g.closeMs||g.t||0,extra:g.state?("state "+g.state):""});});
   }catch(e){}
   return out.sort(function(a,b){return (a.t||0)-(b.t||0);});
 }
 function graded(){return entries().filter(function(e){return e.right!==null&&e.right!==undefined;});}
 function fee5(p){var c=5/p;return Math.ceil(0.07*c*p*(1-p)*100)/100;}
 function book(list){
+  /* H7: same convention as kbBook5Pnl — fee (rounded up to cent) on
+     win AND loss; sat-out / no-ask windows never enter the book. */
   var n=0,pl=0;
-  list.forEach(function(e){if(e.ask==null)return;n++;var c=5/e.ask,f=fee5(e.ask);pl+=e.right?(c*(1-e.ask)-f):(-5-f);});
+  list.forEach(function(e){if(e.satOut||e.ask==null)return;n++;var c=5/e.ask,f=fee5(e.ask);pl+=e.right?(c-5-f):(-5-f);});
   return {n:n,pl:pl};
 }
 function ruleRow(name,list){
   var w=list.filter(function(e){return e.right;}).length,b=book(list);
   return "<div class='bmRow'><span>"+esc(name)+"</span><b>"+list.length+" calls · "+w+"W–"+(list.length-w)+"L"+(list.length?" · "+(100*w/list.length).toFixed(1)+"%":"")+"</b></div>"
-    +"<div class='bmRow bmSub'><span>$5 book est. (ask recorded)</span><b>"+(b.n?((b.pl>=0?"+$":"−$")+Math.abs(b.pl).toFixed(2)+" · n="+b.n):"no recorded asks")+"</b></div>";
+    +"<div class='bmRow bmSub'><span>$5 book est. (ask recorded, sat-outs excluded, fee on win+loss)</span><b>"+(b.n?((b.pl>=0?"+$":"−$")+Math.abs(b.pl).toFixed(2)+" · n="+b.n):"no recorded asks")+"</b></div>";
 }
 function entryLine(e){
   return "<b>"+esc(e.side||"—")+(e.conf!=null?" "+Number(e.conf).toFixed(1)+"%":"")+"</b> · "+esc(e.label)
@@ -8650,12 +8815,17 @@ function tick(){
  $('kbTvMarkers').innerHTML=recent.length
   ?'Paper markers (device-local, first-write, never moved/repainted): '
    +recent.map(function(x){
-    return '<b>'+x.label+' '+x.side+'</b> '+time12(x.t)+' @ spot '
+    /* F-2: stored marker strings are untrusted (localStorage / record
+       feed) — escape every string, validate enums, coerce numerics. */
+    var settled=(x.settled==='UP'||x.settled==='DOWN')?x.settled:null;
+    var result=(x.result==='W'||x.result==='L')?x.result:'—';
+    var num=function(v){return v!=null&&isFinite(+v)?(+v).toFixed(1)+'¢':null};
+    return '<b>'+esc(x.label)+' '+esc(x.side)+'</b> '+time12(x.t)+' @ spot '
      +money(x.entrySpot)
-     +(x.entryAskC!=null?' · ask '+x.entryAskC.toFixed(1)+'¢':'')
-     +' · TP '+(x.tpC!=null?x.tpC.toFixed(1)+'¢':'—')
-     +' / SL '+(x.slC!=null?x.slC.toFixed(1)+'¢':'—')
-     +' · '+(x.settled?'graded '+x.result+' vs official settlement '+x.settled
+     +(num(x.entryAskC)?' · ask '+num(x.entryAskC):'')
+     +' · TP '+(num(x.tpC)||'—')
+     +' / SL '+(num(x.slC)||'—')
+     +' · '+(settled?'graded '+esc(result)+' vs official settlement '+esc(settled)
       :'pending official settlement')}).join(' · ')
   :'Paper markers: none recorded on this device yet — Scalp ENTER PAPER and Updated Call PAPER entries will pin here once, device-local, never moved or repainted.';
  draw(c1,drawLevels,piv,markers,target,spot||0,volInfo)}
@@ -8799,8 +8969,8 @@ body.kbReduceMotion #kb58Tape{overflow-x:auto}
 'use strict';
 var $=function(id){return document.getElementById(id);};
 var txt=function(id){var e=$(id);return e?String(e.textContent||'').trim():'';};
-var esc=function(s){return String(s==null?'—':s).replace(/[&<>"]/g,function(c){
- return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+var esc=function(s){return String(s==null?'—':s).replace(/[&<>"']/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 var money=function(x){return x==null||!isFinite(x)?'—':
  (x<0?'−$':'$')+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});};
 var money0=function(x){return x==null||!isFinite(x)?'—':
@@ -9075,9 +9245,10 @@ function equityPoints(){
  try{if(typeof kbOwnRecord!=='function')return{pts:pts,marks:marks,n:0};
   var o=kbOwnRecord(),eq=0;
   o.entries.forEach(function(g){
-   if(g.satOut||!(g.askC>0&&g.askC<100))return;
-   var pr=g.askC/100,contracts=5/pr,fee=0.07*pr*(1-pr)*contracts;
-   eq+=g.right?(contracts-5-fee):-5;
+   if(g.satOut)return;
+   var pnl5=(typeof kbBook5Pnl==='function')?kbBook5Pnl(g.askC,g.right):null;
+   if(pnl5==null)return;
+   eq+=pnl5;
    pts.push(eq);marks.push(!!g.right);});
   return{pts:pts,marks:marks,n:marks.length,total:eq};}catch(e){
   return{pts:pts,marks:marks,n:0};}}
@@ -9474,8 +9645,8 @@ body.kbLargeText #kbCkSub,body.kbLargeText .kbCkTile .s{font-size:13px}
 'use strict';
 var $=function(id){return document.getElementById(id);};
 var txt=function(id){var e=$(id);return e?String(e.textContent||'').trim():'';};
-var esc=function(s){return String(s==null?'—':s).replace(/[&<>"]/g,function(c){
- return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+var esc=function(s){return String(s==null?'—':s).replace(/[&<>"']/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 var money=function(x){return x==null||!isFinite(x)?'—':
  (x<0?'−$':'$')+Math.abs(x).toLocaleString('en-US',
   {minimumFractionDigits:2,maximumFractionDigits:2});};
@@ -9554,7 +9725,7 @@ function paint(){
  var otherSide=side==='UP'?'DOWN':side==='DOWN'?'UP':null;
  var otherPct=conf==null?null:100-conf;
  var state=txt('kbCState')||'⏳ WAIT';
- var gradeM=(txt('tNowS')||'').match(/frozen grade\s+(\S+)/);
+ var gradeM=(txt('tNowS')||'').match(/grade \(own evidence\)\s+(\S+)/);
  var grade=gradeM?gradeM[1]:((txt('kbUpdGrade')||'').replace(/^grade\s+/,'')||'—');
  var mins=lr&&lr.market&&isFinite(lr.market.minutes_left)
   ?lr.market.minutes_left:null;
@@ -9587,11 +9758,13 @@ function paint(){
  else if(observing){bCls='no';
   bHtml='■ NO — sit out <small>Observing in the Quiet Zone · lean '
    +side+' '+conf.toFixed(1)+'% stays visible</small>';}
- else if(updDec&&/NO TRADE/i.test(updDec)){bCls='no';
-  bHtml='■ NO TRADE <small>Updated Call refused the price · lean '
-   +side+' '+conf.toFixed(1)+'%</small>';}
+ else if(/NO TRADE|SIT OUT/i.test(txt('decPill'))){bCls='no';
+  bHtml='■ '+esc(txt('decPill'))+' <small>lean '+side+' '
+   +conf.toFixed(1)+'% stays visible · paper only</small>';}
  else{bCls='';
-  bHtml='● PAPER — '+side+' <small>paper only · no orders</small>';}
+  bHtml='● PAPER — '+side+' <small>paper only · no orders'
+   +(updDec&&/NO TRADE/i.test(updDec)?' · Updated Call refused the price':'')
+   +'</small>';}
  if(banner.className!==bCls)banner.className=bCls;
  if(banner.innerHTML!==bHtml)banner.innerHTML=bHtml;
  /* settlement lock% (shadow, weight 0) */
@@ -9643,134 +9816,5 @@ setInterval(paint,500);
 document.addEventListener('visibilitychange',function(){
  if(!document.hidden)paint();});
 })();
-</script>
-
-<!-- Shadow12: weight 0, shadow only. KnxwledgeBot only. -->
-<section id="shadow12" style="margin:14px;padding:14px;border:1px dashed currentColor;border-radius:16px">
-<h2 style="font-size:16px;margin:0 0 8px">Shadow upgrades · weight 0</h2>
-<div id="shadow12rows">unavailable</div></section>
-<script>/* Shadow12 for KnxwledgeBot + The Orb ONLY. Weight 0.
-   Never moves probability, side, state, PAPER/NO, grade, or record.
-   Missing input => unavailable, never invented. No orders. */
-(function(root){
-'use strict';
-const W=0;
-const num=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const r1=v=>Math.round(v*10)/10;
-const out=(id,name,status,value,label)=>({id,name,weight:W,status,value,label});
-const un=(id,name,why)=>out(id,name,'unavailable',null,'unavailable — '+why);
-function normCdf(z){return 0.5*(1+Math.tanh(z/Math.sqrt(2)*0.7978845608*(1+0.044715*z*z/2)));}
-function median(a){if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;}
-
-function lateLock(i){
- const spot=num(i.spot),t=num(i.target),sig=num(i.sigma1m),left=num(i.secondsLeft);
- if(spot==null||t==null||sig==null||sig<=0||left==null||left<0)return un(1,'Late-window lock','spot/target/sigma/time missing');
- const sd=sig*Math.sqrt(Math.max(left,1)/60), z=(spot-t)/sd;
- const up=clamp(normCdf(z)*100,0.5,99.5);
- return out(1,'Late-window lock','shadow',{up:r1(up),down:r1(100-up),z:r1(z),locked:Math.max(up,100-up)>=80&&left<=180},
-  (up>=50?'UP ':'DOWN ')+r1(Math.max(up,100-up))+'% resolution shadow (cap 99.5)');
-}
-function calibRegime(i){
- const h=Array.isArray(i.history)?i.history.filter(x=>x&&x.regime===i.regime&&num(x.prob)!=null&&num(x.outcome)!=null):[];
- if(!i.regime||h.length<20)return un(2,'Calibration by regime','need 20+ graded same-regime windows ('+h.length+')');
- const mp=h.reduce((s,x)=>s+x.prob,0)/h.length, mo=h.reduce((s,x)=>s+x.outcome*100,0)/h.length;
- const brier=h.reduce((s,x)=>s+Math.pow(x.prob/100-x.outcome,2),0)/h.length;
- return out(2,'Calibration by regime','shadow',{regime:i.regime,n:h.length,meanProb:r1(mp),outcomeRate:r1(mo),gap:r1(mp-mo),brier:Math.round(brier*10000)/10000},
-  i.regime+' n='+h.length+' gap '+r1(mp-mo)+'pp Brier '+brier.toFixed(4));
-}
-function askQuality(i){
- const side=i.upProb>=50?'UP':'DOWN', ask=num(side==='UP'?i.askUp:i.askDown), max=num(side==='UP'?i.maxUp:i.maxDown);
- const other=num(side==='UP'?i.askDown:i.askUp);
- if(num(i.upProb)==null||ask==null||max==null)return un(3,'Ask quality','ask/max missing');
- const spread=other==null?null:r1(ask+other-100), edge=r1(max-ask);
- const grade=edge>=5?'good':edge>=0?'fair':edge>=-5?'rich':'very rich';
- return out(3,'Ask quality','shadow',{side,ask,max,edge,spread,grade},side+' ask '+ask+'¢ vs max '+max+'¢ — '+grade);
-}
-function disagreement(i){
- const c=(i.components||[]).filter(x=>x&&num(x.up)!=null);
- if(c.length<2)return un(4,'Disagreement veto','need 2+ components');
- const ups=c.map(x=>x.up), spread=r1(Math.max(...ups)-Math.min(...ups));
- const sides=new Set(ups.map(u=>u>=50?'UP':'DOWN'));
- const veto=spread>=25||sides.size>1&&spread>=15;
- return out(4,'Disagreement veto','shadow',{n:c.length,spread,wouldVeto:veto},'spread '+spread+'pp — '+(veto?'would veto (shadow)':'no veto'));
-}
-function whaleWalls(i){
- const w=(i.walls||[]).filter(x=>x&&num(x.price)!=null&&num(x.size)!=null&&(x.side==='bid'||x.side==='ask'));
- if(!w.length||num(i.spot)==null)return un(5,'Whale walls','order-book walls missing');
- const bid=w.filter(x=>x.side==='bid').reduce((s,x)=>s+x.size,0), ask=w.filter(x=>x.side==='ask').reduce((s,x)=>s+x.size,0);
- if(bid+ask<=0)return un(5,'Whale walls','empty walls');
- const imb=r1((bid-ask)/(bid+ask)*100);
- const near=[...w].sort((a,b)=>Math.abs(a.price-i.spot)-Math.abs(b.price-i.spot))[0];
- return out(5,'Whale walls','shadow',{bid,ask,imbalance:imb,nearest:near},'wall imbalance '+imb+'% nearest '+near.side+' @ '+near.price);
-}
-function sessionRegime(i){
- const h=num(i.sessionHourET); if(h==null)return un(6,'Session regime','ET hour missing');
- const s=h<6?'overnight':h<10?'morning':h<16?'midday':h<20?'evening':'night';
- return out(6,'Session regime','shadow',{hourET:h,session:s,regime:i.regime||null},s+(i.regime?' · '+i.regime:''));
-}
-function analogs(i){
- const a=(i.analogs||[]).filter(x=>x&&num(x.distance)!=null&&num(x.outcomeUp)!=null).sort((x,y)=>x.distance-y.distance).slice(0,30);
- if(a.length<10)return un(7,'Analogs','need 10+ analogs ('+a.length+')');
- const up=r1(a.reduce((s,x)=>s+x.outcomeUp,0)/a.length*100);
- return out(7,'Analogs','shadow',{n:a.length,upRate:up},a.length+' nearest analogs settled UP '+up+'%');
-}
-function feedLatency(i){
- const f=(i.feeds||[]).filter(x=>x&&(num(x.latencyMs)!=null||num(x.ageMs)!=null));
- if(!f.length)return un(8,'Feed latency','feed timing missing');
- const vals=f.map(x=>num(x.latencyMs)!=null?x.latencyMs:x.ageMs);
- const stale=f.filter((x,j)=>vals[j]>5000).map(x=>x.name||'feed');
- return out(8,'Feed latency','shadow',{n:f.length,medianMs:median(vals),maxMs:Math.max(...vals),stale},
-  'median '+median(vals)+'ms max '+Math.max(...vals)+'ms'+(stale.length?' stale: '+stale.join(', '):''));
-}
-function flipCause(i){
- const f=(i.flipFactors||[]).filter(x=>x&&num(x.contribution)!=null);
- if(!f.length)return un(9,'Flip cause','flip factors missing');
- const top=[...f].sort((a,b)=>Math.abs(b.contribution)-Math.abs(a.contribution))[0];
- return out(9,'Flip cause','shadow',{top:top.name||'factor',contribution:top.contribution},
-  'top flip cause: '+(top.name||'factor')+' ('+top.contribution+')');
-}
-function bestMinute(i){
- const h=(i.minuteHistory||[]).filter(x=>x&&num(x.minute)!=null&&num(x.prob)!=null&&num(x.outcome)!=null);
- const by={}; h.forEach(x=>{(by[x.minute]=by[x.minute]||[]).push(x);});
- const rows=Object.entries(by).filter(([,v])=>v.length>=20).map(([m,v])=>({minute:+m,n:v.length,
-  brier:v.reduce((s,x)=>s+Math.pow(x.prob/100-x.outcome,2),0)/v.length})).sort((a,b)=>a.brier-b.brier);
- if(!rows.length)return un(10,'Best minute','need 20+ graded per minute bucket');
- const b=rows[0]; return out(10,'Best minute','shadow',{minute:b.minute,n:b.n,brier:Math.round(b.brier*10000)/10000},
-  'minute '+b.minute+' best Brier '+b.brier.toFixed(4)+' (n='+b.n+')');
-}
-function priceDecay(i){
- const p=(i.priceHistory||[]).filter(x=>x&&num(x.minute)!=null&&num(x.ask)!=null).sort((a,b)=>a.minute-b.minute);
- if(p.length<2||p[p.length-1].minute===p[0].minute)return un(11,'Price decay','need ask history over time');
- const first=p[0],last=p[p.length-1], perMin=r1((last.ask-first.ask)/(last.minute-first.minute));
- return out(11,'Price decay','shadow',{from:first.ask,to:last.ask,perMinute:perMin},
-  'ask '+first.ask+'¢ → '+last.ask+'¢ ('+perMin+'¢/min)');
-}
-function consensus(i){
- const c=(i.components||[]).filter(x=>x&&num(x.up)!=null);
- if(c.length<2)return un(12,'Consensus','need 2+ components');
- const ups=c.map(x=>x.up), med=median(ups), side=med>=50?'UP':'DOWN';
- const agree=c.filter(x=>(x.up>=50?'UP':'DOWN')===side).length;
- return out(12,'Consensus','shadow',{n:c.length,medianUp:r1(med),side,agree,agreePct:r1(agree/c.length*100)},
-  side+' consensus '+agree+'/'+c.length+' median UP '+r1(med)+'%');
-}
-const FNS=[lateLock,calibRegime,askQuality,disagreement,whaleWalls,sessionRegime,analogs,feedLatency,flipCause,bestMinute,priceDecay,consensus];
-function evaluate(input){
- const i=input||{};
- if(i.bot!=='knxwledgebot'&&i.bot!=='orb') throw new Error('Shadow12 is KnxwledgeBot/Orb only');
- return {bot:i.bot,weight:0,shadowOnly:true,results:FNS.map(f=>f(i))};
-}
-const api={evaluate,weight:0,bots:['knxwledgebot','orb']};
-if(typeof module!=='undefined'&&module.exports)module.exports=api;
-root.Shadow12=api;
-})(typeof window!=='undefined'?window:globalThis);
-</script>
-<script>
-(function(){function render(){var i=window.__shadow12Input||{};var el=document.getElementById('shadow12rows');if(!window.Shadow12)return;if(i.sessionHourET==null){try{i=Object.assign({},i,{sessionHourET:+new Intl.DateTimeFormat('en-US',{hour:'numeric',hour12:false,timeZone:'America/New_York'}).format(new Date())%24});}catch(e){}}
-try{var r=window.Shadow12.evaluate(Object.assign({},i,{bot:'knxwledgebot'}));
-el.textContent='';r.results.forEach(function(x){var d=document.createElement('div');
-d.textContent=x.id+'. '+x.name+': '+x.label+' (weight 0)';el.appendChild(d);});}
-catch(e){el.textContent='unavailable';}}
-render();setInterval(render,5000);})();
 </script>
 </body></html>
